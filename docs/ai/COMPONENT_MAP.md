@@ -16,6 +16,22 @@ Cross-process L0 revalidation (#505, PR #507; present only in versions containin
 - `tests/test_l0_cross_process_restrict.py` — restriction committed by another OS process, as seen by a running reader through `memory.get_fact()`, MCP, strict ask and HTTP review/evidence paths;
 - `tests/test_cross_process_write_races.py` — `update_fact()` revision CAS and `review.approve()` against a write committed by a real second process.
 
+### Proposed Issue #504 lineage path — UNMERGED
+
+Branch `fix/crystal-issue-504-lineage-cascade`, code commit
+`a74f831a96622b7ed67a0441381fdf60cf39cc40`, based on
+`d511793fa6750fb7afcf0703bd279a5c3294017f`. This is not current-main truth.
+
+- `core/conflict_surfaces.py` — authenticated `POST /review/supersede` request contract and principal dependency.
+- `core/curator_runtime.py` — capability/scope checks, principal-derived actor, source preconditions, audit event, and dispatch to `reconcile.supersede()`.
+- `core/reconcile.py` — explicit dependency confirmation and trusted producer binding.
+- `core/memory.py` — content-free SQLite `fact_lineage`, immutable one-source binding, lookup, and durable descendants.
+- `core/l3_graph.py`, `core/erasure.py`, `core/queue.py`, `core/pipeline.py` — separate graph projection, durable cascade traversal, and versioned recovery work.
+- `tests/test_issue504.py`, `tests/test_api.py`, `tests/test_conflict_surfaces.py`, `tests/test_l3_graph.py` — schema/migration, retry/conflict, authorization, endpoint, cascade, and failure-boundary coverage.
+- [`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md`](../design/ISSUE_504_CONFIRMED_LINEAGE.md) — proposed contract, alternatives, limitations, and recorded evidence.
+
+Only the authenticated, explicitly confirmed single-source supersede path registers new producer lineage. Ordinary conflict `SUPERSEDE` is not causal confirmation; lineage does not grant admission or Canon authority. Other producer paths and multi-source policy remain out of scope. Draft PR #518 is a distinct interrupted-cascade recovery change that overlaps `core/erasure.py`; resolve the integration before merging.
+
 ## 2. Read/query and admitted-memory retrieval
 
 **Start:** `core/canonical_view.py`, `core/trust_snapshot.py`, `core/query_pipeline.py`, `core/embedding.py`, `core/legacy_retrieval.py`, `core/rrf.py`.

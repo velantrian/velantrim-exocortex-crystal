@@ -270,6 +270,27 @@ Direct `ingest()` reuses the existing L3 outbox when an L3 merge fails after the
 
 Issue #165 is closed by a bounded exact-normalized compatibility implementation. Current auto-ingest still derives identity from NFC → trim → internal-whitespace collapse → casefold. When the current normalized `fact_id` does not exist, a derived/rebuildable SQLite index can map that exact normalized claim to an already-`Validated` historical `ing:*` row. Historical IDs are not re-keyed; existing collisions are not merged; current normalized IDs take precedence; multiple legacy collisions route future occurrence-only hits deterministically to the oldest row. Dry-run uses the same resolver without writing the derived index, and full erasure removes its mapping. `exact normalized equality != semantic identity`; the index grants no evidence, corroboration or Canon authority.
 
+## Proposed Issue #504 lineage path — NOT MERGED
+
+At code commit `a74f831a96622b7ed67a0441381fdf60cf39cc40`, branch
+`fix/crystal-issue-504-lineage-cascade` proposes a production path for one
+explicitly confirmed source: authenticated `POST /review/supersede` with
+`RESOLVE_SUPERSEDE` and required `source_dependency_confirmed`. A confirmed
+replacement is bound to its source in content-free SQLite `fact_lineage`; an
+ordinary conflict disposition `SUPERSEDE` does not create that relation. The
+relation remains separate from Guardian/TruthGate admission and is traversed by
+`erase_fact(..., cascade=True)`. Full local evidence is recorded in
+`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md` and
+`docs/ai/WORK_LOG.md`.
+
+This is **proposed / implemented on an unmerged branch / locally tested**, not
+implemented in current `main` and not a blanket guarantee for ingest, Reader,
+summary, or consolidation producers. Only one source is supported; multi-source
+policy remains open. Open draft PR #518 also changes `core/erasure.py` for
+interrupted-cascade recovery and is based on an older main SHA, so reviewers
+must coordinate the overlapping changes. Issue and PR states remain live-GitHub
+facts; no merge or issue closure is implied.
+
 ## Localization truth
 
 Immutable phased localization source checkpoint: `51c205fe048fd69d39fcd47b43e042a50de432bc`.  

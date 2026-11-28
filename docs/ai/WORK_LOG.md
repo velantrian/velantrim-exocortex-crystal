@@ -2,6 +2,39 @@
 
 This compact log records material decisions, exact evidence, limitations and hand-offs. It does not replace Git history, issues, pull requests, `CHANGELOG.md` or Notion.
 
+## 2026-11-28 — Issue #504 confirmed lineage and cascade erasure · PR candidate
+
+- Base: `main@d511793fa6750fb7afcf0703bd279a5c3294017f`; implementation commit
+  `a74f831a96622b7ed67a0441381fdf60cf39cc40`; branch
+  `fix/crystal-issue-504-lineage-cascade`. The local candidate was one commit ahead
+  of base before the documentation update. Exact final PR head and hosted CI must be
+  resolved from the live PR; this entry does not claim either.
+- Decision: one authenticated curator operation (`POST /review/supersede`) explicitly
+  confirms a single source dependency. Store content-free IDs in SQLite `fact_lineage`;
+  keep ordinary conflict `SUPERSEDE` independent, and keep lineage recording separate
+  from L3 admission/projection. Multiple sources and other producer paths are deferred.
+- Alternatives rejected: infer causality from conflict disposition or text/metadata;
+  rely only on manual `record_derivation()`; keep lineage solely in graph edges. See
+  `docs/design/ISSUE_504_CONFIRMED_LINEAGE.md` for full rationale and boundaries.
+- Local Python 3.12.3 full gate at implementation commit: `2734 passed, 13 skipped,
+  42 warnings`, 100.00% coverage (`13,660` statements, 0 missed). Ruff 0.15.21 passed;
+  `git diff --check` passed. Exact commands/results are in the linked local acceptance
+  report and design note. Hosted CI on the final PR head is separate and pending.
+- New end-to-end path tests: `test_issue504_confirmed_supersede_origin_cascades_end_to_end`
+  and `test_authenticated_curator_supersede_endpoint_records_lineage_and_cascades`.
+  New data is synthetic. User-reported independent acceptance remains unresolved:
+  142 passed, 3 additional scenarios failed, but names/logs were not available.
+- Documentation impact: `GITHUB_AND_NOTION` (privacy/erasure and authority contract).
+  GDPR text now separates current-base behavior from the unmerged proposal. No localized
+  GDPR file exists; no translation refresh, merged status, `TEST_REPORT`, or machine
+  implementation-manifest advancement is claimed. The `STATUS`/manifest current-main
+  records are intentionally untouched.
+- Notion is available; the Crystal Project Hub requires synchronization with the final
+  PR URL/head after publication. Issue #504 remains open, PR remains unmerged, and the
+  body is intended to include `Closes #504` (closure only on merge). Draft PR #518 is a
+  distinct older-base recovery proposal that also changes `core/erasure.py`; coordinate
+  that overlap before any merge.
+
 ## 2026-11-24 — Restricted repeat ingest refused; #505 restrict probe restored · draft PR
 
 - Base: `main@3b9ada9` (after #512). Both items come from an independent review of #512.

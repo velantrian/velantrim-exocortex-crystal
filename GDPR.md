@@ -97,12 +97,23 @@ transfer.
 These are explicit, fundable deliverables (see [ROADMAP.md](./ROADMAP.md)):
 
 1. ✅ **Physical erasure** with content-free tombstoning (Art. 17) —
-   `core/erasure.py`. The optional cascade follows `DERIVED_FROM` edges present
-   in L3 when erasure begins. Crystal's shipped ingestion, Reader and
-   consolidation paths do not register those edges. A regular erasure removes
-   incident graph edges, so a later cascade can no longer traverse them.
-   See [issue #504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504)
-   for the unresolved lineage and interruption behavior.
+   `core/erasure.py`. On `main@d511793fa6750fb7afcf0703bd279a5c3294017f`,
+   `cascade=True` follows `DERIVED_FROM` graph edges present when erasure
+   begins. Shipped ingestion, Reader and consolidation paths do not register
+   those edges, and a regular erasure removes incident graph edges; therefore a
+   later cascade may not discover a dependent fact. Issue
+   [#504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504)
+   remains open on that base. The unmerged proposal on branch
+   `fix/crystal-issue-504-lineage-cascade` adds content-free SQLite lineage for
+   one explicitly confirmed source through an authenticated curator supersede
+   path, and exercises cascading erasure through that path. It does not register
+   lineage for every producer, infer dependency from ordinary conflict
+   `SUPERSEDE`, or define multi-source lineage. See
+   [`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md`](./docs/design/ISSUE_504_CONFIRMED_LINEAGE.md);
+   proposed behavior is not current `main` behavior until merged. Draft PR #518
+   separately covers interrupted-cascade recovery and overlaps
+   `core/erasure.py`; coordinate the changes before merging either together
+   with the other.
 2. ✅ **Per-fact processing-restriction** (Art. 18) — `core/compliance.py`.
 3. ✅ **Exportable record-of-processing** (Art. 30) — `record_of_processing()`.
 4. ✅ **Application-level encryption at rest** (Art. 32) — `core/crypto.py`.

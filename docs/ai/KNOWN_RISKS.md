@@ -1,5 +1,29 @@
 # ⚠️ Crystal Known Risks and Open Boundaries
 
+## 2026-11-28 — Derived-fact cascade lacks a registered production lineage path (#504) · PROPOSED FIX IN UNMERGED BRANCH
+
+**Status:** Issue #504 remains open on `main@d511793fa6750fb7afcf0703bd279a5c3294017f`.
+The candidate fix is implemented and locally tested at code commit
+`a74f831a96622b7ed67a0441381fdf60cf39cc40` on
+`fix/crystal-issue-504-lineage-cascade`; it is not merged or production truth.
+
+On the base, cascade erasure can traverse only `DERIVED_FROM` graph edges present when
+erasure begins, but ordinary ingestion, Reader and consolidation paths do not register
+those edges. Plain erasure removes graph edges, so later cascade cannot reconstruct the
+dependency. The candidate adds content-free L1 `fact_lineage` and an authenticated
+`POST /review/supersede` path that requires a curator with `RESOLVE_SUPERSEDE` to confirm
+whether the fresh replacement depends on the explicitly named source. Ordinary conflict
+`SUPERSEDE` does not imply causal dependence. Lineage remains separate from Guardian /
+TruthGate admission; one source per derived fact is supported.
+
+Residuals: this does not wire every producer, does not decide multi-source lineage, and
+retains content-free ID rows after deletion in this iteration. A previous independent
+acceptance result reported by the user was 142 passed and 3 additional scenario failures;
+the scenario names/logs were not available to reconcile with this full local run. Draft
+PR #518 separately addresses interrupted-cascade recovery, is based on an older main SHA,
+and also modifies `core/erasure.py`; integration/conflict resolution is required before
+merging both changes. See [`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md`](../design/ISSUE_504_CONFIRMED_LINEAGE.md).
+
 ## 2026-11-24 — Repeat ingest processed restricted facts (GDPR Art. 18) · FIX IN DRAFT PR (NOT MERGED)
 
 **Status:** fixed only on the draft branch of this change; `main` still has the defect until
