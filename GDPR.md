@@ -114,6 +114,20 @@ These are explicit, fundable deliverables (see [ROADMAP.md](./ROADMAP.md)):
    separately covers interrupted-cascade recovery and overlaps
    `core/erasure.py`; coordinate the changes before merging either together
    with the other.
+
+   The current unmerged candidate also adds SQLite schema v7 storage for legacy
+   L3-only dependent IDs before deleting the source graph node. This lets a later
+   `cascade=True` recover those dependents after an ordinary erase; its durable
+   cascade intent remains pending until descendant deletion completes. Curator
+   supersede decisions are journaled atomically with their audit proof, L1 state,
+   confirmed lineage and an idempotent L3 projection command. Candidate staging
+   compares the revision admitted by Guardian/TruthGate, and projection holds a
+   shared SQLite/process write fence against erasure from participant validation
+   through graph writes. Physical graph writes still occur separately and are
+   retried from that journal; this is not a distributed transaction or
+   exactly-once guarantee. Re-ingest also refuses to add lineage retroactively
+   to an existing independent fact. These are proposed branch behaviors only,
+   not current-main behavior.
 2. ✅ **Per-fact processing-restriction** (Art. 18) — `core/compliance.py`.
 3. ✅ **Exportable record-of-processing** (Art. 30) — `record_of_processing()`.
 4. ✅ **Application-level encryption at rest** (Art. 32) — `core/crypto.py`.

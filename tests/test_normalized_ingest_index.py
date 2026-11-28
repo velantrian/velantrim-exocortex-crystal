@@ -190,7 +190,7 @@ def test_v4_migration_marks_legacy_coverage_unknown_and_resolver_is_read_only():
             "SELECT 1 FROM sqlite_master WHERE type = 'table' "
             "AND name = 'normalized_ingest_index'"
         ).fetchone()
-    assert version == 6
+    assert version == 7
     assert index_table is None  # read-only preflight does not lazily create it
 
     assert normalized_index.resolve_validated_normalized_fact(claim) == legacy_id
@@ -272,7 +272,7 @@ def test_v3_additive_migration_keeps_old_mapping_unknown_until_rebuild():
             "SELECT fact_id FROM normalized_ingest_index WHERE fact_id = ?",
             (legacy_id,),
         ).fetchone()
-        assert version == 6
+        assert version == 7
         assert old_mapping is not None
         assert not normalized_index.is_complete(conn)
 

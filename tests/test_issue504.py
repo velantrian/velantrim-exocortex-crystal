@@ -45,6 +45,358 @@ def _edge_count(graph, src, rel="DERIVED_FROM", dst=None):
     )
 
 
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"old_fact_id": ""}, "old_fact_id"),
+        ({"new_fact": {}}, "new_fact.fact_id"),
+        ({"new_fact": {"fact_id": "validation-old"}}, "must be distinct"),
+        ({"source_dependency_confirmed": 1}, "must be a boolean"),
+        ({"actor": "  "}, "actor must be"),
+        ({"reason": "  "}, "reason must be"),
+        ({"reason": "x" * 501}, "reason must be"),
+    ],
+)
+def test_issue504_curator_supersede_validates_request_fields(changes, message):
+    from core import review
+
+    request = {
+        "old_fact_id": "validation-old",
+        "new_fact": {"fact_id": "validation-new"},
+        "actor": "synthetic-curator",
+        "reason": "explicit synthetic decision",
+        "source_dependency_confirmed": False,
+    }
+    request.update(changes)
+    with pytest.raises(ValueError, match=message):
+        review.supersede(**request)
+
+
+def test_issue504_curator_supersede_refuses_racing_preexisting_replacement(
+    monkeypatch,
+):
+    from core import review
+
+    source = _seed("race-existing-source", "I think this source is validated.")
+    claim = "I think this replacement already exists independently."
+    _seed("race-existing-child", claim)
+    real_get_fact = review.get_fact
+    hidden = False
+
+    def hide_once(fact_id):
+        nonlocal hidden
+        if fact_id == "race-existing-child" and not hidden:
+            hidden = True
+            return None
+        return real_get_fact(fact_id)
+
+    monkeypatch.setattr(review, "get_fact", hide_once)
+    result = review.supersede(
+        source["fact_id"],
+        {
+            "fact_id": "race-existing-child",
+            "claim": claim,
+            "source": "synthetic-curator-action",
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        },
+        actor="synthetic-curator",
+        reason="refuse a replacement that won the insert race",
+        source_dependency_confirmed=False,
+    )
+    assert result["superseded"] is False
+    assert result["reason"] == "replacement fact already exists"
+    assert get_fact("race-existing-child")["epistemic_state"] == "Validated"
+    assert get_fact(source["fact_id"])["epistemic_state"] == "Validated"
+
+
+def test_issue504_curator_supersede_detects_disappeared_candidate(monkeypatch):
+    from core import review
+
+    source = _seed("disappeared-source", "I think this source is validated.")
+    real_get_fact = review.get_fact
+    candidate_reads = 0
+
+    def hide_candidate(fact_id):
+        nonlocal candidate_reads
+        if fact_id == "disappeared-child":
+            candidate_reads += 1
+            if candidate_reads <= 2:
+                return None
+        return real_get_fact(fact_id)
+
+    monkeypatch.setattr(review, "get_fact", hide_candidate)
+    result = review.supersede(
+        source["fact_id"],
+        {
+            "fact_id": "disappeared-child",
+            "claim": "I think this staged replacement disappears from its reader.",
+            "source": "synthetic-curator-action",
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        },
+        actor="synthetic-curator",
+        reason="exercise candidate recheck",
+        source_dependency_confirmed=False,
+    )
+    assert result["superseded"] is False
+    assert result["reason"] == "replacement candidate disappeared"
+    assert get_fact("disappeared-child")["epistemic_state"] == "Observed"
+
+
+def test_issue504_curator_supersede_returns_gate_rejection(monkeypatch):
+    from core import review
+
+    source = _seed("gate-reject-source", "I think this source is validated.")
+    monkeypatch.setattr(
+        review, "guardian", lambda *_args, **_kwargs: (False, "synthetic deny")
+    )
+    result = review.supersede(
+        source["fact_id"],
+        {
+            "fact_id": "gate-reject-child",
+            "claim": "I think this candidate should remain pending.",
+            "source": "synthetic-curator-action",
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        },
+        actor="synthetic-curator",
+        reason="exercise the admission rejection path",
+        source_dependency_confirmed=False,
+    )
+    assert result["superseded"] is False
+    assert result["reason"] == "replacement rejected by TruthGate: synthetic deny"
+    assert get_fact("gate-reject-child")["epistemic_state"] == "Observed"
+    assert get_fact(source["fact_id"])["epistemic_state"] == "Validated"
+
+
+@pytest.mark.parametrize("changed", ["source", "replacement"])
+def test_issue504_curator_supersede_rechecks_snapshots_before_staging(
+    monkeypatch, changed
+):
+    from core import review
+
+    source_id = f"snapshot-{changed}-source"
+    child_id = f"snapshot-{changed}-child"
+    _seed(source_id, "I think this source is validated.")
+    real_get_fact = review.get_fact
+    reads = {source_id: 0, child_id: 0}
+
+    def mutate_snapshot(fact_id):
+        record = real_get_fact(fact_id)
+        if fact_id in reads:
+            reads[fact_id] += 1
+            if changed == "source" and fact_id == source_id and reads[fact_id] == 2:
+                return None
+            if (
+                changed == "replacement"
+                and fact_id == child_id
+                and reads[fact_id] == 3
+            ):
+                return {**record, "epistemic_state": "Validated"}
+        return record
+
+    monkeypatch.setattr(review, "get_fact", mutate_snapshot)
+    result = review.supersede(
+        source_id,
+        {
+            "fact_id": child_id,
+            "claim": f"I think this candidate detects a changed {changed}.",
+            "source": "synthetic-curator-action",
+            "confidence": 0.8,
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        },
+        actor="synthetic-curator",
+        reason="exercise the pre-staging CAS recheck",
+        source_dependency_confirmed=False,
+    )
+    assert result["superseded"] is False
+    if changed == "source":
+        assert result["reason"] == "source or replacement changed before decision staging"
+    else:
+        assert result["reason"] == "replacement candidate changed before decision staging"
+    assert get_fact(child_id)["epistemic_state"] == "Observed"
+
+
+def test_issue504_curator_supersede_rejects_candidate_changed_during_guardian(
+    monkeypatch,
+):
+    from core import review
+    from core.memory import update_fact
+    from core.review_decision_store import get_review_decision
+
+    source_id = "guardian-race-source"
+    child_id = "guardian-race-child"
+    _seed(source_id, "I think the source is independently validated.")
+    original_claim = "I think this candidate is what Guardian will review."
+    changed_claim = "I think a concurrent edit replaces the reviewed claim."
+
+    def edit_during_guardian(_facts_pack, _trace):
+        assert update_fact(child_id, claim=changed_claim)
+        return True, "synthetic admission pass"
+
+    monkeypatch.setattr(review, "guardian", edit_during_guardian)
+    result = review.supersede(
+        source_id,
+        {
+            "fact_id": child_id,
+            "claim": original_claim,
+            "source": "synthetic-curator-action",
+            "confidence": 0.8,
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        },
+        actor="synthetic-curator",
+        reason="reject a claim changed during admission",
+        source_dependency_confirmed=True,
+    )
+
+    assert result["superseded"] is False
+    assert result["reason"] == (
+        "replacement candidate revision changed after admission gates"
+    )
+    assert get_fact(child_id)["claim"] == changed_claim
+    assert get_fact(child_id)["epistemic_state"] == "Observed"
+    assert get_fact(source_id)["epistemic_state"] == "Validated"
+    assert get_fact_lineage(child_id) is None
+    assert get_review_decision(result["decision_id"]) is None
+
+
+def test_issue504_curator_supersede_reports_journal_staging_conflict(monkeypatch):
+    from core import review
+
+    source = _seed("stage-conflict-source", "I think this source is validated.")
+    monkeypatch.setattr(
+        review,
+        "stage_review_decision",
+        lambda **_kwargs: {
+            "ok": False,
+            "created": False,
+            "reason": "synthetic journal CAS conflict",
+        },
+    )
+    result = review.supersede(
+        source["fact_id"],
+        {
+            "fact_id": "stage-conflict-child",
+            "claim": "I think this replacement cannot be committed.",
+            "source": "synthetic-curator-action",
+            "confidence": 0.8,
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        },
+        actor="synthetic-curator",
+        reason="exercise journal conflict response",
+        source_dependency_confirmed=False,
+    )
+    assert result["superseded"] is False
+    assert result["reason"] == "synthetic journal CAS conflict"
+    assert get_fact(source["fact_id"])["epistemic_state"] == "Validated"
+    assert get_fact("stage-conflict-child")["epistemic_state"] == "Observed"
+
+
+def test_issue504_decision_journal_lineage_guards():
+    from core.compliance import restrict_processing
+    from core.review_decision_store import stage_review_decision
+
+    def stage(candidate_id, source_id, *, decision_id):
+        candidate = get_fact(candidate_id)
+        source = get_fact(source_id)
+        target_revision = source["revision"] if source is not None else 0
+        return stage_review_decision(
+            decision_id=decision_id,
+            fact_id=candidate_id,
+            expected_revision=candidate["revision"],
+            expected_state="Observed",
+            candidate_path=("Validated",),
+            event="curator_supersede",
+            audit_detail={"actor": "synthetic-curator"},
+            target_transitions=({
+                "fact_id": source_id,
+                "expected_revision": target_revision,
+                "expected_state": "Validated",
+                "path": ("Contradicted",),
+            },),
+            lineage_edge={
+                "derived_fact_id": candidate_id,
+                "source_fact_id": source_id,
+            },
+        )
+
+    target = {
+        "fact_id": "lineage-shape-target",
+        "expected_revision": 0,
+        "expected_state": "Validated",
+        "path": ("Contradicted",),
+    }
+    base = {
+        "decision_id": "lineage-shape-decision",
+        "fact_id": "lineage-shape-candidate",
+        "expected_revision": 0,
+        "expected_state": "Observed",
+        "candidate_path": ("Validated",),
+        "event": "curator_supersede",
+        "audit_detail": {},
+        "target_transitions": (target,),
+    }
+    with pytest.raises(ValueError, match="must belong to its candidate"):
+        stage_review_decision(
+            **base,
+            lineage_edge={
+                "derived_fact_id": "different-candidate",
+                "source_fact_id": "lineage-shape-target",
+            },
+        )
+    with pytest.raises(ValueError, match="must be a decision target"):
+        stage_review_decision(
+            **base,
+            lineage_edge={
+                "derived_fact_id": "lineage-shape-candidate",
+                "source_fact_id": "not-a-target",
+            },
+    )
+
+    _seed("lineage-absent-candidate", "I think this candidate is observed.", state="Observed")
+    absent = stage(
+        "lineage-absent-candidate", "lineage-absent-source",
+        decision_id="lineage-absent-decision",
+    )
+    assert absent["ok"] is False
+    assert absent["reason"] == "lineage source is absent or erased"
+
+    restricted_source = _seed(
+        "lineage-restricted-source", "I think this source is synthetic."
+    )
+    _seed("lineage-restricted-candidate", "I think this candidate is observed.", state="Observed")
+    restrict_processing(
+        restricted_source["fact_id"], reason="synthetic restriction", actor="test"
+    )
+    restricted = stage(
+        "lineage-restricted-candidate", restricted_source["fact_id"],
+        decision_id="lineage-restricted-decision",
+    )
+    assert restricted["ok"] is False
+    assert restricted["reason"] == "lineage source is restricted"
+
+    _seed("lineage-existing-source", "I think the original lineage target exists.")
+    requested_source = _seed(
+        "lineage-requested-source", "I think the new lineage target exists."
+    )
+    _seed(
+        "lineage-existing-candidate",
+        "I think this candidate already has a different source.",
+        source_id="lineage-existing-source",
+        state="Observed",
+    )
+    changed = stage(
+        "lineage-existing-candidate", requested_source["fact_id"],
+        decision_id="lineage-existing-conflict-decision",
+    )
+    assert changed["ok"] is False
+    assert changed["reason"] == "candidate lineage changed concurrently"
+
+
 def test_issue504_lineage_validation_and_outbox_guards():
     """Invalid provenance/admission requests fail closed without side effects."""
     from core.memory import (
@@ -61,7 +413,7 @@ def test_issue504_lineage_validation_and_outbox_guards():
     )
     from core.l3_graph import MockL3Graph
 
-    source = _seed("validation-source", "I think the lineage source is valid.")
+    _seed("validation-source", "I think the lineage source is valid.")
     _seed("validation-other", "I think this is a different source.")
     child = _seed(
         "validation-child", "I think this child is pending.",
@@ -254,6 +606,97 @@ def _reopen_test_l3(monkeypatch, tmp_path):
     return get_l3_graph()
 
 
+def test_issue504_legacy_l3_targets_survive_ordinary_erase_for_later_cascade(
+    monkeypatch, tmp_path
+):
+    """An ordinary erase snapshots legacy L3 edges for a later cascade request."""
+    graph = _reopen_test_l3(monkeypatch, tmp_path)
+    source = _seed("legacy-target-source", "I think this old source is synthetic.")
+    dependent = _seed(
+        "legacy-target-child", "I think this legacy dependent is synthetic."
+    )
+    control = _seed("legacy-target-control", "I think this control is independent.")
+    for fact in (source, dependent, control):
+        graph.merge_fact(fact)
+    graph.add_edge(
+        dependent["fact_id"], "DERIVED_FROM", source["fact_id"], {"at": "synthetic"}
+    )
+
+    erase_fact(source["fact_id"], cascade=False)
+    assert graph.get_fact(source["fact_id"]) is None
+    assert get_fact(dependent["fact_id"]) is not None
+    from core import memory
+    with sqlite3.connect(memory.SQLITE_PATH) as conn:
+        targets = conn.execute(
+            "SELECT dependent_fact_id FROM erasure_cascade_targets "
+            "WHERE source_fact_id = ?",
+            (source["fact_id"],),
+        ).fetchall()
+    assert targets == [(dependent["fact_id"],)]
+
+    receipt = erase_fact(source["fact_id"], cascade=True)
+    assert receipt["cascaded"][0]["fact_id"] == dependent["fact_id"]
+    assert is_erased(dependent["fact_id"])
+    assert get_fact(dependent["fact_id"]) is None
+    assert get_fact(control["fact_id"]) is not None
+    assert graph.get_fact(control["fact_id"]) is not None
+    graph.close()
+
+
+def test_issue504_legacy_l3_cascade_targets_resume_after_root_node_deletion(
+    monkeypatch, tmp_path
+):
+    """A durable target snapshot recovers a legacy cascade after graph deletion."""
+    graph = _reopen_test_l3(monkeypatch, tmp_path)
+    source = _seed("legacy-restart-source", "I think this restart root is synthetic.")
+    dependent = _seed(
+        "legacy-restart-child", "I think this legacy child depends on the root."
+    )
+    control = _seed("legacy-restart-control", "I think this control is independent.")
+    for fact in (source, dependent, control):
+        graph.merge_fact(fact)
+    graph.add_edge(
+        dependent["fact_id"], "DERIVED_FROM", source["fact_id"], {"at": "synthetic"}
+    )
+    real_erase = graph.erase_fact
+
+    def delete_root_then_crash(fact_id):
+        result = real_erase(fact_id)
+        if fact_id == source["fact_id"]:
+            raise RuntimeError("synthetic interruption after root graph deletion")
+        return result
+
+    monkeypatch.setattr(graph, "erase_fact", delete_root_then_crash)
+    with pytest.raises(RuntimeError, match="after root graph deletion"):
+        erase_fact(source["fact_id"], cascade=True)
+    assert graph.get_fact(source["fact_id"]) is None
+    assert graph.get_fact(dependent["fact_id"]) is not None
+    from core import memory
+    with sqlite3.connect(memory.SQLITE_PATH) as conn:
+        target = conn.execute(
+            "SELECT dependent_fact_id FROM erasure_cascade_targets "
+            "WHERE source_fact_id = ?",
+            (source["fact_id"],),
+        ).fetchone()
+    assert target == (dependent["fact_id"],)
+    assert any(
+        item["fact_id"] == source["fact_id"] and item["cascade"] == 1
+        for item in pending_l3_write_entries()
+    )
+    graph.close()
+
+    graph = _reopen_test_l3(monkeypatch, tmp_path)
+    from core.pipeline import drain_l3_outbox
+    drain_l3_outbox(graph)
+    assert is_erased(dependent["fact_id"])
+    assert get_fact(dependent["fact_id"]) is None
+    assert graph.get_fact(dependent["fact_id"]) is None
+    assert get_fact(control["fact_id"]) is not None
+    assert graph.get_fact(control["fact_id"]) is not None
+    assert pending_l3_write_entries() == []
+    graph.close()
+
+
 @pytest.mark.parametrize("erase_source_before_drain", [False, True])
 def test_issue504_outbox_repairs_node_and_edge_after_reopen(
     monkeypatch, tmp_path, erase_source_before_drain
@@ -332,6 +775,29 @@ def test_issue504_repeat_ingest_has_one_l1_and_sqlite_l3_relation(monkeypatch, t
             "SELECT COUNT(*) FROM edges WHERE src = ? AND rel_type = ? AND dst = ?",
             ("repeat-child", "DERIVED_FROM", "repeat-source"),
         ).fetchone()[0] == 1
+
+    independent = ingest_mod.ingest(
+        "I think this preexisting fact is independent.",
+        fact_id="repeat-independent-child",
+        claim_type="OPINION",
+    )
+    assert independent["accepted"]
+    with pytest.raises(LineageConflictError, match="retroactively"):
+        ingest_mod.ingest(
+            "I think this preexisting fact is independent.",
+            fact_id="repeat-independent-child",
+            claim_type="OPINION",
+            derived_from_fact_id="repeat-source",
+        )
+    assert get_fact_lineage("repeat-independent-child") is None
+    assert get_fact("repeat-independent-child")["epistemic_state"] == "Validated"
+
+    with pytest.raises(LineageConflictError, match="cannot assign provenance retroactively"):
+        store_fact(
+            get_fact("repeat-independent-child"),
+            derived_from_fact_id="repeat-source",
+        )
+    assert get_fact_lineage("repeat-independent-child") is None
     graph.close()
 
 
@@ -383,16 +849,19 @@ def test_issue504_migrates_existing_sqlite_v4_and_preserves_fact(monkeypatch, tm
         conn.execute("PRAGMA user_version = 4")
     memory._L0.clear()
 
-    restored = get_fact("legacy-v4")  # lazy open executes the v4→v6 migration
+    restored = get_fact("legacy-v4")  # lazy open executes the v4→v7 migration
     assert restored["claim"] == "I think this v4 row must survive."
     assert restored["epistemic_state"] == "Validated"
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 7
         assert conn.execute(
             "SELECT COUNT(*) FROM facts WHERE fact_id = ?", ("legacy-v4",)
         ).fetchone()[0] == 1
         assert conn.execute(
             "SELECT COUNT(*) FROM fact_lineage"
+        ).fetchone()[0] == 0
+        assert conn.execute(
+            "SELECT COUNT(*) FROM erasure_cascade_targets"
         ).fetchone()[0] == 0
         outbox = conn.execute(
             "SELECT work_id, cascade FROM l3_outbox WHERE fact_id = ?",
@@ -432,13 +901,49 @@ def test_issue504_migrates_v5_outbox_rows_to_versioned_work(monkeypatch, tmp_pat
     restored = get_fact("legacy-v5")
     assert restored["claim"] == "I think this v5 row must survive."
     with sqlite3.connect(db_path) as conn:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == 6
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 7
         row = conn.execute(
             "SELECT work_id, cascade FROM l3_outbox WHERE fact_id = ?",
             ("legacy-v5",),
         ).fetchone()
     assert row[0]
     assert row[1] == 0
+
+
+def test_issue504_migrates_v6_to_v7_and_preserves_pending_work(monkeypatch, tmp_path):
+    """The v6→v7 migration adds cascade snapshots without replacing outbox work."""
+    from core import memory
+
+    db_path = tmp_path / "existing-v6.sqlite"
+    monkeypatch.setattr(memory, "SQLITE_PATH", str(db_path))
+    memory._L0.clear()
+    store_fact({
+        "fact_id": "legacy-v6", "claim": "I think this v6 row must survive.",
+        "source": "synthetic", "epistemic_state": "Validated",
+        "claim_type": "OPINION", "source_status": "USER_REPORTED",
+    })
+    enqueue_l3_write("legacy-v6")
+    with sqlite3.connect(db_path) as conn:
+        work_before = conn.execute(
+            "SELECT work_id, cascade FROM l3_outbox WHERE fact_id = ?",
+            ("legacy-v6",),
+        ).fetchone()
+        conn.execute("DROP TABLE erasure_cascade_targets")
+        conn.execute("PRAGMA user_version = 6")
+
+    memory._L0.clear()
+    restored = get_fact("legacy-v6")
+    assert restored["claim"] == "I think this v6 row must survive."
+    with sqlite3.connect(db_path) as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == 7
+        assert conn.execute(
+            "SELECT COUNT(*) FROM erasure_cascade_targets"
+        ).fetchone()[0] == 0
+        work_after = conn.execute(
+            "SELECT work_id, cascade FROM l3_outbox WHERE fact_id = ?",
+            ("legacy-v6",),
+        ).fetchone()
+    assert work_after == work_before
 
 
 def test_issue504_confirmed_supersede_origin_cascades_end_to_end(
@@ -785,6 +1290,307 @@ def test_issue504_supersede_edge_cannot_be_written_after_cascade_erasure(
     assert graph.get_fact("race-supersede-source") is None
     assert graph.get_fact("race-supersede-child") is None
     assert _edge_count(graph, "race-supersede-source", "SUPERSEDED_BY") == 0
+    graph.close()
+
+
+def test_issue504_legacy_derivation_write_is_fenced_against_cascade_snapshot(
+    monkeypatch, tmp_path
+):
+    """A legacy L3-only edge is either captured or rejected after tombstoning."""
+    graph = _reopen_test_l3(monkeypatch, tmp_path)
+    source_id = "legacy-edge-race-source"
+    child_id = "legacy-edge-race-child"
+    # Deliberately create L3-only legacy nodes: record_derivation must use its
+    # compatibility path rather than binding new L1 lineage.
+    graph.merge_fact({"fact_id": source_id, "claim": "synthetic source"})
+    graph.merge_fact({"fact_id": child_id, "claim": "synthetic dependent"})
+
+    edge_write_entered = threading.Event()
+    resume_edge_write = threading.Event()
+    erasure_started = threading.Event()
+    erasure_done = threading.Event()
+    real_add_edge = graph.add_edge
+    erasure_results = []
+    errors = []
+
+    def pause_then_add_edge(*args, **kwargs):
+        edge_write_entered.set()
+        assert resume_edge_write.wait(10)
+        return real_add_edge(*args, **kwargs)
+
+    monkeypatch.setattr(graph, "add_edge", pause_then_add_edge)
+
+    def do_record_derivation():
+        try:
+            from core.erasure import record_derivation
+
+            record_derivation(child_id, source_id)
+        except Exception as exc:
+            errors.append(exc)
+
+    def do_erasure():
+        try:
+            erasure_started.set()
+            erasure_results.append(erase_fact(source_id, cascade=True))
+        except Exception as exc:
+            errors.append(exc)
+        finally:
+            erasure_done.set()
+
+    writer = threading.Thread(target=do_record_derivation, daemon=True)
+    writer.start()
+    assert edge_write_entered.wait(10)
+    eraser = threading.Thread(target=do_erasure, daemon=True)
+    eraser.start()
+    assert erasure_started.wait(10)
+    erasure_was_fenced = not erasure_done.wait(0.1)
+    resume_edge_write.set()
+    writer.join(10)
+    eraser.join(10)
+
+    assert not writer.is_alive()
+    assert not eraser.is_alive()
+    assert erasure_was_fenced
+    assert errors == []
+    assert erasure_results[0]["cascaded"][0]["fact_id"] == child_id
+    assert is_erased(source_id) and is_erased(child_id)
+    assert graph.get_fact(source_id) is None
+    assert graph.get_fact(child_id) is None
+    graph.close()
+
+
+def test_issue504_erasure_first_rejects_late_legacy_derivation(
+    monkeypatch, tmp_path
+):
+    """An installed tombstone blocks a legacy edge before graph cleanup finishes."""
+    graph = _reopen_test_l3(monkeypatch, tmp_path)
+    source_id = "legacy-edge-erasure-first-source"
+    child_id = "legacy-edge-erasure-first-child"
+    graph.merge_fact({"fact_id": source_id, "claim": "synthetic source"})
+    graph.merge_fact({"fact_id": child_id, "claim": "synthetic dependent"})
+
+    graph_cleanup_entered = threading.Event()
+    resume_graph_cleanup = threading.Event()
+    real_erase = graph.erase_fact
+    erasure_results = []
+    errors = []
+
+    def pause_source_cleanup(fact_id):
+        if fact_id == source_id:
+            graph_cleanup_entered.set()
+            assert resume_graph_cleanup.wait(10)
+        return real_erase(fact_id)
+
+    monkeypatch.setattr(graph, "erase_fact", pause_source_cleanup)
+
+    def do_erasure():
+        try:
+            erasure_results.append(erase_fact(source_id, cascade=True))
+        except Exception as exc:
+            errors.append(exc)
+
+    eraser = threading.Thread(target=do_erasure, daemon=True)
+    eraser.start()
+    try:
+        assert graph_cleanup_entered.wait(10)
+        assert get_tombstone(source_id) is not None
+        assert graph.get_fact(source_id) is not None
+
+        from core.erasure import record_derivation
+        from core.memory import ErasedFactError
+
+        with pytest.raises(ErasedFactError, match="erased fact"):
+            record_derivation(child_id, source_id)
+        assert _edge_count(graph, child_id, dst=source_id) == 0
+    finally:
+        resume_graph_cleanup.set()
+    eraser.join(10)
+
+    assert not eraser.is_alive()
+    assert errors == []
+    assert erasure_results[0]["cascaded"] == []
+    assert is_erased(source_id)
+    assert not is_erased(child_id)
+    assert graph.get_fact(source_id) is None
+    assert graph.get_fact(child_id) is not None
+    assert _edge_count(graph, child_id, dst=source_id) == 0
+    graph.close()
+
+
+def test_issue504_curator_projection_write_is_fenced_against_cascade_erasure(
+    monkeypatch, tmp_path
+):
+    """An erasure waits for an in-flight projection, then removes its whole graph."""
+    graph = _reopen_test_l3(monkeypatch, tmp_path)
+    source_id = "curator-projection-race-source"
+    child_id = "curator-projection-race-child"
+    source = _seed(source_id, "I think this source is validated.")
+    graph.merge_fact(source)
+
+    projection_entered = threading.Event()
+    resume_projection = threading.Event()
+    erasure_started = threading.Event()
+    erasure_done = threading.Event()
+    real_merge = graph.merge_fact
+    supersede_results = []
+    erasure_results = []
+    errors = []
+
+    def pause_candidate_merge(payload):
+        if payload.get("fact_id") == child_id:
+            projection_entered.set()
+            assert resume_projection.wait(10)
+        return real_merge(payload)
+
+    monkeypatch.setattr(graph, "merge_fact", pause_candidate_merge)
+
+    def do_supersede():
+        try:
+            from core.review import supersede
+
+            supersede_results.append(supersede(
+                source_id,
+                {
+                    "fact_id": child_id,
+                    "claim": "I think this is the curator-approved replacement.",
+                    "source": "synthetic-curator-action",
+                    "confidence": 0.8,
+                    "claim_type": "OPINION",
+                    "source_status": "USER_REPORTED",
+                },
+                actor="synthetic-curator",
+                reason="exercise projection versus cascade erasure",
+                source_dependency_confirmed=True,
+            ))
+        except Exception as exc:  # surfaced below without hiding worker failures
+            errors.append(exc)
+
+    def do_erasure():
+        try:
+            erasure_started.set()
+            erasure_results.append(erase_fact(source_id, cascade=True))
+        except Exception as exc:
+            errors.append(exc)
+        finally:
+            erasure_done.set()
+
+    projector = threading.Thread(target=do_supersede, daemon=True)
+    projector.start()
+    assert projection_entered.wait(10)
+    eraser = threading.Thread(target=do_erasure, daemon=True)
+    eraser.start()
+    assert erasure_started.wait(10)
+    erasure_was_fenced = not erasure_done.wait(0.1)
+    resume_projection.set()
+    projector.join(10)
+    eraser.join(10)
+
+    assert not projector.is_alive()
+    assert not eraser.is_alive()
+    assert erasure_was_fenced
+    assert errors == []
+    assert supersede_results[0]["projection_status"] == "completed"
+    assert is_erased(source_id) and is_erased(child_id)
+    assert get_fact(source_id) is None
+    assert get_fact(child_id) is None
+    assert graph.get_fact(source_id) is None
+    assert graph.get_fact(child_id) is None
+    assert _edge_count(graph, source_id, "SUPERSEDED_BY", child_id) == 0
+    assert _edge_count(graph, child_id, "DERIVED_FROM", source_id) == 0
+    graph.close()
+
+
+def test_issue504_curator_projection_resumes_in_fresh_process(
+    monkeypatch, tmp_path
+):
+    """A failed L3 projection resumes from the durable journal after process restart."""
+    import json
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from core import memory, review
+    from core.review_decision_store import get_review_decision
+
+    graph = _reopen_test_l3(monkeypatch, tmp_path)
+    source_id = "restart-curator-source"
+    child_id = "restart-curator-child"
+    source = _seed(source_id, "I think this source survives the restart test.")
+    graph.merge_fact(source)
+    new_fact = {
+        "fact_id": child_id,
+        "claim": "I think this replacement explicitly depends on its source.",
+        "source": "synthetic-curator-restart-test",
+        "confidence": 0.8,
+        "claim_type": "OPINION",
+        "source_status": "USER_REPORTED",
+    }
+    real_merge = graph.merge_fact
+
+    def fail_child_projection(payload):
+        if payload.get("fact_id") == child_id:
+            raise RuntimeError("synthetic graph interruption")
+        return real_merge(payload)
+
+    monkeypatch.setattr(graph, "merge_fact", fail_child_projection)
+    staged = review.supersede(
+        source_id,
+        new_fact,
+        actor="synthetic-curator",
+        reason="restart projection recovery",
+        source_dependency_confirmed=True,
+    )
+    assert staged["decision_recorded"] is True
+    assert staged["projection_status"] == "failed"
+    decision_before_restart = get_review_decision(staged["decision_id"])
+    assert decision_before_restart["projection_status"] == "failed"
+    assert decision_before_restart["payload"]["audit"]["seq"] == staged["audit_seq"]
+    assert memory.get_fact_lineage(child_id)["source_fact_id"] == source_id
+    graph.close()
+
+    request = {
+        "old_fact_id": source_id,
+        "new_fact": new_fact,
+        "actor": "synthetic-curator",
+        "reason": "restart projection recovery",
+        "source_dependency_confirmed": True,
+    }
+    child_code = (
+        "import json, sys; "
+        "from core.review_projection import drain_review_projections; "
+        "from core.review import supersede; "
+        "request = json.loads(sys.argv[1]); "
+        "drained = drain_review_projections(limit=100); "
+        "retried = supersede(**request); "
+        "print(json.dumps({'drained': drained, 'retried': retried}, sort_keys=True))"
+    )
+    env = os.environ.copy()
+    env["VELANTRIM_DB"] = str(memory.SQLITE_PATH)
+    env["VELANTRIM_L3_BACKEND"] = "sqlite"
+    env["VELANTRIM_L3_PATH"] = str(tmp_path / "issue504-l3.sqlite")
+    env["VELANTRIM_STORAGE_PROFILE_PATH"] = str(tmp_path / "storage-profile.json")
+    completed = subprocess.run(
+        [sys.executable, "-c", child_code, json.dumps(request)],
+        cwd=Path(__file__).resolve().parents[1],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    assert completed.returncode == 0, completed.stderr
+    recovery = json.loads(completed.stdout)
+    assert recovery["drained"]["completed"] == 1
+    assert recovery["retried"]["idempotent"] is True
+    assert recovery["retried"]["projection_status"] == "completed"
+
+    decision_after_restart = get_review_decision(staged["decision_id"])
+    assert decision_after_restart["projection_status"] == "completed"
+    assert decision_after_restart["payload"]["audit"]["seq"] == staged["audit_seq"]
+    assert memory.get_fact_lineage(child_id)["source_fact_id"] == source_id
+    graph = _reopen_test_l3(monkeypatch, tmp_path)
+    assert _edge_count(graph, source_id, "SUPERSEDED_BY", child_id) == 1
+    assert _edge_count(graph, child_id, "DERIVED_FROM", source_id) == 1
     graph.close()
 
 

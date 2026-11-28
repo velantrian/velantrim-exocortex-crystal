@@ -18,7 +18,7 @@ import uuid
 from collections import OrderedDict
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Iterable, Optional
 
 from core import crypto  # field-level encryption at rest (GDPR Art. 32; off by default)
 
@@ -233,6 +233,19 @@ _LINEAGE_DDL = """
 _LINEAGE_INDEX_DDL = """
     CREATE INDEX IF NOT EXISTS idx_fact_lineage_source
         ON fact_lineage(source_fact_id, derived_fact_id)
+"""
+_CASCADE_TARGETS_DDL = """
+    CREATE TABLE IF NOT EXISTS erasure_cascade_targets (
+        source_fact_id    TEXT NOT NULL,
+        dependent_fact_id TEXT NOT NULL,
+        captured_at       TEXT NOT NULL,
+        PRIMARY KEY (source_fact_id, dependent_fact_id),
+        CHECK (source_fact_id <> dependent_fact_id)
+    )
+"""
+_CASCADE_TARGETS_INDEX_DDL = """
+    CREATE INDEX IF NOT EXISTS idx_erasure_cascade_targets_source
+        ON erasure_cascade_targets(source_fact_id, dependent_fact_id)
 """
 
 class LineageError(ValueError):
@@ -464,9 +477,10 @@ _EVIDENCE_MIGRATIONS = [
 # adds durable audit/provenance chain checkpoints; version 3 adds unknown-by-default
 # evidence lineage metadata; version 4 adds normalized-ingest index completeness;
 # version 5 adds explicit fact lineage; version 6 versions outbox work and persists
-# cascade state until descendant erasure completes.
+# cascade state until descendant erasure completes; version 7 snapshots legacy L3-only
+# cascade targets in content-free L1 storage before deleting their graph node.
 # Future schema changes must increment this value.
-_SCHEMA_VERSION = 6
+_SCHEMA_VERSION = 7
 
 # Serializes first-open schema initialization within this process. The
 # BEGIN IMMEDIATE inside _ensure_schema provides the corresponding
@@ -594,6 +608,8 @@ def _ensure_schema(conn) -> None:
                     _OUTBOX_DDL,
                     _LINEAGE_DDL,
                     _LINEAGE_INDEX_DDL,
+                    _CASCADE_TARGETS_DDL,
+                    _CASCADE_TARGETS_INDEX_DDL,
                     _IMMUNE_DDL,
                     _NEUROCORE_DDL,
                     _EVIDENCE_DDL,
@@ -679,6 +695,22 @@ def _db():
         raise
     finally:
         conn.close()
+
+
+@contextmanager
+def l3_projection_write_guard():
+    """Serialize erasure-sensitive L3 projection with the erasure fence.
+
+    Callers must validate every participant and perform graph writes while
+    inside this context. The process-local fact lock and SQLite reservation
+    match the ordering used by begin_fact_erasure(): a projection either
+    finishes before the tombstone transaction or observes the committed
+    tombstone before it can recreate an erased graph node.
+    """
+    with _FACTS_WRITE_LOCK:
+        with _db() as conn:
+            begin_immediate(conn)
+            yield
 
 
 # ─── L0 helpers ───────────────────────────────────────────────────────────────
@@ -871,10 +903,11 @@ def store_fact(
     New rows still take the incoming metadata.
 
     `derived_from_fact_id` is an explicit internal contract, not a metadata
-    convention. When supplied, the fact and its one-source lineage are written
-    in the same SQLite transaction. Existing lineage cannot be changed. This
-    records provenance only; the caller must separately pass admission gates
-    before committing an L3 outbox intent.
+    convention. When supplied for a new fact, the fact and its one-source
+    lineage are written in the same SQLite transaction. Existing lineage cannot
+    be changed, and an existing unrelated fact cannot acquire lineage through a
+    later upsert. This records provenance only; the caller must separately pass
+    admission gates before committing an L3 outbox intent.
 
     A direct write to the L3 graph is only via the TruthGate (not here).
     """
@@ -973,6 +1006,15 @@ def store_fact(
                 "SELECT claim, epistemic_state, metadata FROM facts WHERE fact_id = ?",
                 (fact_id,),
             ).fetchone()
+            if (
+                derived_from_fact_id is not None
+                and existing_row is not None
+                and lineage is None
+            ):
+                raise LineageConflictError(
+                    f"fact '{fact_id}' already exists without lineage; "
+                    "a repeat write cannot assign provenance retroactively"
+                )
             if existing_row is not None:
                 if preserve_metadata:
                     metadata_dict = json.loads(crypto.decrypt(existing_row["metadata"]))
@@ -1665,11 +1707,12 @@ def begin_fact_erasure(
     actor: str,
     has_external_material: bool = False,
     cascade: bool = False,
+    legacy_target_provider: Optional[Callable[[], Iterable[str]]] = None,
 ) -> tuple[bool, list, Optional[Dict], Optional[str], bool]:
     """Atomically tombstone/fence an ID, snapshot durable dependents, and delete
     its L1 fact. The tombstone is the permanent no-reuse barrier and is written
-    before any graph cleanup; retrying a crashed cascade can still traverse the
-    retained lineage rows.
+    before any graph cleanup; both L1 lineage and legacy L3-only incoming target
+    IDs are retained in content-free tables for cascade recovery after restart.
     """
     import hashlib
     now = datetime.now(timezone.utc).isoformat()
@@ -1677,10 +1720,30 @@ def begin_fact_erasure(
         with _db() as conn:
             begin_immediate(conn)
             row = conn.execute("SELECT claim FROM facts WHERE fact_id = ?", (fact_id,)).fetchone()
-            dependents = [r["derived_fact_id"] for r in conn.execute(
+            lineage_dependents = [r["derived_fact_id"] for r in conn.execute(
                 "SELECT derived_fact_id FROM fact_lineage WHERE source_fact_id = ? "
                 "ORDER BY derived_fact_id", (fact_id,)
             )]
+            observed_targets = ()
+            if legacy_target_provider is not None:
+                observed_targets = legacy_target_provider()
+            for target_id in observed_targets:
+                if (
+                    isinstance(target_id, str)
+                    and target_id
+                    and target_id != fact_id
+                ):
+                    conn.execute(
+                        "INSERT OR IGNORE INTO erasure_cascade_targets "
+                        "(source_fact_id, dependent_fact_id, captured_at) "
+                        "VALUES (?, ?, ?)",
+                        (fact_id, target_id, now),
+                    )
+            saved_targets = [r["dependent_fact_id"] for r in conn.execute(
+                "SELECT dependent_fact_id FROM erasure_cascade_targets "
+                "WHERE source_fact_id = ? ORDER BY dependent_fact_id", (fact_id,)
+            )]
+            dependents = list(dict.fromkeys(lineage_dependents + saved_targets))
             existing_tombstone = conn.execute(
                 "SELECT * FROM erasure_log WHERE fact_id = ?", (fact_id,)
             ).fetchone()

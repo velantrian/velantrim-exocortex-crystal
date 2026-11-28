@@ -26,6 +26,7 @@ from core import audit, evidence
 from core.l3_graph import get_l3_graph
 from core.memory import (
     IMMUTABLE_FACT_IDS,
+    ErasedFactError,
     ImmutableStateError,
     begin_fact_erasure,
     bind_or_validate_fact_lineage,
@@ -34,6 +35,7 @@ from core.memory import (
     get_fact,
     get_tombstone,
     get_tombstones,
+    l3_projection_write_guard,
 )
 from core.normalized_ingest_index import remove_fact as remove_normalized_ingest_mapping
 from core.provenance_chain import ProvenanceChain
@@ -68,8 +70,18 @@ def record_derivation(derived_id: str, source_id: str) -> None:
         # Recording provenance is an L1 operation, not an admission decision.
         # A trusted gate path separately requests L3 projection.
         return
-    get_l3_graph().add_edge(
-        derived_id, REL_DERIVED_FROM, source_id, {"at": _now()})
+    graph = get_l3_graph()
+    # The legacy graph-only path must serialize with the same L1 tombstone
+    # reservation as cascade snapshotting. Otherwise an edge written after the
+    # snapshot but before source-node deletion would be lost from recovery.
+    with l3_projection_write_guard():
+        if get_tombstone(derived_id) is not None or get_tombstone(source_id) is not None:
+            raise ErasedFactError(
+                "cannot record a derivation involving an erased fact"
+            )
+        graph.add_edge(
+            derived_id, REL_DERIVED_FROM, source_id, {"at": _now()}
+        )
 
 
 def erase_fact(
@@ -107,11 +119,6 @@ def erase_fact(
     if fact is None:
         remove_normalized_ingest_mapping(fact_id)
 
-    # Capture compatibility L3-only dependents before deleting the node. The
-    # durable L1 dependents are snapshotted atomically by begin_fact_erasure.
-    l3_dependents = [
-        e["source"] for e in graph.incoming_edges(fact_id, REL_DERIVED_FROM)
-    ]
     has_external_material = (
         l3_node is not None or bool(evidence_removed) or bool(import_sessions_removed)
     )
@@ -125,6 +132,13 @@ def erase_fact(
         fact_id, reason=reason, actor=actor,
         has_external_material=has_external_material,
         cascade=cascade,
+        # The provider runs after begin_fact_erasure acquires BEGIN IMMEDIATE.
+        # Fenced lineage/L3 writers therefore either finish first and are
+        # included, or observe the tombstone and cannot create a late edge.
+        legacy_target_provider=lambda: (
+            edge["source"]
+            for edge in graph.incoming_edges(fact_id, REL_DERIVED_FROM)
+        ),
     )
     if not l1_removed and not has_external_material and tombstone is None and not durable_dependents:
         return {
@@ -164,9 +178,10 @@ def erase_fact(
         "erased_at": (tombstone or {}).get("erased_at", _now()),
     }
     if cascade_pending:
-        # Merge durable L1 links with legacy L3-only edges. De-dup preserves a
-        # deterministic order; L1 remains authoritative for recovered history.
-        derived_ids = list(dict.fromkeys(durable_dependents + l3_dependents))
+        # begin_fact_erasure returned the durable union of L1 lineage and the
+        # legacy L3-only target snapshot, including targets saved by an earlier
+        # ordinary erase before the node/edges were removed.
+        derived_ids = list(dict.fromkeys(durable_dependents))
         cascaded = []
         for derived_id in derived_ids:
             if derived_id in visited or derived_id in IMMUTABLE_FACT_IDS:

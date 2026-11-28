@@ -163,7 +163,7 @@ def supersede_as_principal(
     reason: str,
     requested_actor: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Authorize an explicit reformulation and invoke the canonical reconcile path.
+    """Authorize an explicit reformulation and invoke the durable review journal.
 
     Unlike a conflict disposition, this action creates a fresh fact. The caller
     must explicitly attest whether its new claim depends on exactly ``old_fact_id``.
@@ -197,58 +197,14 @@ def supersede_as_principal(
     if not auth.allowed:
         return _authorization_denied(auth)
 
-    from core import audit, memory, reconcile
-
-    old_fact = memory.get_fact(normalized_old_id)
-    if old_fact is None:
-        return {"authorized": True, "found": False, "fact_id": normalized_old_id}
-    if old_fact.get("restricted"):
-        return {
-            "authorized": True,
-            "found": True,
-            "superseded": False,
-            "reason": "RESTRICTED_BY_POLICY",
-        }
-    if old_fact.get("epistemic_state") != "Validated":
-        return {
-            "authorized": True,
-            "found": True,
-            "superseded": False,
-            "reason": "source is not Validated",
-        }
-    if memory.get_fact(new_id) is not None:
-        return {
-            "authorized": True,
-            "found": True,
-            "superseded": False,
-            "reason": "replacement fact already exists",
-        }
-
-    result_id = reconcile.supersede(
+    result = review.supersede(
         normalized_old_id,
         normalized_new_fact,
+        actor=principal.actor_id,
+        reason=reason_value,
         source_dependency_confirmed=source_dependency_confirmed,
     )
-    audit_receipt = audit.append_event(
-        "curator_supersede",
-        result_id,
-        {
-            "actor": principal.actor_id,
-            "reason": reason_value,
-            "source_fact_id": normalized_old_id,
-            "source_dependency_confirmed": source_dependency_confirmed,
-        },
-    )
-    return {
-        "authorized": True,
-        "found": True,
-        "superseded": True,
-        "fact_id": result_id,
-        "source_fact_id": normalized_old_id,
-        "source_dependency_confirmed": source_dependency_confirmed,
-        "actor": principal.actor_id,
-        "audit_seq": audit_receipt["seq"],
-    }
+    return {"authorized": True, **result}
 
 
 def resolve_conflict_as_principal(

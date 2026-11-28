@@ -175,6 +175,7 @@ def stage_review_decision(
     metadata_patch: Optional[Mapping[str, Any]] = None,
     target_transitions: Iterable[Mapping[str, Any]] = (),
     allow_partial_targets: bool = False,
+    lineage_edge: Optional[Mapping[str, str]] = None,
 ) -> dict[str, Any]:
     try:
         fact_id = _guard_mutable_fact_id(fact_id, role="candidate")
@@ -186,11 +187,27 @@ def stage_review_decision(
         raise ValueError("event must be a non-empty string")
     candidate_path = tuple(candidate_path)
     target_specs = [dict(item) for item in target_transitions]
+    lineage_spec = dict(lineage_edge) if lineage_edge is not None else None
     changed_ids: list[str] = [fact_id]
     for spec in target_specs:
         target_id = spec.get("fact_id")
         if isinstance(target_id, str) and target_id:
             changed_ids.append(target_id)
+    lineage_source_id = None
+    if lineage_spec is not None:
+        lineage_derived_id = _guard_mutable_fact_id(
+            lineage_spec.get("derived_fact_id"), role="lineage derived"
+        )
+        lineage_source_id = _guard_mutable_fact_id(
+            lineage_spec.get("source_fact_id"), role="lineage source"
+        )
+        if lineage_derived_id != fact_id:
+            raise ValueError("decision lineage must belong to its candidate fact")
+        if lineage_source_id == fact_id or lineage_source_id not in {
+            spec.get("fact_id") for spec in target_specs
+        }:
+            raise ValueError("decision lineage source must be a decision target")
+        changed_ids.append(lineage_source_id)
 
     def _write() -> dict[str, Any]:
         with memory._db() as conn:
@@ -219,6 +236,30 @@ def stage_review_decision(
             if int(candidate["revision"]) != int(expected_revision):
                 raise DecisionConflict("ESM CAS conflict: candidate revision changed concurrently")
             final_candidate_state = _validate_path(candidate["epistemic_state"], candidate_path)
+
+            existing_lineage = None
+            if lineage_spec is not None:
+                source = conn.execute(
+                    "SELECT restricted FROM facts WHERE fact_id = ?",
+                    (lineage_source_id,),
+                ).fetchone()
+                if source is None or conn.execute(
+                    "SELECT 1 FROM erasure_log WHERE fact_id = ?",
+                    (lineage_source_id,),
+                ).fetchone():
+                    raise DecisionConflict("lineage source is absent or erased")
+                if source["restricted"]:
+                    raise DecisionConflict("lineage source is restricted")
+                existing_lineage = conn.execute(
+                    "SELECT source_fact_id FROM fact_lineage "
+                    "WHERE derived_fact_id = ?",
+                    (fact_id,),
+                ).fetchone()
+                if (
+                    existing_lineage is not None
+                    and existing_lineage["source_fact_id"] != lineage_source_id
+                ):
+                    raise DecisionConflict("candidate lineage changed concurrently")
 
             partial_target_ids: list[str] = []
             applicable_targets: list[tuple[Mapping[str, Any], Any]] = []
@@ -280,6 +321,13 @@ def stage_review_decision(
                     current_state = new_state
                     revision += 1
                 changed_ids.append(target_id)
+
+            if lineage_spec is not None and existing_lineage is None:
+                conn.execute(
+                    "INSERT INTO fact_lineage "
+                    "(derived_fact_id, source_fact_id, created_at) VALUES (?, ?, ?)",
+                    (fact_id, lineage_source_id, now),
+                )
 
             memory._normalized_index_refresh_after_write(
                 conn, changed_ids, was_complete=index_was_complete

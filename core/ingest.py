@@ -34,9 +34,11 @@ from core.memory import (
     ClaimIdentityError,
     ErasedFactError,
     IngestStateChangedError,
+    LineageConflictError,
     TerminalStateError,
     bind_or_validate_fact_lineage,
     get_fact,
+    get_fact_lineage,
     project_fact_to_l3,
     store_fact,
     transition_esm_if_unchanged,
@@ -298,6 +300,11 @@ def ingest(
             )
 
     if prior is not None and derived_from_fact_id is not None:
+        if get_fact_lineage(fid) is None:
+            raise LineageConflictError(
+                f"fact '{fid}' already exists without lineage; repeat ingest "
+                "cannot assign provenance retroactively"
+            )
         bind_or_validate_fact_lineage(
             fid,
             derived_from_fact_id,
