@@ -25,6 +25,7 @@ from core.curator_runtime import (
     PrincipalConfigurationError,
     principal_from_environment,
     resolve_conflict_as_principal,
+    supersede_as_principal,
     synthetic_local_admin_principal,
 )
 
@@ -79,6 +80,38 @@ def resolve_conflict_payload(
     )
 
 
+def supersede_payload(
+    principal: CuratorPrincipal,
+    old_fact_id: str,
+    new_fact: Any,
+    *,
+    source_dependency_confirmed: bool,
+    reason: str,
+    actor: Optional[str] = None,
+) -> dict[str, Any]:
+    """Validate a curator supersede request and delegate to the runtime bridge."""
+    if not isinstance(principal, CuratorPrincipal):
+        raise ValueError("authenticated curator principal is required")
+    if not isinstance(old_fact_id, str) or not old_fact_id.strip():
+        raise ValueError("old_fact_id must be a non-empty string")
+    if not isinstance(new_fact, dict):
+        raise ValueError("new_fact must be an object")
+    if not isinstance(source_dependency_confirmed, bool):
+        raise ValueError("source_dependency_confirmed must be a boolean")
+    if actor is not None and (not isinstance(actor, str) or not actor.strip()):
+        raise ValueError("actor must be a non-empty string when supplied")
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("reason must be a non-empty string")
+    return supersede_as_principal(
+        principal,
+        old_fact_id.strip(),
+        new_fact,
+        source_dependency_confirmed=source_dependency_confirmed,
+        reason=reason.strip(),
+        requested_actor=actor.strip() if isinstance(actor, str) else None,
+    )
+
+
 def register_conflict_routes(
     app: Any,
     *,
@@ -115,6 +148,13 @@ def register_conflict_routes(
         target_fact_ids: list[str] = Field(default_factory=list)
         expected_report_id: Optional[str] = None
 
+    class SupersedeRequest(BaseModel):
+        old_fact_id: str = Field(..., min_length=1)
+        new_fact: dict[str, Any]
+        source_dependency_confirmed: bool
+        actor: Optional[str] = Field(None, min_length=1)
+        reason: str = Field(..., min_length=1, max_length=500)
+
     async def resolve_conflict_endpoint(
         req,
         principal: CuratorPrincipal = Depends(principal_dependency),
@@ -141,6 +181,35 @@ def register_conflict_routes(
     resolve_conflict_endpoint.__annotations__["req"] = ResolveConflictRequest
     app.post("/review/resolve-conflict", dependencies=list(dependencies))(
         resolve_conflict_endpoint
+    )
+
+    async def supersede_endpoint(
+        req,
+        principal: CuratorPrincipal = Depends(principal_dependency),
+    ) -> dict[str, Any]:
+        try:
+            result = await asyncio.to_thread(
+                supersede_payload,
+                principal,
+                req.old_fact_id,
+                req.new_fact,
+                source_dependency_confirmed=req.source_dependency_confirmed,
+                actor=req.actor,
+                reason=req.reason,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if result.get("authorized") is False:
+            raise HTTPException(status_code=403, detail=result["reason"])
+        if result.get("found") is False:
+            raise HTTPException(status_code=404, detail=f"unknown fact {req.old_fact_id}")
+        if result.get("superseded") is False:
+            raise HTTPException(status_code=409, detail=result["reason"])
+        return result
+
+    supersede_endpoint.__annotations__["req"] = SupersedeRequest
+    app.post("/review/supersede", dependencies=list(dependencies))(
+        supersede_endpoint
     )
 
 

@@ -643,6 +643,7 @@ _DECISION_EVENTS = {
     "review_conflict_coexist": "conflict_coexist",
     "review_conflict_contextualize": "conflict_contextualized",
     "review_conflict_supersede": "conflict_superseded",
+    "curator_supersede": "superseded",
 }
 
 
@@ -688,6 +689,11 @@ def decisions(
                     "target_ids": detail.get("target_ids"),
                     "partial_target_ids": detail.get("partial_target_ids"),
                 }
+            )
+        if "source_fact_id" in detail:
+            item["source_fact_id"] = detail["source_fact_id"]
+            item["source_dependency_confirmed"] = detail.get(
+                "source_dependency_confirmed", False
             )
         if include_claim:
             fact = get_fact(entry["fact_id"]) if entry["fact_id"] else None

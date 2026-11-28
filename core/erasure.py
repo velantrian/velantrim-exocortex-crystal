@@ -20,24 +20,24 @@
 
 import hashlib
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
+from core import audit, evidence
+from core.l3_graph import get_l3_graph
 from core.memory import (
-    get_fact,
-    delete_fact_l1,
-    delete_import_session_entries_for,
-    write_tombstone,
-    get_tombstone,
-    get_tombstones,
     IMMUTABLE_FACT_IDS,
     ImmutableStateError,
+    begin_fact_erasure,
+    bind_or_validate_fact_lineage,
+    clear_l3_write,
+    delete_import_session_entries_for,
+    get_fact,
+    get_tombstone,
+    get_tombstones,
 )
-from core.l3_graph import get_l3_graph
-from core.queue import get_outbox_queue
 from core.normalized_ingest_index import remove_fact as remove_normalized_ingest_mapping
-from core import audit
-from core import evidence
 from core.provenance_chain import ProvenanceChain
+from core.queue import get_outbox_queue
 
 # Provenance edge: derived -DERIVED_FROM-> source. Marks that a fact is derived
 # from another. Used by cascade deletion: erasing the source can also erase
@@ -55,10 +55,19 @@ def _hash_claim(claim: str) -> str:
 
 
 def record_derivation(derived_id: str, source_id: str) -> None:
+    """Compatibility helper for trusted internal callers and tests.
+
+    When both L1 facts exist, persist the immutable one-source relation first;
+    the graph edge is only its L3 projection. L3-only legacy/orphan calls retain
+    their historical edge behavior, but cannot drive future L1 cascades.
     """
-    Record that fact derived_id is derived from source_id (a DERIVED_FROM edge).
-    Then a cascade deletion of source_id can also erase derived_id.
-    """
+    derived = get_fact(derived_id)
+    source = get_fact(source_id)
+    if derived is not None and source is not None:
+        bind_or_validate_fact_lineage(derived_id, source_id)
+        # Recording provenance is an L1 operation, not an admission decision.
+        # A trusted gate path separately requests L3 projection.
+        return
     get_l3_graph().add_edge(
         derived_id, REL_DERIVED_FROM, source_id, {"at": _now()})
 
@@ -71,112 +80,77 @@ def erase_fact(
     cascade: bool = False,
     _visited: Optional[set] = None,
 ) -> Dict[str, Any]:
-    """
-    Physically and irreversibly delete a fact (GDPR Art. 17, right to be forgotten).
+    """Erase one fact and, optionally, all transitive L1-lineage dependents.
 
-    Removes the fact from L0, L1, the L3 canonical graph (node + all edges + mentions),
-    the L3 outbox, evidence_spans, import_sessions, and the derived exact-normalized
-    ingest compatibility index, then writes a content-free tombstone to erasure_log.
-
-    cascade=True follows explicitly recorded DERIVED_FROM edges present in L3
-    when each fact is erased, recursively and with cycle protection. Erasing a
-    fact removes its incident edges. Shipped ingest does not record derivations.
-
-    Ring Zero / VALUES_CORE are non-deletable (I6) → ImmutableStateError.
-
-    Idempotent: a repeated deletion of an already erased fact returns
-    erased_now=False, the tombstone is not duplicated (the first deletion is recorded).
-
-    Returns a receipt with the details of the operation.
+    The SQLite erasure_log tombstone is committed in the same transaction that
+    deletes the L1 row and snapshots L1 dependents. It is also the permanent
+    write/projection fence for this ID. Fact IDs in fact_lineage intentionally
+    survive deletion: A→B and B→C must remain traversable after an ordinary
+    deletion of B. They may be garbage-collected only after the full reachable
+    descendant closure is erased and no pending cascade/outbox can need it; this
+    iteration retains them indefinitely (content-free IDs only).
     """
     if fact_id in IMMUTABLE_FACT_IDS:
         raise ImmutableStateError(
             f"erase_fact: '{fact_id}' is protected by Ring Zero (I6) and cannot be deleted"
         )
-
     visited = _visited if _visited is not None else set()
+    if fact_id in visited:
+        return {"fact_id": fact_id, "erased_now": False, "cascaded": []}
     visited.add(fact_id)
-
     graph = get_l3_graph()
     fact = get_fact(fact_id)
     l3_node = graph.get_fact(fact_id)
-    # Delete evidence and import-session entries BEFORE the no-op check below,
-    # and fold their results into that check. Either can be the only remaining
-    # trace of a fact_id whose L1/L3 rows are already gone (e.g. left behind by
-    # delete_fact_l1 called directly, bypassing erase_fact). If the L1 fact exists,
-    # delete_fact_l1 removes its derived mapping in the same transaction. An orphan
-    # mapping for a missing L1 row is cleaned here but never counted as proof that
-    # personal data existed.
+
     evidence_removed = evidence.delete_evidence_for(fact_id)
     import_sessions_removed = delete_import_session_entries_for(fact_id)
     if fact is None:
         remove_normalized_ingest_mapping(fact_id)
 
-    # A fact_id that was never stored anywhere — L1 (fact), L3 (l3_node),
-    # evidence_spans, OR import_sessions — AND was never previously erased is
-    # a true no-op: skip the tombstone/audit/provenance writes entirely.
-    # Doing otherwise would fabricate an Art. 30 erasure record for personal
-    # data that was never present. Checking L3 too (not just L1 via get_fact)
-    # matters for an L3-only orphan — e.g. a node left behind by a partial
-    # write failure — which must still be deleted, not silently skipped. A
-    # fact_id that WAS previously erased (fact and l3_node are both None
-    # because it is already gone, but a tombstone exists) still falls
-    # through to the idempotent path below, unchanged.
-    if (fact is None and l3_node is None and not evidence_removed
-            and not import_sessions_removed and get_tombstone(fact_id) is None):
+    # Capture compatibility L3-only dependents before deleting the node. The
+    # durable L1 dependents are snapshotted atomically by begin_fact_erasure.
+    l3_dependents = [
+        e["source"] for e in graph.incoming_edges(fact_id, REL_DERIVED_FROM)
+    ]
+    has_external_material = (
+        l3_node is not None or bool(evidence_removed) or bool(import_sessions_removed)
+    )
+    (
+        l1_removed,
+        durable_dependents,
+        tombstone,
+        work_id,
+        cascade_pending,
+    ) = begin_fact_erasure(
+        fact_id, reason=reason, actor=actor,
+        has_external_material=has_external_material,
+        cascade=cascade,
+    )
+    if not l1_removed and not has_external_material and tombstone is None and not durable_dependents:
         return {
-            "fact_id": fact_id,
-            "erased_now": False,
-            "l1_removed": False,
-            "l3_removed": False,
-            "evidence_removed": 0,
-            "import_sessions_removed": 0,
-            "reason": reason,
-            "actor": actor,
-            "content_hash": None,
+            "fact_id": fact_id, "erased_now": False,
+            "l1_removed": False, "l3_removed": False,
+            "evidence_removed": 0, "import_sessions_removed": 0,
+            "reason": reason, "actor": actor, "content_hash": None,
             "erased_at": None,
         }
 
-    if fact and fact.get("claim"):
-        content_hash = _hash_claim(fact["claim"])
-    elif l3_node and l3_node.get("claim"):
-        content_hash = _hash_claim(l3_node["claim"])
-    else:
-        content_hash = None
-
-    # Who to cascade-erase — collected BEFORE deletion (deletion removes the edges).
-    derived_ids: List[str] = []
-    if cascade:
-        derived_ids = [e["source"]
-                       for e in graph.incoming_edges(fact_id, REL_DERIVED_FROM)]
-
-    # Deletion across all fabrics. Each step is idempotent and independent.
-    # (evidence_spans, import_sessions and the derived compatibility mapping
-    # were already deleted above, before the no-op check.)
-    l1_removed = delete_fact_l1(fact_id)
+    # The L1 fence is already durable. Any projection which committed first is
+    # removed below; projections arriving later observe the tombstone and fail.
     l3_removed = graph.erase_fact(fact_id)
-    get_outbox_queue().clear(fact_id)  # remove any possible entry from the re-merge queue
-
     erased_now = l1_removed or l3_removed or bool(evidence_removed) or bool(import_sessions_removed)
-
-    # The tombstone is immutable: on a repeated deletion the original hash is preserved.
-    write_tombstone(fact_id, reason=reason, actor=actor, content_hash=content_hash)
-    tombstone = get_tombstone(fact_id)
-
-    # Record the event in the tamper-evident audit chain (Art. 5(2)/24/30). Content-free.
+    # A tombstone is installed by begin_fact_erasure; a pre-existing tombstone is
+    # immutable. In case material existed solely outside L1, that helper installs it.
+    tombstone = get_tombstone(fact_id) or tombstone
     audit.append_event("erase", fact_id, {
         "reason": reason, "actor": actor,
-        "content_hash": content_hash, "erased_now": erased_now})
-
-    # Also record an "erase" event on this fact's per-fact provenance chain
-    # (Sprint1 P1-5 / I89). Additive and non-blocking: append() never raises, so
-    # a provenance-write problem cannot prevent the erasure from completing.
+        "content_hash": (tombstone or {}).get("content_hash"),
+        "erased_now": erased_now})
     ProvenanceChain().append(
         fact_id=fact_id, event_type="erase",
         from_state=(fact.get("epistemic_state", "") if fact else ""),
-        to_state="erased", payload_str=(content_hash or ""),
+        to_state="erased", payload_str=((tombstone or {}).get("content_hash") or ""),
         actor=actor, reason=reason)
-
     receipt: Dict[str, Any] = {
         "fact_id": fact_id,
         "erased_now": erased_now,
@@ -189,18 +163,24 @@ def erase_fact(
         "content_hash": (tombstone or {}).get("content_hash"),
         "erased_at": (tombstone or {}).get("erased_at", _now()),
     }
-
-    if cascade:
+    if cascade_pending:
+        # Merge durable L1 links with legacy L3-only edges. De-dup preserves a
+        # deterministic order; L1 remains authoritative for recovered history.
+        derived_ids = list(dict.fromkeys(durable_dependents + l3_dependents))
         cascaded = []
-        for d in derived_ids:
-            if d in visited or d in IMMUTABLE_FACT_IDS:
+        for derived_id in derived_ids:
+            if derived_id in visited or derived_id in IMMUTABLE_FACT_IDS:
                 continue
             cascaded.append(erase_fact(
-                d, reason=f"cascade_from:{fact_id}", actor=actor,
+                derived_id, reason=f"cascade_from:{fact_id}", actor=actor,
                 cascade=True, _visited=visited))
         receipt["cascaded"] = cascaded
+    # For cascade jobs this is deliberately last: if any descendant fails,
+    # this parent's versioned cleanup intent remains available for restart drain.
+    if work_id is not None:
+        clear_l3_write(fact_id, work_id)
+        get_outbox_queue().clear(fact_id, work_id)
     return receipt
-
 
 def is_erased(fact_id: str) -> bool:
     """True if a tombstone exists for the fact (it was erased)."""

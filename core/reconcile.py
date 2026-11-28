@@ -22,23 +22,28 @@
 import logging
 import os
 from datetime import datetime, timezone
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
 
+from core import contradiction
+from core.embedding import get_embedder
+from core.l3_graph import get_l3_graph
 from core.memory import (
-    get_fact,
-    store_fact,
-    transition_esm,
-    update_fact,
-    l3_secondary_sync_admissible,
+    INGEST_TERMINAL_STATES,
     ClaimIdentityError,
+    ErasedFactError,
     IngestStateChangedError,
     TerminalStateError,
-    INGEST_TERMINAL_STATES,
+    add_edge_for_live_facts,
+    get_fact,
+    get_tombstone,
+    l3_secondary_sync_admissible,
+    project_fact_to_l3,
+    store_fact,
+    transition_esm,
+    transition_esm_if_unchanged,
+    update_fact,
 )
-from core.l3_graph import get_l3_graph
-from core.embedding import get_embedder
 from core.queue import get_outbox_queue
-from core import contradiction
 
 logger = logging.getLogger("velantrim.reconcile")
 
@@ -83,11 +88,18 @@ def _sync_l3(
         return fact
     if fact is not None:
         try:
-            get_l3_graph().merge_fact(fact)
+            project_fact_to_l3(
+                fact_id, get_l3_graph(),
+                truth_status=fact.get("truth_status"),
+            )
+        except ErasedFactError:
+            # Erasure won the L1 projection reservation; do not enqueue stale work.
+            return None
         except Exception as e:  # noqa: BLE001 — backend down; keep L1, retry via outbox
             logger.warning("_sync_l3: L3 merge failed for %s (%s); queued for retry",
                            fact_id, type(e).__name__)
-            get_outbox_queue().enqueue(fact_id)
+            if get_tombstone(fact_id) is None:
+                get_outbox_queue().enqueue(fact_id)
     return fact
 
 
@@ -284,7 +296,13 @@ def record_occurrence(
     return int((current.get("metadata") or {}).get("occurrences", 1))
 
 
-def supersede(old_id: str, new_fact: Dict[str, Any], *, enforce_gate: bool = True) -> str:
+def supersede(
+    old_id: str,
+    new_fact: Dict[str, Any],
+    *,
+    enforce_gate: bool = True,
+    source_dependency_confirmed: bool = False,
+) -> str:
     """
     A new fact supersedes the old one. Old: Validated → Contradicted → Deprecated
     (+ an old -SUPERSEDED_BY-> new edge). New: stored and Validated.
@@ -296,13 +314,22 @@ def supersede(old_id: str, new_fact: Dict[str, Any], *, enforce_gate: bool = Tru
     Physical L3 admission does not itself imply strict Canon eligibility;
     that remains a separate, read-time CanonicalView concern. Raises
     ValueError if the new fact is rejected.
+    The SUPERSEDED_BY relationship does not itself prove causal derivation.
+    Callers must set ``source_dependency_confirmed=True`` only when they can
+    attest that the new content depends on the old fact; independently obtained
+    replacements remain unlinked and survive cascade erasure of the old fact.
     `enforce_gate=False` is reserved for callers that have already gated the fact.
     """
     new_id = new_fact.get("fact_id")
     if not new_id:
         raise ValueError("supersede: new_fact.fact_id is required")
+    if not isinstance(source_dependency_confirmed, bool):
+        raise ValueError("supersede: source_dependency_confirmed must be bool")
 
-    store_fact({**new_fact, "epistemic_state": "Observed"})
+    # Store content and optional explicit dependency in L1; neither operation
+    # projects to L3 or bypasses the later admission decision.
+    store_fact({**new_fact, "epistemic_state": "Observed"},
+               derived_from_fact_id=(old_id if source_dependency_confirmed else None))
 
     if enforce_gate:
         # Lazy import: pipeline does not import reconcile, but keep it local to be safe.
@@ -320,7 +347,12 @@ def supersede(old_id: str, new_fact: Dict[str, Any], *, enforce_gate: bool = Tru
         if not ok:
             raise ValueError(f"supersede: new fact rejected by TruthGate: {reason}")
 
-    transition_esm(new_id, "Validated")
+    staged = get_fact(new_id)
+    promoted = transition_esm_if_unchanged(
+        staged, "Validated", enqueue_l3=True
+    ) if staged is not None else None
+    if promoted is None:
+        raise ValueError("supersede: new fact changed before validated promotion")
     _sync_l3(new_id, allow_missing_validated_admission=True)
 
     old = get_fact(old_id)
@@ -330,7 +362,9 @@ def supersede(old_id: str, new_fact: Dict[str, Any], *, enforce_gate: bool = Tru
         transition_esm(old_id, "Deprecated")
         _sync_l3(old_id)
 
-    get_l3_graph().add_edge(old_id, REL_SUPERSEDED_BY, new_id, {"at": _now()})
+    add_edge_for_live_facts(
+        get_l3_graph(), old_id, REL_SUPERSEDED_BY, new_id, {"at": _now()}
+    )
     return new_id
 
 
