@@ -41,15 +41,30 @@ def collect_overlay_errors(root: Path = ROOT) -> list[str]:
             errors.append(f"manifest post_519_reconciliation.{key}: expected {value!r}, got {overlay.get(key)!r}")
     if "UNRESOLVED" not in overlay.get("independent_acceptance_discrepancy", ""):
         errors.append("manifest: independent acceptance discrepancy must remain explicitly UNRESOLVED")
-    if docs.get("localized_readme_source_checkpoint") != "51c205fe048fd69d39fcd47b43e042a50de432bc":
-        errors.append("manifest: immutable documentation.localized_readme_source_checkpoint must remain 51c205fe048fd69d39fcd47b43e042a50de432bc")
+    for key, value in {
+        "localized_readmes": "all_nine_supported_locales_current_post_rrtic_no_refresh_needed",
+        "localized_readme_source_checkpoint": "51c205fe048fd69d39fcd47b43e042a50de432bc",
+        "full_parity_current_locales": list(LOCALES),
+        "full_parity_refresh_needed_locales": [],
+        "d1_source_checkpoint": "51c205fe048fd69d39fcd47b43e042a50de432bc",
+        "d1_current_locales": list(LOCALES),
+    }.items():
+        if docs.get(key) != value:
+            errors.append(f"manifest documentation.{key}: historical baseline expected {value!r}")
     for key, value in {
         "localized_readmes": "all_nine_supported_locales_in_progress_post_519_draft_refresh",
         "full_parity_current_locales": [], "full_parity_in_progress_locales": list(LOCALES),
+        "full_parity_refresh_needed_locales": [],
         "d1_source_checkpoint": MAIN, "d1_current_locales": [], "d1_in_progress_locales": list(LOCALES),
     }.items():
-        if docs.get(key) != value:
-            errors.append(f"manifest documentation.{key}: expected current overlay value {value!r}")
+        if overlay.get(key) != value:
+            errors.append(f"manifest post_519_reconciliation.{key}: expected current overlay value {value!r}")
+    expected_d1_documents = {
+        locale: [f"docs/{locale}/{name}" for name in ("README.md", "QUICKSTART.md", "STATUS.md", "IMPLEMENTATION_STATUS.md")]
+        for locale in LOCALES
+    }
+    if overlay.get("d1_in_progress_documents") != expected_d1_documents:
+        errors.append("manifest post_519_reconciliation.d1_in_progress_documents: current D1 locale scope differs")
     hist = docs.get("historical_localization_checkpoint", {})
     if hist.get("localized_readmes") != "all_nine_supported_locales_current_post_rrtic_no_refresh_needed":
         errors.append("manifest: original localized README checkpoint was not preserved as history")
