@@ -462,4 +462,4 @@ PR #519 は merged、Issue #504 は closed という英語 source の current fa
 
 V1 は **COMPLETE / 100% / FREEZE-STABILITY** で、post-V1 governance #432 は CLOSED / COMPLETED です。post-V1 の Reader Product Bridge v0.1、local UTF-8 text/Markdown source v0.1、local PDF source v0.1（#455、#457、#458）は bounded read-side / pre-admission components であり、semantic/model execution、Evidence Admission、Canon write、production authorization ではありません。PR #464 / Issue #463 の public-read evidence-standing hardening も read-authority 条件であり、新しい admission ではありません。
 
-`main@b663aa8eeb78569337b2353f0462fe230ea913cf`、PR #519 merged、Issue #504 CLOSED、hosted CI run `46235582855` の 9/9 SUCCESS は既存の main evidence です。この日本語更新は未 merge の documentation Draft PR における **IN_PROGRESS** 同期であり、native-speaker review と Arabic RTL rendering は実施していません。
+`main@b663aa8eeb78569337b2353f0462fe230ea913cf`、PR #519 merged、Issue #504 CLOSED、hosted CI run `46235582855` の 9/9 SUCCESS は既存の main evidence です。この日本語更新の編集レビューは **IN_PROGRESS** で、native-speaker review と Arabic RTL rendering は実施していません。

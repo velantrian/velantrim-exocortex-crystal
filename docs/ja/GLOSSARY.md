@@ -122,4 +122,4 @@ decision date: 2026-10-09
 
 **confirmed single-source lineage** — authenticated curator が supported supersede path で exactly one source を明示確認した場合だけ記録される content-free lineage。通常の `SUPERSEDE` は causality の証明ではありません。
 
-> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新は未 merge の documentation Draft PR で **IN_PROGRESS** です。
+> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新の編集レビューは **IN_PROGRESS** です。

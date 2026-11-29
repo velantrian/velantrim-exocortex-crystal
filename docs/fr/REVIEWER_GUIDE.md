@@ -105,7 +105,7 @@ Sources anglaises : [Reviewer Guide](../REVIEWER_GUIDE.md), [Security](../../SEC
 
 ## Rapprochement post-PR #519 — état courant
 
-**Source de code de référence :** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`. PR #519 est fusionnée et l’Issue #504 est fermée. Cette mise à jour est une synchronisation documentaire française dans une Draft PR séparée, `IN_PROGRESS`, et ne doit pas être présentée comme fusionnée. Aucun changement de runtime, de schéma ou d’autorité n’est proposé par ce travail documentaire.
+**Source de code de référence :** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`. PR #519 est fusionnée et l’Issue #504 est fermée. Cette mise à jour est une synchronisation documentaire française dont la révision éditoriale reste `IN_PROGRESS`. Aucun changement de runtime, de schéma ou d’autorité n’est proposé par ce travail documentaire.
 
 ### Cycle V1 et surfaces post-V1
 

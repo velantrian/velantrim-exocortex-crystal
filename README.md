@@ -349,7 +349,7 @@ For live repository HEAD, open PRs/issues and latest CI, resolve GitHub directly
 
 ## 🌍 Localization
 
-English is the primary source; older translations and inline markers are not current technical truth. Draft PR #520 (`OPEN / DRAFT / UNMERGED`) contains a source-first refresh of the root README and all 11 existing D1–D5 documents in each of the nine locale packs (`ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`) against `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; all ten language scopes remain `IN_PROGRESS`, with old `CURRENT` markers and hashes retained as provenance only. No native-speaker certification or Arabic RTL rendering was performed. See [Translation Status](./docs/TRANSLATION_STATUS.md). <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+English is the primary source; older translations and inline markers are not current technical truth. [PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520) records a source-first refresh of the root README and all 11 existing D1–D5 documents in each of the nine locale packs (`ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`) against `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; all ten language scopes remain `IN_PROGRESS` for editorial review, with old `CURRENT` markers and hashes retained as provenance only. No native-speaker certification or Arabic RTL rendering was performed. See [Translation Status](./docs/TRANSLATION_STATUS.md). <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 
 ## 🤝 Contributing and license
 

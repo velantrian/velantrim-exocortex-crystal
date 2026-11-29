@@ -145,4 +145,4 @@ bounded cascade continuation/recovery は durable L1 lineage と captured legacy
 
 V1 は **COMPLETE / 100% / FREEZE-STABILITY**、P0/P1 は `0 / 0`、post-V1 governance #432 は CLOSED / COMPLETED です。post-V1 の Reader Product Bridge v0.1、local UTF-8 text/Markdown source v0.1、local PDF source v0.1（#455、#457、#458）は bounded read-side / pre-admission components です。#464 / Issue #463 の exact `TrustSnapshot`-resolved claim に対する replayable evidence 条件は read-authority hardening であり、新しい admission ではありません。
 
-PR #519 merged、Issue #504 CLOSED、exact-main hosted CI `46235582855` は 9/9 SUCCESS ですが、このローカル文書作業の test run ではありません。documentation Draft PR は未 merge の **IN_PROGRESS** で、native-speaker review は未実施です。
+PR #519 merged、Issue #504 CLOSED、exact-main hosted CI `46235582855` は 9/9 SUCCESS ですが、このローカル文書作業の test run ではありません。文書の編集レビューは **IN_PROGRESS** で、native-speaker review は未実施です。

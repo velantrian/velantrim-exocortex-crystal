@@ -100,6 +100,6 @@ decision date: 2026-10-09
 
 V1 は **COMPLETE / 100% / FREEZE-STABILITY**、post-V1 governance #432 は CLOSED / COMPLETED です。#519 の merged implementation、#455/#457/#458 の bounded Reader bridges、#464 の read-authority hardening は、grant award、approved budget、semantic runtime、production authorization を意味しません。
 
-`main@b663aa8eeb78569337b2353f0462fe230ea913cf` に対する日本語更新は未 merge の documentation Draft PR で **IN_PROGRESS** です。native-speaker review は未実施です。
+`main@b663aa8eeb78569337b2353f0462fe230ea913cf` に対する日本語更新の編集レビューは **IN_PROGRESS** です。native-speaker review は未実施です。
 
-> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新は未 merge の documentation Draft PR で **IN_PROGRESS** です。
+> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新の編集レビューは **IN_PROGRESS** です。

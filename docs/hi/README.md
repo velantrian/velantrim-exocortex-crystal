@@ -64,7 +64,7 @@ Invariant chain: `retrieval != evidence`; `evidence != truth`; `physical L3 != s
 
 ### Post-#519 source boundary
 
-इस gateway की `IN_PROGRESS` स्थिति unmerged documentation Draft PR को दर्शाती है। `CURRENT` markers केवल पुराने source checkpoints की provenance हैं; वे वर्तमान technical truth, native-speaker certification या publication नहीं हैं।
+इस gateway की `IN_PROGRESS` स्थिति बताती है कि संपादकीय समीक्षा लंबित है। `CURRENT` markers केवल पुराने source checkpoints की provenance हैं; वे वर्तमान technical truth, native-speaker certification या publication नहीं हैं।
 
 
 <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->

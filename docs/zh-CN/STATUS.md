@@ -132,7 +132,7 @@ decision date: 2026-10-09
 
 ## V1 lifecycle 与当前 public evidence-standing
 
-当前 merged main 的 V1 lifecycle 记录为 **COMPLETE / 100% / FREEZE-STABILITY**；V1 P0/P1 均为 `0`，automatic next milestone 为 `NONE`。Post-V1 governance Issue `#432` 为 **CLOSED / COMPLETED**，不会重新打开 V1。该 lifecycle 事实与本地化 Draft reconciliation 分开；后者仍未合并。
+当前 merged main 的 V1 lifecycle 记录为 **COMPLETE / 100% / FREEZE-STABILITY**；V1 P0/P1 均为 `0`，automatic next milestone 为 `NONE`。Post-V1 governance Issue `#432` 为 **CLOSED / COMPLETED**，不会重新打开 V1。该 lifecycle 事实与本地化审校状态分别记录；后者仍在进行中。
 
 PR #464 / Issue #463 的 public read hardening 要求：`VERIFIED` fact 只有在仍保有 qualifying replayable evidence、且 evidence 绑定到当前 `TrustSnapshot` 解析出的 exact claim 时，才可用于 public factual grounding。`same fact_id != same claim`、`evidence(C1) != evidence(C2)`、`historical VERIFIED != current evidence-backed standing`、`support loss != falsity`、`receipt authenticity != current standing`。这只是 read-authority 条件，不是新的 admission，也不改写历史 ESM/Receipt。
 
@@ -149,7 +149,7 @@ PR #464 / Issue #463 的 public read hardening 要求：`VERIFIED` fact 只有�
 
 Hosted main 的既有 run `46235582855` 是 9/9 SUCCESS 的已提供 evidence，不是本地工作中的新运行。永久矩阵包含：`code-quality`、`Ring Zero mutation gate`、`docs-status`、`test (3.11)`、`test (3.12)`、`jsonl-integrity`、`eval-gate`、`security`、`docker-build`。治理与 V1 closure 不改变 runtime 或 epistemic authority。
 ## 🔄 Post-519 当前状态（文档 reconciliation）
-当前源代码基线为 `main@b663aa8eeb78569337b2353f0462fe230ea913cf`：PR #519 已合并，Issue #504 已关闭。简体中文文档 reconciliation 仍在独立的未合并 Draft PR 中，状态为 **IN_PROGRESS / reviewer check pending**；这不是 runtime、schema 或 authority 变更。旧的 `CURRENT`、source/hash 与 translation-status markers 仅作为 historical checkpoint provenance 保留。
+当前源代码基线为 `main@b663aa8eeb78569337b2353f0462fe230ea913cf`：PR #519 已合并，Issue #504 已关闭。简体中文文档的编辑审校状态为 **IN_PROGRESS / reviewer check pending**；这不是 runtime、schema 或 authority 变更。旧的 `CURRENT`、source/hash 与 translation-status markers 仅作为 historical checkpoint provenance 保留。
 
 SQLite schema v7 使用不含内容的 `fact_lineage(derived_fact_id, source_fact_id, created_at)` 与 `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`。lineage 只在 authenticated curator 的 supersede path、并且明确确认恰好一个 source 时创建；ordinary conflict `SUPERSEDE` 不证明 causality。producer paths 的完整覆盖尚未证明，multi-source lineage 不支持。bounded cascade continuation/recovery 使用 durable L1 lineage 以及 captured legacy L3-only target IDs；recovery 不是 new admission。物理 L3 projection 是独立的、可重试的 store operation，不是 distributed transaction。
 

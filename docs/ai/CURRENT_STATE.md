@@ -11,7 +11,7 @@
 - **Conflicting candidate:** PR #518 remains a separate Draft with incompatible `erasure_cascade_targets(parent_id, derived_id)` columns; do not combine without reviewed migration/unification.
 - **Separate documentation proposal:** [PR #506](https://github.com/velantrian/velantrim-exocortex-crystal/pull/506) remains OPEN / Draft / unmerged (head `ce000cd016a220d254459b95aabe9910065baeaa`, based on `main@78088e029b86d8f923178d19e9cecabd650a4f61`). It is not part of current main and is not treated as merged truth in this reconciliation.
 - **Historical independent acceptance:** `142 passed + 3 scenario failures` remains unresolved; names/logs unavailable; not rerun here.
-- **Localization:** all nine locale packages are `IN_PROGRESS` in the unmerged documentation Draft PR; old inline `CURRENT` markers and phase manifests remain historical. Native-speaker review and Arabic RTL rendering were not performed.
+- **Localization:** all nine locale packages are `IN_PROGRESS` for editorial review; old inline `CURRENT` markers and phase manifests remain historical. Native-speaker review and Arabic RTL rendering were not performed.
 
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 

@@ -675,10 +675,12 @@
       "exact_main_ci_url": "https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855",
       "exact_main_ci_checks": 9,
       "exact_main_ci_status": "SUCCESS",
-      "documentation_draft_status": "IN_PROGRESS",
-      "documentation_draft_pr_number": 520,
-      "documentation_draft_pr_url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/520",
-      "documentation_draft_pr_state": "OPEN_DRAFT_UNMERGED",
+      "documentation_review_status": "IN_PROGRESS",
+      "publication": {
+        "source": "GITHUB_PULL_REQUEST",
+        "pull_request": 520,
+        "url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/520"
+      },
       "separate_documentation_pr_506": {
         "state": "OPEN",
         "draft": true,
@@ -706,8 +708,8 @@
       "local_runtime_suite_run_in_reconciliation": false,
       "independent_acceptance_discrepancy": "UNRESOLVED: 142 passed + 3 scenario failures; names/logs unavailable",
       "pr_518_schema_conflict": "erasure_cascade_targets(parent_id, derived_id) conflicts with merged (source_fact_id, dependent_fact_id, captured_at)",
-      "notes": "Top-level localization fields preserve the immutable pre-#519 checkpoint; this object carries current post-#519 IN_PROGRESS state. Live GitHub remains authoritative for PR state and current branch head.",
-      "localized_readmes": "all_nine_supported_locales_in_progress_post_519_draft_refresh",
+      "notes": "Top-level localization fields preserve the immutable pre-#519 checkpoint; this object carries post-#519 editorial review state. Resolve publication and current branch head from GitHub.",
+      "localized_readmes": "all_nine_supported_locales_in_progress_post_519_editorial_review",
       "full_parity_current_locales": [],
       "full_parity_in_progress_locales": [
         "ar",

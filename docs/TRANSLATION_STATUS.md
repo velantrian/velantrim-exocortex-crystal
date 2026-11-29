@@ -20,13 +20,13 @@
 
 This ledger records translation freshness. Inline `CURRENT` markers are trace metadata; current technical truth still resolves through merged implementation, executable tests, exact CI, current English contracts and the machine-readable implementation manifest.
 
-## Current reconciliation draft — 2026-11-29
+## Post-#519 reconciliation — 2026-11-29
 
 - **Technical source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed.
 - **Exact-main hosted CI:** [run 46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), **9/9 SUCCESS**. This is the existing exact-main run, not a local test result from this task.
-- **Documentation state:** `IN_PROGRESS` in [Draft PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520), `OPEN / DRAFT / UNMERGED`. Resolve exact head/CI from live GitHub after every push; the final head/run are recorded in the hand-off.
+- **Editorial review:** `IN_PROGRESS` for the English source and all nine locale packs. Publication status, exact head and CI are recorded in [PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520).
 - **Locales:** English source plus `ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`; each locale scope is the root README plus all 11 existing D1–D5 files under `docs/<locale>/`.
-- **Historical metadata:** existing `CURRENT` markers, old source hashes and D1–D5 phase manifests remain unmodified provenance. They are not evidence of freshness after `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; this overlay is the current draft state.
+- **Historical metadata:** existing `CURRENT` markers, old source hashes and D1–D5 phase manifests remain unmodified provenance. They are not evidence of freshness after `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; this overlay records the editorial review state.
 - **Editorial limits:** No native-speaker certification was performed. Arabic bidi/RTL rendering was not performed. Independent human editorial review remains pending.
 - **Safety boundaries:** PR #519 covers explicit one-source confirmed lineage and bounded cascade recovery only. Producer-path completeness, multi-source lineage, global copy deletion, distributed exactly-once and GDPR compliance are not proven. Ordinary `SUPERSEDE` is not causal proof; recovery is not a new admission.
 - **Unresolved evidence:** the historical independent-acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved and was not rerun. Draft PR #518's same-name erasure-target table with incompatible `(parent_id, derived_id)` columns remains a separate schema blocker.
@@ -34,7 +34,7 @@ This ledger records translation freshness. Inline `CURRENT` markers are trace me
 
 <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 
-| Locale | Draft state | Scope | Native-speaker review |
+| Locale | Review state | Scope | Native-speaker review |
 |---|---|---|---|
 | English | `IN_PROGRESS` | source README + English D1–D5 and affected safety/architecture records | not performed |
 | Arabic | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed; RTL not rendered |

@@ -155,6 +155,6 @@ bounded cascade continuation/recovery は durable L1 lineage と captured legacy
 
 V1 は **COMPLETE / 100% / FREEZE-STABILITY** です。#455/#457/#458 の post-V1 source bridges は bounded pre-admission read-side components、#464 は exact resolved-claim に対する read-authority hardening であり、どちらも storage/authority boundary を越えません。#519 は schema v7 の content-free one-source lineage と bounded cascade recovery を追加しましたが、recovery は new admission ではなく、physical L3 projection は別の retryable operation です。
 
-この同期は未 merge の documentation Draft PR の **IN_PROGRESS** で、native-speaker review は未実施です。
+この同期の編集レビューは **IN_PROGRESS** で、native-speaker review は未実施です。
 
-> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新は未 merge の documentation Draft PR で **IN_PROGRESS** です。
+> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新の編集レビューは **IN_PROGRESS** です。

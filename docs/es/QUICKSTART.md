@@ -3,7 +3,7 @@
 
 ## Estado actual post-#519
 
-Este documento está `IN_PROGRESS` en la reconciliación del Draft PR; reviewer check pendiente, sin native-speaker certification y sin render RTL de Arabic. La fuente vigente es `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, con PR #519 merged e Issue #504 cerrado. Véase [Current Status](./STATUS.md) para los límites técnicos y la provenance histórica de los markers anteriores.
+Este documento está `IN_PROGRESS`; revisión editorial pendiente, sin native-speaker certification y sin render RTL de Arabic. La fuente vigente es `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, con PR #519 merged e Issue #504 cerrado. Véase [Current Status](./STATUS.md) para los límites técnicos y la provenance histórica de los markers anteriores.
 <!-- translation-source: docs/QUICKSTART.md@a497b7d3cfbe59ca75b11d7449d5a728455b3130 -->
 <!-- translation-status: CURRENT -->
 <!-- d1-locale: es -->

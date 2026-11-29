@@ -168,6 +168,6 @@ bounded cascade continuation/recovery は durable L1 lineage と captured legacy
 
 V1 は **COMPLETE / 100% / FREEZE-STABILITY**、post-V1 governance #432 は CLOSED / COMPLETED です。Reader Product Bridge v0.1 と local UTF-8 text/Markdown・PDF source v0.1（#455、#457、#458）は bounded read-side / pre-admission components で、semantic/model execution、Evidence Admission、Canon writes、production use を認可しません。#464 の public factual grounding 条件は exact `TrustSnapshot`-resolved claim に結び付く replayable evidence の read-authority 条件です。
 
-#519 の schema v7 / content-free lineage / bounded cascade recovery はこの architecture boundary を変えません。同期は未 merge の documentation Draft PR で **IN_PROGRESS**、native-speaker review 未実施です。
+#519 の schema v7 / content-free lineage / bounded cascade recovery はこの architecture boundary を変えません。同期の編集レビューは **IN_PROGRESS** で、native-speaker review 未実施です。
 
-> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新は未 merge の documentation Draft PR で **IN_PROGRESS** です。
+> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新の編集レビューは **IN_PROGRESS** です。

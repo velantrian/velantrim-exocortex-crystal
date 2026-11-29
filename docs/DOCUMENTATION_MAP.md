@@ -8,7 +8,7 @@
 
 GitHub merged `main` + executable tests + exact CI remain implementation truth. This map explains **where to read**, not what to trust over live evidence.
 
-**Current documentation source checkpoint:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged, Issue #504 closed; exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9. This is source evidence, not a run performed by this documentation task. The separate multilingual parity Draft PR is `IN_PROGRESS`; read [Translation Status](./TRANSLATION_STATUS.md) for current draft status and historical marker interpretation.
+**Current documentation source checkpoint:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged, Issue #504 closed; exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9. This is source evidence, not a run performed by this documentation task. Multilingual editorial review is `IN_PROGRESS`; see [Translation Status](./TRANSLATION_STATUS.md) for review and publication evidence.
 
 ## 🧬 One project truth, four interfaces
 
@@ -175,7 +175,7 @@ English is the primary source language. Localized documents remain valid only to
 
 The historical Spanish root README is a useful example of human-first visual organization, but it is **not** the source of current RRTIC-era technical truth. Layout ideas may be reused; stale implementation claims may not.
 
-The 2026-11-29 documentation Draft PR performs a source-first refresh of the root README and existing D1–D5 files in all nine supported locales. The pages retain historical checkpoint markers and show a separate `IN_PROGRESS` overlay; no native-speaker certification is claimed.
+The 2026-11-29 documentation reconciliation records a source-first refresh of the root README and existing D1–D5 files in all nine supported locales. The pages retain historical checkpoint markers and show a separate `IN_PROGRESS` overlay; no native-speaker certification is claimed.
 
 ---
 

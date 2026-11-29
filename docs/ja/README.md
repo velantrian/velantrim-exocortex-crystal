@@ -57,6 +57,6 @@ English remains the primary/source language. Machine state と translation fresh
 
 V1 は **COMPLETE / 100% / FREEZE-STABILITY**、post-V1 governance #432 は CLOSED / COMPLETED です。#455/#457/#458 の Reader Product Bridge v0.1、local UTF-8 text/Markdown source v0.1、local PDF source v0.1 は bounded read-side / pre-admission で、production/runtime authority を与えません。#464 の public-read evidence-standing hardening も read-authority 条件であり、新しい admission ではありません。#519 の bounded lineage/cascade recovery は各 D1–D5 の詳細を参照してください。
 
-この文書パッケージは `main@b663aa8eeb78569337b2353f0462fe230ea913cf` に対する未 merge の documentation Draft PR で **IN_PROGRESS** です。native-speaker review と Arabic RTL rendering は未実施です。
+この文書パッケージは `main@b663aa8eeb78569337b2353f0462fe230ea913cf` に対する同期の編集レビューは **IN_PROGRESS** です。native-speaker review と Arabic RTL rendering は未実施です。
 
-> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新は未 merge の documentation Draft PR で **IN_PROGRESS** です。
+> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新の編集レビューは **IN_PROGRESS** です。

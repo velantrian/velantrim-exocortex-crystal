@@ -155,7 +155,7 @@ def main() -> int:
         for error in errors:
             print(f"  - {error}")
         return 1
-    print("D5 historical checkpoint assertions and post-#519 overlay validated; current draft=IN_PROGRESS; native review pending")
+    print("D5 historical checkpoint assertions and post-#519 overlay validated; editorial review=IN_PROGRESS; native review pending")
     return 0
 
 

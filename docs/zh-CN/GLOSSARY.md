@@ -110,4 +110,4 @@ decision date: 2026-10-09
 ```
 
 ## 🔄 当前状态（post-519）
-当前源代码为 `main@b663aa8eeb78569337b2353f0462fe230ea913cf`；PR #519 已合并、Issue #504 已关闭。简体中文文档 reconciliation 仍为 **IN_PROGRESS / reviewer check pending**（独立未合并 Draft PR）；详见 [STATUS](./STATUS.md)。旧 `CURRENT`/hash markers 仅是 historical provenance，未执行 native-speaker review；Arabic RTL render 未执行。
+当前源代码为 `main@b663aa8eeb78569337b2353f0462fe230ea913cf`；PR #519 已合并、Issue #504 已关闭。简体中文文档 reconciliation 仍为 **IN_PROGRESS / reviewer check pending**；详见 [STATUS](./STATUS.md)。旧 `CURRENT`/hash markers 仅是 historical provenance，未执行 native-speaker review；Arabic RTL render 未执行。

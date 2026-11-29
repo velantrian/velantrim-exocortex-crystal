@@ -102,7 +102,7 @@
     "draft_pr_518_schema_conflict": true
   },
   "documentation_reconciliation": {
-    "status": "IN_PROGRESS",
+    "review_status": "IN_PROGRESS",
     "supported_locales": [
       "ar",
       "de",
@@ -118,9 +118,11 @@
     "arabic_rtl_rendered": false,
     "runtime_tests_run": false,
     "historical_independent_acceptance_discrepancy_unresolved": true,
-    "draft_pr_number": 520,
-    "draft_pr_url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/520",
-    "draft_pr_state": "OPEN_DRAFT_UNMERGED",
+    "publication": {
+      "source": "GITHUB_PULL_REQUEST",
+      "pull_request": 520,
+      "url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/520"
+    },
     "separate_documentation_pr_506": {
       "state": "OPEN",
       "draft": true,

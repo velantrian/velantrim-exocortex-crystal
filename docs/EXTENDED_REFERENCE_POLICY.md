@@ -58,7 +58,7 @@ RC-6 has no truth/Canon/ESM/evidence/planner authority, no contradiction resolut
 
 ## Post-#519 localization reconciliation overlay
 
-The current source checkpoint for the unmerged documentation refresh is `main@b663aa8eeb78569337b2353f0462fe230ea913cf` (PR #519 merged; Issue #504 closed). The root README and all 11 existing D1–D5 documents in each supported locale receive a source-first refresh in a separate documentation Draft PR. Current locale status is `IN_PROGRESS` until that PR merges and receives independent review; old phase markers and the D5 2026-08-15 inventory remain immutable checkpoint provenance. No native-speaker certification was performed; Arabic RTL rendering remains unchecked. See [the translation ledger](./TRANSLATION_STATUS.md).
+The source checkpoint for the documentation refresh is `main@b663aa8eeb78569337b2353f0462fe230ea913cf` (PR #519 merged; Issue #504 closed). The root README and all 11 existing D1–D5 documents in each supported locale receive a source-first refresh. The locale status is `IN_PROGRESS` pending independent editorial review, regardless of publication; old phase markers and the D5 2026-08-15 inventory remain immutable checkpoint provenance. No native-speaker certification was performed; Arabic RTL rendering remains unchecked. See [the translation ledger](./TRANSLATION_STATUS.md).
 
 ## Historical localization decision — recorded D1/D3/D4/D5 checkpoint
 

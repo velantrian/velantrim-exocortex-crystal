@@ -14,7 +14,7 @@
 
 **Current code source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; [PR #519](./design/ISSUE_504_CONFIRMED_LINEAGE.md) merged; [Issue #504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504) closed.
 **Exact-main hosted CI:** [run 46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) — **9/9 SUCCESS**; existing hosted evidence, not a new local test run.
-**Documentation reconciliation:** `IN_PROGRESS` in a separate Draft PR; no runtime, schema or authority change is proposed.
+**Documentation reconciliation:** editorial review is `IN_PROGRESS`. This work covers documentation.
 
 ## Current product position
 
@@ -139,7 +139,7 @@ Live ruleset read-back on 2026-09-07 confirms that `crystal-main-governance` / `
 
 ## Localization truth
 
-Localization freshness is owned by [`docs/TRANSLATION_STATUS.md`](./TRANSLATION_STATUS.md). The new post-#519 overlay records the nine locale packs as `IN_PROGRESS` in this unmerged documentation Draft PR; inherited `CURRENT` markers remain checkpoint-scoped history. No native-speaker certification is implied. The older locale status records remain immutable provenance.
+Localization freshness is owned by [`docs/TRANSLATION_STATUS.md`](./TRANSLATION_STATUS.md). The new post-#519 overlay records the nine locale packs as `IN_PROGRESS` for editorial review; inherited `CURRENT` markers remain checkpoint-scoped history. No native-speaker certification is implied. The older locale status records remain immutable provenance.
 
 `CURRENT` localization markers never override current English implementation truth or live GitHub.
 

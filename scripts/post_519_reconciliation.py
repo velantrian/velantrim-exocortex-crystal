@@ -8,6 +8,8 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = "b663aa8eeb78569337b2353f0462fe230ea913cf"
 CI_RUN = 46235582855
+PR_URL = "https://github.com/velantrian/velantrim-exocortex-crystal/pull/520"
+PUBLICATION = {"source": "GITHUB_PULL_REQUEST", "pull_request": 520, "url": PR_URL}
 LOCALES = ("ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN")
 MARKER = f"<!-- post-519-reconciliation: source=main@{MAIN}; state=IN_PROGRESS; native_review=NOT_PERFORMED -->"
 LOCALE_FILES = (
@@ -23,6 +25,7 @@ def collect_overlay_errors(root: Path = ROOT) -> list[str]:
     errors: list[str] = []
     try:
         data = json.loads((root / "docs/status/implementation-manifest.json").read_text(encoding="utf-8"))
+        lifecycle = json.loads((root / "docs/status/current-lifecycle-overlay.json").read_text(encoding="utf-8"))
     except Exception as exc:
         return [f"manifest: cannot parse current reconciliation metadata: {exc}"]
     docs = data.get("documentation", {})
@@ -30,7 +33,8 @@ def collect_overlay_errors(root: Path = ROOT) -> list[str]:
     expected = {
         "source_main_sha": MAIN, "merged_pull_request": 519, "issue_504_state": "CLOSED",
         "exact_main_ci_run": CI_RUN, "exact_main_ci_checks": 9, "exact_main_ci_status": "SUCCESS",
-        "documentation_draft_status": "IN_PROGRESS", "supported_locales": list(LOCALES),
+        "documentation_review_status": "IN_PROGRESS", "publication": PUBLICATION,
+        "supported_locales": list(LOCALES),
         "native_speaker_certification": False, "arabic_rtl_rendered": False,
         "historical_inline_markers_are_current_proof": False,
         "runtime_tests_run_in_reconciliation": True,
@@ -39,6 +43,11 @@ def collect_overlay_errors(root: Path = ROOT) -> list[str]:
     for key, value in expected.items():
         if overlay.get(key) != value:
             errors.append(f"manifest post_519_reconciliation.{key}: expected {value!r}, got {overlay.get(key)!r}")
+    reconciliation = lifecycle.get("documentation_reconciliation", {})
+    if reconciliation.get("review_status") != "IN_PROGRESS" or reconciliation.get("publication") != PUBLICATION:
+        errors.append("lifecycle: editorial review and the GitHub publication reference must be recorded separately")
+    if "documentation_draft_pr_state" in overlay or "draft_pr_state" in reconciliation:
+        errors.append("documentation reconciliation must resolve publication status from GitHub")
     if "UNRESOLVED" not in overlay.get("independent_acceptance_discrepancy", ""):
         errors.append("manifest: independent acceptance discrepancy must remain explicitly UNRESOLVED")
     for key, value in {
@@ -52,7 +61,7 @@ def collect_overlay_errors(root: Path = ROOT) -> list[str]:
         if docs.get(key) != value:
             errors.append(f"manifest documentation.{key}: historical baseline expected {value!r}")
     for key, value in {
-        "localized_readmes": "all_nine_supported_locales_in_progress_post_519_draft_refresh",
+        "localized_readmes": "all_nine_supported_locales_in_progress_post_519_editorial_review",
         "full_parity_current_locales": [], "full_parity_in_progress_locales": list(LOCALES),
         "full_parity_refresh_needed_locales": [],
         "d1_source_checkpoint": MAIN, "d1_current_locales": [], "d1_in_progress_locales": list(LOCALES),
@@ -98,7 +107,10 @@ def collect_overlay_errors(root: Path = ROOT) -> list[str]:
             if not resolved.exists():
                 errors.append(f"{relative}: broken local link: {raw!r}")
     ledger = (root / "docs/TRANSLATION_STATUS.md").read_text(encoding="utf-8")
-    for marker in ("## Current reconciliation draft — 2026-11-29", f"main@{MAIN}", "`IN_PROGRESS`", "No native-speaker certification was performed"):
+    for marker in (
+        "## Post-#519 reconciliation — 2026-11-29", f"main@{MAIN}", "`IN_PROGRESS`",
+        PR_URL, "No native-speaker certification was performed",
+    ):
         if marker not in ledger:
             errors.append(f"translation ledger missing current overlay marker {marker!r}")
     return errors

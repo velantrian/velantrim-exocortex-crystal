@@ -139,6 +139,6 @@ bounded cascade continuation/recovery は durable L1 lineage と captured legacy
 
 V1 は **COMPLETE / 100% / FREEZE-STABILITY** です。Reader Product Bridge v0.1、local file Reader source v0.1、local PDF Reader source v0.1 は **IMPLEMENTED / POST-V1 / NOT PRODUCTION-AUTHORIZED** または **PRE-ADMISSION** です。public current-evidence standing / exact resolved-claim binding は #464 の read-authority hardening であり、新しい admission ではありません。
 
-この文書の `main@b663aa8eeb78569337b2353f0462fe230ea913cf` 同期は未 merge の documentation Draft PR で **IN_PROGRESS** です。CI `46235582855` の 9/9 SUCCESS は既存 hosted evidence であり、runtime test は実行していません。native-speaker review は未実施です。
+この文書の `main@b663aa8eeb78569337b2353f0462fe230ea913cf` 同期の編集レビューは **IN_PROGRESS** です。CI `46235582855` の 9/9 SUCCESS は既存 hosted evidence であり、runtime test は実行していません。native-speaker review は未実施です。
 
-> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新は未 merge の documentation Draft PR で **IN_PROGRESS** です。
+> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新の編集レビューは **IN_PROGRESS** です。
