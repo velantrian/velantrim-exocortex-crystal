@@ -9,7 +9,8 @@ This compact log records material decisions, exact evidence, limitations and han
 - Old localization hashes/status markers and D1–D5 manifests are preserved as historical checkpoints. A separate current overlay is `IN_PROGRESS` while the documentation Draft PR is unmerged; no native-speaker certification or Arabic RTL rendering is claimed.
 - PR #518 remains a conflicting Draft candidate with an incompatible same-name `erasure_cascade_targets(parent_id, derived_id)` schema. Live GitHub read-back on 2026-11-29 confirms PR #506 is a separate OPEN / Draft / unmerged documentation proposal (head `ce000cd016a220d254459b95aabe9910065baeaa`, base `main@78088e029b86d8f923178d19e9cecabd650a4f61`); it is not part of current main or this reconciliation.
 - The historical independent acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved; names/logs are unavailable. It was not rerun. No runtime suite, pytest, Docker, LLM/API or real-user data was used.
-- Documentation checkers retain their historical source assertions and separately validate the current reconciliation overlay and local links. Final base/head, Draft PR and hosted PR CI are resolved live and recorded in the hand-off; no merge is performed.
+- The documentation branch is published as [Draft PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520), OPEN / DRAFT / UNMERGED. Resolve its exact current head and hosted CI live after each push; record the final pair in the Notion hand-off/report. No merge is performed.
+- Documentation checkers retain their historical source assertions and separately validate the current reconciliation overlay and local links. The PR remains a proposal until reviewed and merged; no runtime state is inferred from it.
 
 ## 2026-11-27 — Post-merge reconciliation (documentation only)
 

@@ -679,7 +679,9 @@
       "exact_main_ci_checks": 9,
       "exact_main_ci_status": "SUCCESS",
       "documentation_draft_status": "IN_PROGRESS",
-      "documentation_draft_pr_number": null,
+      "documentation_draft_pr_number": 520,
+      "documentation_draft_pr_url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/520",
+      "documentation_draft_pr_state": "OPEN_DRAFT_UNMERGED",
       "separate_documentation_pr_506": {
         "state": "OPEN",
         "draft": true,

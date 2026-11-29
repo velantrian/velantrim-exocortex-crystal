@@ -24,7 +24,7 @@ This ledger records translation freshness. Inline `CURRENT` markers are trace me
 
 - **Technical source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed.
 - **Exact-main hosted CI:** [run 46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), **9/9 SUCCESS**. This is the existing exact-main run, not a local test result from this task.
-- **Documentation state:** `IN_PROGRESS` in the separate multilingual documentation Draft PR; it is not merged. Current pull-request head/CI must be resolved from live GitHub after publication.
+- **Documentation state:** `IN_PROGRESS` in [Draft PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520), `OPEN / DRAFT / UNMERGED`. Resolve exact head/CI from live GitHub after every push; the final head/run are recorded in the hand-off.
 - **Locales:** English source plus `ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`; each locale scope is the root README plus all 11 existing D1–D5 files under `docs/<locale>/`.
 - **Historical metadata:** existing `CURRENT` markers, old source hashes and D1–D5 phase manifests remain unmodified provenance. They are not evidence of freshness after `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; this overlay is the current draft state.
 - **Editorial limits:** No native-speaker certification was performed. Arabic bidi/RTL rendering was not performed. Independent human editorial review remains pending.
