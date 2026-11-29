@@ -5,7 +5,7 @@
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-08-14  
+**Historical status record date:** 2026-08-14\
 **Purpose:** current English architecture entry point.  
 **Authority:** merged code, exact CI, `docs/ai/CURRENT_STATE.md` and the implementation manifest remain technical truth.
 
@@ -167,6 +167,10 @@ locator identity. Later backend/locator conflicts fail closed. Silent fallback t
 forbidden; explicit Mock remains development/test state.
 
 Remote Neo4j is an explicit operator choice and expands the trust boundary.
+
+## Confirmed lineage and bounded erasure (PR #519)
+
+On `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, PR #519 merged the bounded Issue #504 contract: SQLite schema v7 stores content-free single-source lineage and durable target snapshots for cascade continuation. Lineage is registered only through the supported authenticated curator path after explicit one-source confirmation. A normal conflict `SUPERSEDE` does not imply causation. Producer-path completeness and multi-source lineage are unresolved; recovery is not admission; L3 projection is separate from the L1 journal and does not prove distributed atomicity/exactly-once. No global-copy deletion, GDPR compliance, or automatic re-formation of erased knowledge is claimed. Draft PR #518 declares incompatible columns for the same target table and is not to be combined without reviewed schema unification.
 
 ## Portability and PostgreSQL
 

@@ -5,7 +5,13 @@
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-08-12
+**Historical status record date:** 2026-08-12\
+
+**Current post-#519 source note (2026-11-29):** PR #519 is merged at `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; exact-main CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9. The D1–D5 `CURRENT` labels below and in locale files describe their recorded historical checkpoints only; current multilingual reconciliation is `IN_PROGRESS` in an unmerged documentation Draft PR. No native-speaker certification was performed.
+
+**Confirmed single-source lineage** — a content-free relation persisted only when the supported authenticated curator path explicitly confirms exactly one source. An ordinary conflict `SUPERSEDE` is not proof of causality; producer-path completeness and multi-source lineage remain unresolved.
+
+**Cascade target snapshot** — durable content-free IDs for dependent facts, including legacy L3-only targets captured before projection cleanup. The snapshot supports bounded recovery; recovery is not new admission and does not prove global-copy deletion or distributed exactly-once behavior.
 
 ## Authority and storage
 

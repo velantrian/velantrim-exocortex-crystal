@@ -81,7 +81,8 @@ boundaries = manifest["implemented_boundaries"]
 docs = manifest["documentation"]
 grant = manifest["grant"]
 rc5 = manifest.get("reader_core_rc5", {})
-truthgate_v1 = docs.get("truth_gate_v1_localization_reassessment", {})
+historical_localization = docs.get("historical_localization_checkpoint", {})
+truthgate_v1 = historical_localization.get("truth_gate_v1_localization_reassessment", {})
 
 # Retained historical runtime checkpoint remains immutable evidence. Later Reader/localization
 # milestones carry separate evidence and do not rewrite this compatibility record.
@@ -147,22 +148,22 @@ for key in (
 
 # Historical phased source checkpoint remains immutable while completed locale refreshes advance
 # independently against newer public semantics.
-expect(docs.get("localized_readme_source_checkpoint"), source_checkpoint, "localized README source")
-expect(docs.get("localized_readmes"), "all_nine_supported_locales_current_post_rrtic_no_refresh_needed", "localized README decision")
-expect(docs.get("full_parity_current_locales"), current_locales, "root current locales")
-expect(docs.get("full_parity_refresh_needed_locales"), refresh_locales, "root refresh locales")
-expect(docs.get("d1_source_checkpoint"), source_checkpoint, "D1 source")
-expect(docs.get("d1_current_locales"), current_locales, "D1 current locales")
-expect(docs.get("d1_refresh_needed_locales"), refresh_locales, "D1 refresh locales")
-expect(docs.get("latest_translation_refresh_issue"), 427, "latest translation refresh issue")
-expect(docs.get("arabic_parity_audit_base"), arabic_parity_base, "Arabic parity audit base")
-expect(docs.get("german_parity_audit_base"), german_parity_base, "German parity audit base")
-expect(docs.get("french_parity_audit_base"), french_parity_base, "French parity audit base")
-expect(docs.get("spanish_parity_audit_base"), spanish_parity_base, "Spanish parity audit base")
-expect(docs.get("hindi_parity_audit_base"), hindi_parity_base, "Hindi parity audit base")
-expect(docs.get("italian_parity_audit_base"), italian_parity_base, "Italian parity audit base")
-expect(docs.get("simplified_chinese_parity_audit_base"), simplified_chinese_parity_base, "Simplified Chinese parity audit base")
-expect(docs.get("japanese_parity_audit_base"), japanese_parity_base, "Japanese parity audit base")
+expect(historical_localization.get("localized_readme_source_checkpoint"), source_checkpoint, "localized README source")
+expect(historical_localization.get("localized_readmes"), "all_nine_supported_locales_current_post_rrtic_no_refresh_needed", "localized README decision")
+expect(historical_localization.get("full_parity_current_locales"), current_locales, "root current locales")
+expect(historical_localization.get("full_parity_refresh_needed_locales"), refresh_locales, "root refresh locales")
+expect(historical_localization.get("d1_source_checkpoint"), source_checkpoint, "D1 source")
+expect(historical_localization.get("d1_current_locales"), current_locales, "D1 current locales")
+expect(historical_localization.get("d1_refresh_needed_locales"), refresh_locales, "D1 refresh locales")
+expect(historical_localization.get("latest_translation_refresh_issue"), 427, "latest translation refresh issue")
+expect(historical_localization.get("arabic_parity_audit_base"), arabic_parity_base, "Arabic parity audit base")
+expect(historical_localization.get("german_parity_audit_base"), german_parity_base, "German parity audit base")
+expect(historical_localization.get("french_parity_audit_base"), french_parity_base, "French parity audit base")
+expect(historical_localization.get("spanish_parity_audit_base"), spanish_parity_base, "Spanish parity audit base")
+expect(historical_localization.get("hindi_parity_audit_base"), hindi_parity_base, "Hindi parity audit base")
+expect(historical_localization.get("italian_parity_audit_base"), italian_parity_base, "Italian parity audit base")
+expect(historical_localization.get("simplified_chinese_parity_audit_base"), simplified_chinese_parity_base, "Simplified Chinese parity audit base")
+expect(historical_localization.get("japanese_parity_audit_base"), japanese_parity_base, "Japanese parity audit base")
 expect(truthgate_v1.get("state"), "COMPLETE", "TruthGate-v1 reassessment state")
 expect(truthgate_v1.get("tracking_issue"), 441, "TruthGate-v1 tracking issue")
 expect(truthgate_v1.get("english_source_sha"), truthgate_v1_source, "TruthGate-v1 source")
@@ -445,7 +446,7 @@ required = {
     "docs/ai/CURRENT_STATE.md": (
         source_checkpoint,
         "reader_core_rc7_cross_document_links",
-        "No localized root README or Reader-dependent detail pack remains `REFRESH_NEEDED`",
+        "The prior no-`REFRESH_NEEDED` statement applies only to its recorded historical semantics",
         "Arabic, German, French, Spanish, Hindi, Italian, Japanese, Simplified Chinese and Russian Reader-dependent public/detail documentation is refreshed",
         "TruthGate-v1 D1 reassessment: COMPLETE",
         truthgate_v1_source,
@@ -524,7 +525,9 @@ if errors:
         print(f"  - {error}")
     raise SystemExit(1)
 print(
-    "Documentation status consistent: Reader RC-1..RC-7 bounded=true, RC-9 lexical baseline current, "
-    "dedicated=false; historical post-RRTIC localization current=9; TruthGate-v1 D1 reassessment=COMPLETE (18/18)"
+    "Historical documentation checkpoint assertions intact: Reader RC-1..RC-7 bounded=true, RC-9 lexical baseline retained, "
+    "dedicated=false; prior localization markers and TruthGate-v1 evidence preserved as history"
 )
 PY
+
+python scripts/check_post_519_reconciliation.py

@@ -1,3 +1,7 @@
+## Post-#519 status — IN_PROGRESS / reviewer check pending
+
+यह पृष्ठ merged `main@b663aa8eeb78569337b2353f0462fe230ea913cf` के अनुरूप reconciliation overlay है; PR #519 merged और Issue #504 closed हैं। पुराने `CURRENT`/open/proposal/legacy-only संदर्भ historical checkpoint provenance हैं। पूर्ण तकनीकी सीमा [Status](./STATUS.md) और [Architecture](./ARCHITECTURE_OVERVIEW.md) में है; native-speaker review और Arabic/RTL visual rendering जाँच अभी नहीं हुई है।
+
 <!-- translation-source: docs/QUICKSTART.md@a497b7d3cfbe59ca75b11d7449d5a728455b3130 -->
 <!-- translation-status: CURRENT -->
 <!-- d1-locale: hi -->
@@ -148,3 +152,32 @@ explicit ingest            → admission-capable write path
 - [Implementation status](../IMPLEMENTATION_STATUS.md)
 - [Test report](../../TEST_REPORT.md)
 - [Security policy](../../SECURITY.md)
+
+---
+
+## Post-#519 semantic parity — draft reconciliation
+
+यह नया भाग `main@b663aa8eeb78569337b2353f0462fe230ea913cf` से किया गया source-first documentation draft synchronization है। PR #519 merged है और Issue #504 CLOSED है; यह Hindi दस्तावेज़ी काम स्वयं अभी merged नहीं है। Human/native-speaker review प्रमाणित नहीं है और Arabic RTL rendering की जाँच नहीं की गई है।
+
+### Confirmed lineage और bounded erasure
+
+- SQLite schema **v7** में content-free `fact_lineage(derived_fact_id, source_fact_id, created_at)` और `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)` हैं।
+- Lineage केवल संबंधित authenticated curator path पर एक source को explicit रूप से confirm करने के बाद बनती है। सामान्य conflict `SUPERSEDE` अपने-आप causality का प्रमाण नहीं है।
+- Durable L1 lineage और captured legacy L3-only target IDs से bounded cascade continuation/recovery संभव है; recovery नई Guardian/TruthGate admission नहीं है। Physical L3 projection अलग retryable store operation है, distributed transaction नहीं।
+- सभी producer paths की lineage completeness और multi-source lineage सिद्ध नहीं हैं। Automatic re-formation या erased knowledge का automatic re-ingest लागू/authorized नहीं है।
+- Active-store erasure backups, exports, remote/provider copies या independent databases की global deletion नहीं है; distributed atomicity/exactly-once और GDPR/legal compliance का दावा नहीं किया जाता।
+- Draft PR #518 अलग candidate है और उसका incompatible `erasure_cascade_targets(parent_id, derived_id)` schema है; reviewed schema migration/unification के बिना उसे #519 के साथ न मिलाएँ और उसे closed न मानें। PR #506 प्रस्तावित documentation change है, merged नहीं।
+
+### Evidence और lifecycle boundary
+
+Historical independent-acceptance discrepancy `142 passed + 3 scenario failures` **UNRESOLVED** है; scenario names/logs अज्ञात हैं, इसे नया run, refutation या resolved result न समझें। Hosted main CI run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) में 9/9 checks SUCCESS हैं; यह पहले से उपलब्ध main evidence है, इस स्थानीय documentation task का test run नहीं।
+
+Invariant chain: `retrieval != evidence`; `evidence != truth`; `physical L3 != strict Canon`; `implemented != activated`; `tested != authorized`; `lineage != admission`; `recovery != new admission`। पुराने inline source SHA, dates, `CURRENT` markers और metrics अपने historical checkpoint/provenance अर्थ में सुरक्षित हैं; वे #519 के बाद का current localization certification नहीं हैं।
+
+
+### Quickstart safety reminder
+
+यह guide operational commands का वर्णन करती है; #519 reconciliation के लिए कोई command यहाँ से इस स्थानीय task में नहीं चलाया गया। `ingest` admission-capable write path है, जबकि `ask`, Receipt और MCP search read-only हैं; recovery को नई admission न समझें।
+
+
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->

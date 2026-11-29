@@ -2,7 +2,10 @@
 <!-- d2-source-scope: reviewer-security-privacy-failure -->
 # Safety, Privacy and Failure Boundaries
 
-**Status date:** 2026-08-08  
+**Historical status record date:** 2026-08-08\
+
+**Current merged code source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf` · PR #519 merged · Issue #504 closed
+**Exact-main hosted CI:** [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), 9/9 SUCCESS (not a new local run).
 **Audience:** users, reviewers and operators who need one stable safety-oriented overview.  
 **Detailed sources:** [`SECURITY.md`](../SECURITY.md), [`PRIVACY.md`](../PRIVACY.md),
 [`GDPR.md`](../GDPR.md), [`FAILURE_MODES.md`](./FAILURE_MODES.md) and the
@@ -116,7 +119,9 @@ Operators need an inventory and deletion policy for those copies.
 
 ### Bounded memory-lifecycle maintenance
 
-At the audited code checkpoint `78088e029b86d8f923178d19e9cecabd650a4f61`, #507 (#505) revalidates the process-local L0 cache against shared SQLite L1 on every `get_fact()`; #512 isolates returned records by deep copy and closes connections on schema failure; #513 refuses ordinary repeat ingest of a previously restricted record before writing; #511 checks the tombstone before resolving a canonical search hit. These are bounded fixes, not a global erasure or restriction guarantee: in-flight reads, the restriction/write race, other read/write paths, recovery and independent copies remain separate concerns. Optional cascade follows explicitly recorded `DERIVED_FROM` edges; production lineage completeness and interruption behavior remain open in [#504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504). Neither V1 scope closure nor passing CI certifies absence of post-V1 defects, legal compliance or production authorization.
+At the merged code checkpoint `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, PR #519 closed Issue #504 with a bounded, content-free lineage and cascade-recovery contract. SQLite schema v7 stores `fact_lineage` (`derived_fact_id`, `source_fact_id`, `created_at`) and `erasure_cascade_targets` (`source_fact_id`, `dependent_fact_id`, `captured_at`). The production registration path is an authenticated curator supersede operation requiring explicit confirmation of exactly one source. Ordinary conflict `SUPERSEDE` does not establish causality; a previously independent fact cannot acquire lineage retroactively. A cascade uses durable L1 IDs and captured legacy L3-only targets; pending cascade intent is retained until descendant cleanup completes. Physical L3 projection remains a separate, retryable store operation, not a distributed transaction.
+
+The fix is not complete lineage across every producer path, does not support multi-source lineage, and does not prove distributed atomicity/exactly-once or global deletion of backups, exports, remote/provider copies or independent stores. Recovery is not new admission; no automatic re-formation or re-ingestion of erased knowledge is implemented or authorized. Draft PR #518 remains a separate conflicting candidate with `erasure_cascade_targets(parent_id, derived_id)` rather than the merged `(source_fact_id, dependent_fact_id, captured_at)` schema; coordinate a reviewed schema migration before combining. The user-reported independent acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved because scenario names/logs were not supplied. This reconciliation did not rerun those scenarios or any runtime suite.
 
 See [Current Status](./STATUS.md) and [Known Risks](./ai/KNOWN_RISKS.md).
 

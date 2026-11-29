@@ -16,11 +16,15 @@ Cross-process L0 revalidation (#505, PR #507; present only in versions containin
 - `tests/test_l0_cross_process_restrict.py` — restriction committed by another OS process, as seen by a running reader through `memory.get_fact()`, MCP, strict ask and HTTP review/evidence paths;
 - `tests/test_cross_process_write_races.py` — `update_fact()` revision CAS and `review.approve()` against a write committed by a real second process.
 
-### Proposed Issue #504 lineage path — UNMERGED
+### Merged PR #519 lineage path — current bounded scope; proposal details are historical
 
-Branch `fix/crystal-issue-504-lineage-cascade`, based on
-`d511793fa6750fb7afcf0703bd279a5c3294017f`. This is not current-main truth;
-the published PR head and hosted CI are the exact review checkpoint.
+PR #519 merged into `main@b663aa8eeb78569337b2353f0462fe230ea913cf` and closed Issue #504. Current main contains the bounded implementation summarized in [`docs/STATUS.md`](../STATUS.md): content-free SQLite schema v7, one explicitly confirmed source on the authenticated curator supersede path, and resumable cascade recovery. This does not prove lineage coverage for every producer, multi-source lineage, distributed atomicity/exactly-once, global copy deletion, or legal/GDPR compliance. The branch-specific descriptions and local test counts below are historical evidence, not test results from this documentation reconciliation; exact live PR/CI state remains authoritative.
+
+The original candidate branch was `fix/crystal-issue-504-lineage-cascade`, based on
+`d511793fa6750fb7afcf0703bd279a5c3294017f`; its accepted bounded behavior was later
+merged through PR #519. PR #518 is still a separate conflicting Draft candidate; do
+not combine its alternate same-name erasure-target schema without reviewed migration
+and unification.
 
 - `core/conflict_surfaces.py` — authenticated `POST /review/supersede` request contract and principal dependency.
 - `core/curator_runtime.py` — capability/scope checks, principal-derived actor, source preconditions, and dispatch to `core.review.supersede()`.

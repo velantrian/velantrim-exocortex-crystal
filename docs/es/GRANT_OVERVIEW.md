@@ -1,3 +1,9 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+
+## Estado actual post-#519
+
+Este documento está `IN_PROGRESS` en la reconciliación del Draft PR; reviewer check pendiente, sin native-speaker certification y sin render RTL de Arabic. La fuente vigente es `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, con PR #519 merged e Issue #504 cerrado. Véase [Current Status](./STATUS.md) para los límites técnicos y la provenance histórica de los markers anteriores.
 <!-- translation-source: docs/PROJECT_GRANT_AND_GOVERNANCE.md@51c205fe048fd69d39fcd47b43e042a50de432bc -->
 <!-- translation-status: CURRENT -->
 <!-- historical-translation-source: docs/PROJECT_GRANT_AND_GOVERNANCE.md@151b41c680190f7f3de729bf63e8e80a9d2285ce -->
@@ -98,6 +104,14 @@ Los cambios significativos de arquitectura/invariant empiezan con Issue/RFC y re
 ## Localization provenance
 
 Historical Spanish grant source: `151b41c680190f7f3de729bf63e8e80a9d2285ce`. Current Spanish refresh audit source: `main@bbe6b0d3d90d80b3c669ddab5fc56aa1bfe419eb`. Los cinco idiomas que permanecen refresh-needed no se actualizan en Issue #417.
+
+
+## Reconciliación de baseline post-#519
+
+El trabajo merged de PR #519 en `main@b663aa8eeb78569337b2353f0462fe230ea913cf` y el cierre de Issue #504 pertenecen al baseline existente, no a una nueva entrega financiada. Schema v7 aporta lineage content-free limitada a una fuente confirmada explícitamente por curator autenticado; `SUPERSEDE` ordinario no prueba causalidad. Recovery no es new admission y no implica borrado global, GDPR compliance, distributed atomicity/exactly-once ni automatic re-ingest.
+
+PR #518 es un candidato Draft separado con schema incompatible `erasure_cascade_targets(parent_id, derived_id)`. La discrepancia histórica `142 passed + 3 scenario failures` sigue unresolved. El hosted main CI 46235582855 (9/9 SUCCESS) es evidencia existente, no aceptación local de esta documentación.
+
 ### NLnet grant-only update
 
 > Grant-only update; the full translation checkpoint remains historical and is not being declared newly current.

@@ -1,3 +1,4 @@
+**Reconciliation-Status:** `IN_PROGRESS` — Reviewer-Check ausstehend; alte Status-/Source-Marker sind historische Provenienz.
 <!-- translation-source: docs/QUICKSTART.md@a497b7d3cfbe59ca75b11d7449d5a728455b3130 -->
 <!-- translation-status: CURRENT -->
 <!-- d1-locale: de -->
@@ -156,3 +157,21 @@ explicit ingest            → admission-capable write path
 - [Implementierungsstatus](../IMPLEMENTATION_STATUS.md)
 - [Testbericht](../../TEST_REPORT.md)
 - [Sicherheitsrichtlinie](../../SECURITY.md)
+
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+## Post-519-Status — IN_PROGRESS / Reviewer-Check ausstehend
+
+Diese Schnellstartfläche bleibt ein lokaler, read-only-orientierter Einstieg: Post-V1-Reader-Bridges (#455, #457, #458) sind bounded/pre-admission und keine Produktions- oder Canon-Write-Autorisierung. PR #519 betrifft den begrenzten content-freien one-source-Lineage-/Cascade-Vertrag in SQLite-Schema v7; Recovery ist keine neue Admission. Retrieval ist nicht Evidence, Evidence ist nicht Truth, und ein Receipt ist nicht Truth.
+
+Diese deutsche Oberfläche wird gegen `main@b663aa8eeb78569337b2353f0462fe230ea913cf` reconciliert; PR #519 ist gemergt, Issue #504 geschlossen, und der deutsche Reviewer-Check steht noch aus. Alte `CURRENT`-/Hash-/Source-Marker bleiben historische Provenienz. Details zu SQLite-Schema v7, begrenztem one-source-Lineage, Cascade-Recovery und den Nicht-Claims stehen in [Status](./STATUS.md) bzw. [Implementierungsstatus](./IMPLEMENTATION_STATUS.md). Native-speaker review und Arabic-RTL-Rendering wurden nicht durchgeführt.
+
+PR #518 bleibt ein separater inkompatibler Draft mit `erasure_cascade_targets(parent_id, derived_id)` und darf nicht ohne reviewed Schema-Migration/Unification zusammengeführt werden. Die historische unabhängige Akzeptanzabweichung `142 passed + 3 scenario failures` bleibt **UNRESOLVED**; Namen/Logs sind unbekannt und sie wurde in dieser Dokumentationsarbeit nicht erneut ausgeführt. Hosted-main-CI `46235582855` (9/9 SUCCESS) ist vorhandene Evidence für `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, kein lokaler Lauf.
+
+```text
+retrieval != evidence
+evidence != truth
+receipt != truth
+lineage != admission
+recovery != new admission
+```

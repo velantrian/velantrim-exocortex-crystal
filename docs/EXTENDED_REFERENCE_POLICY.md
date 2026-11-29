@@ -56,7 +56,11 @@ summary                 != Canon admission
 
 RC-6 has no truth/Canon/ESM/evidence/planner authority, no contradiction resolution, no confidence/evidence-sufficiency promotion, no RC-7 cross-document reading and no LLM/provider/parser/OCR/embedding/ANN dependency.
 
-## Localization decision
+## Post-#519 localization reconciliation overlay
+
+The current source checkpoint for the unmerged documentation refresh is `main@b663aa8eeb78569337b2353f0462fe230ea913cf` (PR #519 merged; Issue #504 closed). The root README and all 11 existing D1–D5 documents in each supported locale receive a source-first refresh in a separate documentation Draft PR. Current locale status is `IN_PROGRESS` until that PR merges and receives independent review; old phase markers and the D5 2026-08-15 inventory remain immutable checkpoint provenance. No native-speaker certification was performed; Arabic RTL rendering remains unchecked. See [the translation ledger](./TRANSLATION_STATUS.md).
+
+## Historical localization decision — recorded D1/D3/D4/D5 checkpoint
 
 All nine supported locale packs are `CURRENT` for the recorded D1/D3/D4/D5 source checkpoints in `docs/TRANSLATION_STATUS.md`; the executable D5 inventory resolves zero `REFRESH_NEEDED` localized documents at that checkpoint. This is checkpoint-scoped freshness, not a claim of permanent automatic synchronization after future English changes. The V1 lifecycle closure is carried separately by `docs/status/CRYSTAL_V1_LOCALIZATION_OVERLAY_2026-08-22.md`, so lifecycle wording must not be inferred from older per-locale status dates alone. D2 and Quick Start remain governed by their own recorded source contracts.
 

@@ -1,4 +1,16 @@
-# Issue #504 — explicit lineage for confirmed supersede (proposal)
+# Issue #504 — confirmed lineage and bounded cascade erasure
+
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+## Current merged contract — PR #519 (`main@b663aa8eeb78569337b2353f0462fe230ea913cf`)
+
+PR #519 merged on 2026-11-29 and Issue #504 closed. SQLite schema v7 stores content-free `fact_lineage(derived_fact_id, source_fact_id, created_at)` and `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`. The supported production producer is the authenticated curator supersede operation with explicit confirmation of one source. Ordinary conflict `SUPERSEDE` does not establish lineage; independent facts cannot be bound retroactively. Cascade recovery consumes durable lineage and target snapshots; recovery is not a new admission, and physical L3 projection remains a separate operation.
+
+This does not prove lineage completeness across producers, multi-source support, distributed atomicity/exactly-once, global deletion of backups/exports/remote copies, or legal/GDPR compliance. Automatic re-formation/re-ingest of erased knowledge is not implemented or authorized. Draft PR #518 remains a separate incompatible-schema candidate (`parent_id`, `derived_id`) and must not be combined without a reviewed schema migration/unification. The user-reported independent acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved and was not rerun in this documentation task. Exact-main CI run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9; it is hosted evidence for `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, not local execution.
+
+## Historical pre-merge proposal and evidence (preserved below)
+
+The status, source checkpoint and local candidate test results in the following historical record describe the pre-merge branch/base only. They must not be read as the current merge state or as a new test run.
 
 - **Status:** Proposed and implemented on branch `fix/crystal-issue-504-lineage-cascade`; not merged and not current `main` behavior.
 - **Initial implementation commit:** `a74f831a96622b7ed67a0441381fdf60cf39cc40`.
@@ -6,7 +18,7 @@
 - **Issue:** [#504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504) (open at the time of this proposal).
 - **Scope:** one explicitly confirmed source per derived fact; multi-source lineage is a separate decision.
 
-This note describes a proposed contract only. It does not make the behavior part of merged Crystal, establish GDPR compliance, or authorize merge or issue closure.
+At the historical pre-merge checkpoint, this note described a proposal only. PR #519 subsequently merged the bounded behavior summarized above. Neither the historical proposal nor the merge is a claim of GDPR compliance.
 
 ## Problem
 
@@ -71,11 +83,11 @@ The first full run before the final tombstone regression passed 2755 tests and s
 
 Key end-to-end coverage includes `test_issue504_confirmed_supersede_origin_cascades_end_to_end` and `test_authenticated_curator_supersede_endpoint_records_lineage_and_cascades`. `test_issue504_curator_projection_resumes_in_fresh_process` starts a separate Python process after an injected L3 failure, drains the durable decision journal, retries the same supersede request, and verifies one audit/lineage decision and the projected edges after reopening the graph. Thread-controlled races verify curator projection versus erasure, legacy-writer-first capture, and erasure-first tombstone rejection; the legacy graph-only writer and erasure share the projection/erasure fence, and `record_derivation()` rejects tombstoned source or derived endpoints. There is still no dedicated process-level concurrent-race test; SQLite `BEGIN IMMEDIATE` provides the intended cross-process fence. The previous user-reported independent acceptance result (`142 passed, 3 additional scenarios failed`) remains unresolved because the failing names/logs were not provided.
 
-## Publication and status rule
+## Historical publication and status rule — before PR #519 merge
 
 The PR description is intended to contain `Closes #504`, which takes effect only if that PR is merged. No merge, issue closure, or production-status advancement is part of this proposal. `docs/STATUS.md`, `docs/IMPLEMENTATION_STATUS.md`, `TEST_REPORT.md`, and the implementation manifest remain unchanged because they describe merged/current evidence, not this unmerged branch.
 
-## Follow-up hardening for the review candidate (2026-11-28)
+## Historical follow-up hardening for the pre-merge review candidate (2026-11-28)
 
 The unmerged candidate now includes three additional crash/lineage protections:
 
@@ -87,4 +99,4 @@ The curator retry uses a deterministic operation ID; retry after a failed L3 pro
 
 The three core acceptance cases are: a repeat ingest cannot alter an independent fact's origin; a failed cascade/reopened storage recovery preserves the obligation and eventually removes descendants; and a plain deletion of a legacy L3 source followed by `cascade=True` still erases its dependent while retaining an independent control. The added concurrency cases cover admission-revision mutation, curator projection versus erasure, both legacy writer/erasure orderings, and refusal to write a legacy edge when either endpoint is tombstoned. A separate-process recovery case covers failed curator projection across process restart. All use synthetic IDs and claims.
 
-These are candidate-branch implementation/evidence updates only. The schema/behavior remain absent from merged `main` until review and merge. The exact published HEAD, PR URL and hosted CI result are recorded in the acceptance report and PR after publication; no merge or issue closure is performed as part of this task.
+This paragraph records the pre-merge candidate state only. PR #519 later merged the bounded schema/behavior described at the top of this document. The detailed candidate test results remain historical evidence and are not a new test run from this documentation task.

@@ -14,25 +14,130 @@
   "arabic_parity_audit_base": "9e048c21fb929f7d299e3af0ef03d76c1df899d6",
   "hindi_parity_audit_base": "e1df11219ee4fc3b9c175b05c7569e568cf6f512",
   "primary_language": "en",
-  "allowed_states": ["CURRENT", "REFRESH_NEEDED", "RETIRED", "ENGLISH_ONLY_BY_DESIGN"],
-  "eligible_extensions": [".md", ".txt", ".json", ".jsonl", ".yaml", ".yml"],
-  "scope_roots": [".", "docs", ".github"],
-  "supported_locales": ["ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN"],
-  "fully_current_locales": ["ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN"],
+  "allowed_states": [
+    "CURRENT",
+    "REFRESH_NEEDED",
+    "RETIRED",
+    "ENGLISH_ONLY_BY_DESIGN"
+  ],
+  "eligible_extensions": [
+    ".md",
+    ".txt",
+    ".json",
+    ".jsonl",
+    ".yaml",
+    ".yml"
+  ],
+  "scope_roots": [
+    ".",
+    "docs",
+    ".github"
+  ],
+  "supported_locales": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "it",
+    "ja",
+    "ru",
+    "zh-CN"
+  ],
+  "fully_current_locales": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "it",
+    "ja",
+    "ru",
+    "zh-CN"
+  ],
   "refresh_needed_locales": [],
-  "root_readme_current_locales": ["ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN"],
+  "root_readme_current_locales": [
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "hi",
+    "it",
+    "ja",
+    "ru",
+    "zh-CN"
+  ],
   "root_readme_refresh_needed_locales": [],
-  "retired_exact": ["SPRINT_A_V2_ADDITIONAL_PATCHES.md", "WORK_SUMMARY.md", "docs/CLAUDE_CODE_HANDOFF_2026_06_17.md"],
-  "retired_prefixes": ["docs/archive/"],
-  "retired_prefix_exceptions": ["docs/archive/README.md"],
+  "retired_exact": [
+    "SPRINT_A_V2_ADDITIONAL_PATCHES.md",
+    "WORK_SUMMARY.md",
+    "docs/CLAUDE_CODE_HANDOFF_2026_06_17.md"
+  ],
+  "retired_prefixes": [
+    "docs/archive/"
+  ],
+  "retired_prefix_exceptions": [
+    "docs/archive/README.md"
+  ],
   "current_exact": [
-    "AGENTS.md", "CHANGELOG.md", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "DEMO.md", "GDPR.md", "GOVERNANCE.md", "PRIVACY.md", "README.md", "ROADMAP.md", "SECURITY.md", "TEST_REPORT.md", "llms.txt",
-    "docs/ARCHITECTURE_OVERVIEW.md", "docs/DOCUMENTATION_MAP.md", "docs/EXTENDED_REFERENCE_POLICY.md", "docs/GLOSSARY.md", "docs/IMPLEMENTATION_STATUS.md", "docs/LOCALIZATION_POLICY.md", "docs/PROJECT_GRANT_AND_GOVERNANCE.md", "docs/QUICKSTART.md", "docs/REVIEWER_GUIDE.md", "docs/SAFETY_PRIVACY_AND_FAILURES.md", "docs/STATUS.md", "docs/STORAGE_AND_AUTHORITY_BOUNDARIES.md", "docs/TRANSLATION_STATUS.md", "docs/archive/README.md", "docs/status/d5-inventory.json"
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "DEMO.md",
+    "GDPR.md",
+    "GOVERNANCE.md",
+    "PRIVACY.md",
+    "README.md",
+    "ROADMAP.md",
+    "SECURITY.md",
+    "TEST_REPORT.md",
+    "llms.txt",
+    "docs/ARCHITECTURE_OVERVIEW.md",
+    "docs/DOCUMENTATION_MAP.md",
+    "docs/EXTENDED_REFERENCE_POLICY.md",
+    "docs/GLOSSARY.md",
+    "docs/IMPLEMENTATION_STATUS.md",
+    "docs/LOCALIZATION_POLICY.md",
+    "docs/PROJECT_GRANT_AND_GOVERNANCE.md",
+    "docs/QUICKSTART.md",
+    "docs/REVIEWER_GUIDE.md",
+    "docs/SAFETY_PRIVACY_AND_FAILURES.md",
+    "docs/STATUS.md",
+    "docs/STORAGE_AND_AUTHORITY_BOUNDARIES.md",
+    "docs/TRANSLATION_STATUS.md",
+    "docs/archive/README.md",
+    "docs/status/d5-inventory.json"
   ],
   "current_root_localized_readme_pattern": "README.<locale>.md",
-  "locale_pack_files": ["README.md", "QUICKSTART.md", "STATUS.md", "IMPLEMENTATION_STATUS.md", "REVIEWER_GUIDE.md", "SAFETY_PRIVACY_AND_FAILURES.md", "ARCHITECTURE_OVERVIEW.md", "STORAGE_AND_AUTHORITY_BOUNDARIES.md", "GRANT_OVERVIEW.md", "GLOSSARY.md", "EXTENDED_REFERENCE_GUIDE.md"],
-  "current_locale_pack_files": ["README.md", "QUICKSTART.md", "REVIEWER_GUIDE.md", "SAFETY_PRIVACY_AND_FAILURES.md"],
-  "refresh_needed_locale_pack_files": ["STATUS.md", "IMPLEMENTATION_STATUS.md", "ARCHITECTURE_OVERVIEW.md", "STORAGE_AND_AUTHORITY_BOUNDARIES.md", "GRANT_OVERVIEW.md", "GLOSSARY.md", "EXTENDED_REFERENCE_GUIDE.md"],
+  "locale_pack_files": [
+    "README.md",
+    "QUICKSTART.md",
+    "STATUS.md",
+    "IMPLEMENTATION_STATUS.md",
+    "REVIEWER_GUIDE.md",
+    "SAFETY_PRIVACY_AND_FAILURES.md",
+    "ARCHITECTURE_OVERVIEW.md",
+    "STORAGE_AND_AUTHORITY_BOUNDARIES.md",
+    "GRANT_OVERVIEW.md",
+    "GLOSSARY.md",
+    "EXTENDED_REFERENCE_GUIDE.md"
+  ],
+  "current_locale_pack_files": [
+    "README.md",
+    "QUICKSTART.md",
+    "REVIEWER_GUIDE.md",
+    "SAFETY_PRIVACY_AND_FAILURES.md"
+  ],
+  "refresh_needed_locale_pack_files": [
+    "STATUS.md",
+    "IMPLEMENTATION_STATUS.md",
+    "ARCHITECTURE_OVERVIEW.md",
+    "STORAGE_AND_AUTHORITY_BOUNDARIES.md",
+    "GRANT_OVERVIEW.md",
+    "GLOSSARY.md",
+    "EXTENDED_REFERENCE_GUIDE.md"
+  ],
   "default_state": "ENGLISH_ONLY_BY_DESIGN",
   "refresh_needed_exact": [],
   "localized_d5_decision": "ALL_SUPPORTED_LOCALES_ROOT_AND_DETAILS_CURRENT",
@@ -47,5 +152,14 @@
   "reader_core_rc4_proposition_extraction_claim": true,
   "reader_core_rc5_relation_candidates_claim": true,
   "dedicated_reader_core_implemented_claim": false,
-  "active_postgresql_runtime_claim": false
+  "active_postgresql_runtime_claim": false,
+  "post_519_reconciliation_overlay": {
+    "source_main_sha": "b663aa8eeb78569337b2353f0462fe230ea913cf",
+    "status": "IN_PROGRESS",
+    "scope": "root README plus the 11 existing D1-D5 files for each supported locale",
+    "full_repository_d5_inventory_reaudited": false,
+    "native_speaker_certification": false,
+    "arabic_rtl_rendered": false,
+    "historical_inventory_counts_remain_checkpointed": true
+  }
 }

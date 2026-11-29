@@ -2,6 +2,15 @@
 
 This compact log records material decisions, exact evidence, limitations and hand-offs. It does not replace Git history, issues, pull requests, `CHANGELOG.md` or Notion.
 
+## 2026-11-29 — Post-#519 documentation reconciliation (draft; no runtime work)
+
+- Source: `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed. Exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) is 9/9 SUCCESS; it is existing GitHub evidence, not a run in this reconciliation.
+- Current #519 boundaries are restated in English and all nine locale root READMEs plus the 11 existing D1–D5 files per locale: schema v7; content-free one-source confirmed lineage; ordinary conflict `SUPERSEDE` is not causality; cascade recovery is bounded and not admission; producer coverage/multi-source remain unresolved; no global copy deletion, distributed exactly-once or GDPR claim.
+- Old localization hashes/status markers and D1–D5 manifests are preserved as historical checkpoints. A separate current overlay is `IN_PROGRESS` while the documentation Draft PR is unmerged; no native-speaker certification or Arabic RTL rendering is claimed.
+- PR #518 remains a conflicting Draft candidate with an incompatible same-name `erasure_cascade_targets(parent_id, derived_id)` schema. Live GitHub read-back on 2026-11-29 confirms PR #506 is a separate OPEN / Draft / unmerged documentation proposal (head `ce000cd016a220d254459b95aabe9910065baeaa`, base `main@78088e029b86d8f923178d19e9cecabd650a4f61`); it is not part of current main or this reconciliation.
+- The historical independent acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved; names/logs are unavailable. It was not rerun. No runtime suite, pytest, Docker, LLM/API or real-user data was used.
+- Documentation checkers retain their historical source assertions and separately validate the current reconciliation overlay and local links. Final base/head, Draft PR and hosted PR CI are resolved live and recorded in the hand-off; no merge is performed.
+
 ## 2026-11-27 — Post-merge reconciliation (documentation only)
 
 - #507 merged `27fff55f69f7b76b3d41ad92ebc1b883be526653`; #505 closed. #512 merged `3b9ada90490c715c120e58164f1091dd6df9e780`; #513 merged `de0a425fd7e6eb2c65d8a98ff41c94125faffc42`; #511 merged `78088e029b86d8f923178d19e9cecabd650a4f61`.

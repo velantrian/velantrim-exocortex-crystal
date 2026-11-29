@@ -1,5 +1,11 @@
 # ⚠️ Crystal Known Risks and Open Boundaries
 
+## 2026-11-29 — Current merged #519 boundaries and unresolved risks (`main@b663aa8eeb78569337b2353f0462fe230ea913cf`)
+
+PR #519 is merged and Issue #504 is closed. Exact-main hosted CI run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9; this is existing GitHub evidence, not a test run in this documentation task. Main now uses SQLite schema v7 with content-free `fact_lineage` and `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`. Lineage is created only through the supported authenticated curator supersede path after explicit confirmation of one source; ordinary conflict `SUPERSEDE` is not causal proof. Durable lineage and captured legacy L3-only target IDs support bounded cascade recovery.
+
+**Still unresolved:** lineage completeness across all producer paths; multi-source lineage; distributed atomicity/exactly-once; erasure from backups, exports, remote/provider copies or independent stores; legal/GDPR compliance; automatic re-formation/re-ingest. Recovery is not new admission. Draft PR #518 still declares the same table name with `(parent_id, derived_id)`, incompatible with merged columns; do not combine it without a reviewed migration/unification. The user-reported independent acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved because logs/scenario names are unavailable; it was not rerun here. Documentation translation statuses are `IN_PROGRESS` in the unmerged draft; native-speaker certification and Arabic RTL rendering are pending.
+
 ## 2026-11-29 — Historical Issue #504 lineage candidate (main@d511793fa6750fb7afcf0703bd279a5c3294017f; pre-#519 merge)
 
 **Historical status at the recorded base:** Issue #504 was open on `main@d511793fa6750fb7afcf0703bd279a5c3294017f`; the candidate was unmerged. The local test and candidate details below describe that pre-#519 snapshot only and are not current-main proof. PR #519 later merged the bounded implementation; current state is recorded in the newer checkpoint above this history.
@@ -112,9 +118,9 @@ Remaining limitations and trade-offs:
 - availability behaviour change: `get_fact()` now raises when L1/SQLite is unavailable
   (for example `sqlite3.OperationalError`) even if the fact is already in L0.
 
-## 2026-11-27 — Canonical search tombstone / lineage scope
+## Historical 2026-11-27 — Canonical search tombstone / pre-#519 lineage scope
 
-#511 is merged (`78088e029b86d8f923178d19e9cecabd650a4f61`); `_resolve_canonical_fact()` checks the current erasure marker before fetching the L3 node. This does not cover every conflict, evidence, episode or recovery path. #504 remains open; a cascade can follow only recorded `DERIVED_FROM` edges. Do not treat unmerged #514–#517 as runtime fixes. Further audit hypotheses require reproduction.
+#511 was merged at `78088e029b86d8f923178d19e9cecabd650a4f61`; at that checkpoint `_resolve_canonical_fact()` checked the current erasure marker before fetching the L3 node, and Issue #504 was still open. PR #519 later closed #504 with a bounded explicit-lineage/cascade change, documented in the current overlay above. This does not cover every conflict, evidence, episode or recovery path. Do not treat unmerged #514–#517 as runtime fixes. Further audit hypotheses require reproduction.
 
 ## 2026-10-28 — Focused receipt replay hardening
 
@@ -132,7 +138,7 @@ Historical checkpoints below are not advanced by this focused fix.
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-08-16  
+**Historical status record date:** 2026-08-16\
 **Verified retained runtime checkpoint:** `bbd816c09dd39a02e6de6c1014438490572f40f6`  
 **Repository HEAD / exact CI / active milestone:** `RESOLVE_LIVE_GITHUB`  
 **Current bounded milestone selected by this register:** none

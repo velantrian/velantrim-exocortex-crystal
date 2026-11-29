@@ -1,3 +1,6 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+> **翻訳 reconciliation status:** `IN_PROGRESS / reviewer check pending`。英語 source は `main@b663aa8eeb78569337b2353f0462fe230ea913cf`。継承した `CURRENT`/hash marker は historical checkpoint provenance のみで、native-speaker review は未実施です。
 <!-- localization-source: main@6b45bdd196eb42dea7bc30f58d69799b4b1712f2 -->
 <!-- localization-status: CURRENT -->
 <!-- current-localization-source: main@5903e90f3e0f2884f4ba257a71808d19fc439ebc -->
@@ -449,3 +452,14 @@ decision: NOT_SELECTED
 award status: NOT_AWARDED
 decision date: 2026-10-09
 ```
+
+
+## post-#519 reconciliation status
+
+PR #519 は merged、Issue #504 は closed という英語 source の current fact を反映済みです。文書全体の日本語 parity は現在 **IN_PROGRESS / reviewer check pending** で、継承 `CURRENT`/hash marker は historical provenance です。英語 source の bounded current boundary は SQLite schema v7、content-free `fact_lineage(derived_fact_id, source_fact_id, created_at)` と `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`、authenticated curator による exactly-one-source supersede path に限定されます。multi-source/全 producer coverage、global-copy deletion、distributed atomicity/exactly-once、automatic re-formation/re-ingest、GDPR/legal compliance は主張しません。Arabic RTL render は実行していません。
+
+## post-V1 / #519 同期注記
+
+V1 は **COMPLETE / 100% / FREEZE-STABILITY** で、post-V1 governance #432 は CLOSED / COMPLETED です。post-V1 の Reader Product Bridge v0.1、local UTF-8 text/Markdown source v0.1、local PDF source v0.1（#455、#457、#458）は bounded read-side / pre-admission components であり、semantic/model execution、Evidence Admission、Canon write、production authorization ではありません。PR #464 / Issue #463 の public-read evidence-standing hardening も read-authority 条件であり、新しい admission ではありません。
+
+`main@b663aa8eeb78569337b2353f0462fe230ea913cf`、PR #519 merged、Issue #504 CLOSED、hosted CI run `46235582855` の 9/9 SUCCESS は既存の main evidence です。この日本語更新は未 merge の documentation Draft PR における **IN_PROGRESS** 同期であり、native-speaker review と Arabic RTL rendering は実施していません。

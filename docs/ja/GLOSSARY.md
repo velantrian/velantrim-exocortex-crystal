@@ -1,3 +1,4 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 <!-- translation-source: docs/GLOSSARY.md@51c205fe048fd69d39fcd47b43e042a50de432bc -->
 <!-- translation-status: CURRENT -->
 <!-- current-translation-source: docs/GLOSSARY.md@5903e90f3e0f2884f4ba257a71808d19fc439ebc -->
@@ -10,6 +11,9 @@
 <!-- d4-nonclaim: nlnet-not-awarded -->
 <!-- d4-nonclaim: security-legal-gdpr-not-certified -->
 <!-- d4-nonclaim: native-speaker-editorial-not-certified -->
+
+> **post-#519 reconciliation:** 英語 source `main@b663aa8eeb78569337b2353f0462fe230ea913cf` に対する状態は **IN_PROGRESS / reviewer check pending**。継承した `CURRENT`/source hash marker は historical checkpoint provenance として保持し、native-speaker review は未実施です。
+
 # 🇯🇵 Crystal 用語集
 
 ## 📖 Reader
@@ -107,3 +111,15 @@ decision: NOT_SELECTED
 award status: NOT_AWARDED
 decision date: 2026-10-09
 ```
+
+> 詳細な post-#519 current boundary（schema v7、content-free lineage、bounded recovery）は [STATUS](./STATUS.md) と [STORAGE_AND_AUTHORITY_BOUNDARIES](./STORAGE_AND_AUTHORITY_BOUNDARIES.md) を参照してください。
+
+## post-V1 / #519 用語注記
+
+**V1 COMPLETE** — V1 の bounded completion state。post-V1 governance #432 は CLOSED / COMPLETED ですが、V1.x/V2 や新しい runtime を自動的に開始しません。
+
+**post-V1 Reader bridge** — #455/#457/#458 の bounded read-side / pre-admission component。semantic/model execution、Evidence Admission、Canon write、production authorization ではありません。
+
+**confirmed single-source lineage** — authenticated curator が supported supersede path で exactly one source を明示確認した場合だけ記録される content-free lineage。通常の `SUPERSEDE` は causality の証明ではありません。
+
+> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新は未 merge の documentation Draft PR で **IN_PROGRESS** です。

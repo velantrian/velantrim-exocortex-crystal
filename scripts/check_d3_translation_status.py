@@ -7,6 +7,11 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from post_519_reconciliation import collect_overlay_errors
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "51c205fe048fd69d39fcd47b43e042a50de432bc"
 LOCALES = ("ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN")
@@ -51,6 +56,7 @@ def check_links(relative: str, text: str, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
+    errors.extend(collect_overlay_errors(ROOT))
     manifest = json.loads(
         (ROOT / "docs/status/d3-translation-manifest.json").read_text(encoding="utf-8")
     )
@@ -146,7 +152,7 @@ def main() -> int:
         for error in errors:
             print(f"  - {error}")
         return 1
-    print("D3 translation status consistent: all 9 supported locales CURRENT; 0 REFRESH_NEEDED")
+    print("D3 historical checkpoint assertions and post-#519 overlay validated; current draft=IN_PROGRESS; native review pending")
     return 0
 
 

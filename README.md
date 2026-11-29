@@ -167,6 +167,12 @@ For exact implementation flags and current verification evidence, use [Implement
 
 **RC-6** builds bounded working sets while preserving **direct RC-4 leaf provenance**. Any summary is only a **caller-supplied `SUMMARY`**; working-set coverage is not comprehension proof, and **RC-7** remains the explicit cross-document candidate layer above that boundary.
 
+### 🧬 Confirmed lineage and bounded erasure (PR #519)
+
+On [`main@b663aa8eeb78569337b2353f0462fe230ea913cf`](https://github.com/velantrian/velantrim-exocortex-crystal/pull/519), PR #519 is merged and Issue #504 is closed. SQLite schema v7 stores content-free lineage and `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)` snapshots. Lineage is recorded only when an authenticated curator explicitly confirms one source on the supported supersede path; an ordinary conflict `SUPERSEDE` is not causal proof. A cascade can resume from durable recorded IDs, including captured legacy L3-only targets, but lineage coverage across producers and multi-source lineage remain unproven. Recovery is not a new admission.
+
+This is not global deletion of backups, exports, remote/provider copies or independent databases; it does not prove legal/GDPR compliance, distributed atomicity/exactly-once, or automatic re-formation/re-ingest of erased knowledge. Draft PR #518 still has a conflicting `erasure_cascade_targets(parent_id, derived_id)` schema; do not combine it without a separate schema migration/unification review. The supplied historical independent-acceptance discrepancy (`142 passed + 3 scenario failures`) remains unresolved and was not rerun here. Exact-main hosted CI run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9; it is not a local test run.
+
 ## 🛡️ Authority firewall
 
 These are architecture invariants, not marketing language:
@@ -357,7 +363,9 @@ For live repository HEAD, open PRs/issues and latest CI, resolve GitHub directly
 
 English is the primary source language. Localized README/detail surfaces are tied to the source checkpoints recorded in [Translation Status](./docs/TRANSLATION_STATUS.md). A useful older translation must not be mistaken for newer English implementation truth.
 
-The historical English presentation update did not establish newer localization parity. The current grant-only reconciliation updates affected grant assertions in all nine locales without advancing their full technical source checkpoints.
+The 2026-11-29 source-first reconciliation updates the root README and every existing D1–D5 document in the nine supported locales against `main@b663aa8eeb78569337b2353f0462fe230ea913cf`. Its status is `IN_PROGRESS` while this documentation Draft PR is unmerged. Historical inline `CURRENT` markers and source hashes remain provenance only. No native-speaker certification was performed; Arabic RTL rendering remains unverified. The earlier grant-only reconciliation remains a separate historical update and did not advance the full technical checkpoint.
+
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 
 ## 🤝 Contributing and license
 

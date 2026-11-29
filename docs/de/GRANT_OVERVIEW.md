@@ -1,3 +1,4 @@
+**Reconciliation-Status:** `IN_PROGRESS` — Reviewer-Check ausstehend; alte Status-/Source-Marker sind historische Provenienz.
 <!-- translation-source: docs/PROJECT_GRANT_AND_GOVERNANCE.md@51c205fe048fd69d39fcd47b43e042a50de432bc -->
 <!-- translation-status: CURRENT -->
 <!-- historical-translation-source: docs/PROJECT_GRANT_AND_GOVERNANCE.md@151b41c680190f7f3de729bf63e8e80a9d2285ce -->
@@ -96,7 +97,7 @@ Bedeutende Architektur-/Invariant-Änderungen beginnen mit Issue/RFC und benöti
 
 ## Localization provenance
 
-Historischer deutscher Grant-Source: `151b41c680190f7f3de729bf63e8e80a9d2285ce`. Current German refresh audit source: `main@ad8cec8c868f64b6dfbdc3bf3087230f59c3861c`. Die übrigen sieben refresh-needed Sprachen werden durch Issue #412 nicht aktualisiert.
+Historischer deutscher Grant-Source: `151b41c680190f7f3de729bf63e8e80a9d2285ce`. Current German refresh audit source: `main@ad8cec8c868f64b6dfbdc3bf3087230f59c3861c`. Historischer post-German-Milestone-Stand: sieben Sprachen waren damals `refresh-needed`; diese Zahl ist nicht der aktuelle post-519-Status. Der vorliegende deutsche Overlay bleibt eine ungemergte `IN_PROGRESS`-Dokumentationssynchronisierung.
 ### NLnet grant-only update
 
 > Grant-only update; the full translation checkpoint remains historical and is not being declared newly current.
@@ -111,4 +112,22 @@ review: completed
 decision: NOT_SELECTED
 award status: NOT_AWARDED
 decision date: 2026-10-09
+```
+
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+## Post-519-Status — IN_PROGRESS / Reviewer-Check ausstehend
+
+Post-V1-Arbeit bleibt bounded und getrennt von Funding- oder Runtime-Claims: Reader Product Bridge v0.1 sowie lokale UTF-8-Text/Markdown- und PDF-Source-Bridges v0.1 (#455, #457, #458) sind read-side/pre-admission. PR #519 liefert nur den begrenzten, content-freien one-source-Lineage-/Cascade-Vertrag; Recovery ist keine neue Admission. Retrieval != evidence; evidence != truth; receipt != truth.
+
+Diese deutsche Oberfläche wird gegen `main@b663aa8eeb78569337b2353f0462fe230ea913cf` reconciliert; PR #519 ist gemergt, Issue #504 geschlossen, und der deutsche Reviewer-Check steht noch aus. Alte `CURRENT`-/Hash-/Source-Marker bleiben historische Provenienz. Details zu SQLite-Schema v7, begrenztem one-source-Lineage, Cascade-Recovery und den Nicht-Claims stehen in [Status](./STATUS.md) bzw. [Implementierungsstatus](./IMPLEMENTATION_STATUS.md). Native-speaker review und Arabic-RTL-Rendering wurden nicht durchgeführt.
+
+PR #518 bleibt ein separater inkompatibler Draft mit `erasure_cascade_targets(parent_id, derived_id)` und darf nicht ohne reviewed Schema-Migration/Unification zusammengeführt werden. Die historische unabhängige Akzeptanzabweichung `142 passed + 3 scenario failures` bleibt **UNRESOLVED**; Namen/Logs sind unbekannt und sie wurde in dieser Dokumentationsarbeit nicht erneut ausgeführt. Hosted-main-CI `46235582855` (9/9 SUCCESS) ist vorhandene Evidence für `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, kein lokaler Lauf.
+
+```text
+retrieval != evidence
+evidence != truth
+receipt != truth
+lineage != admission
+recovery != new admission
 ```

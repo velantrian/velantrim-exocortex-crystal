@@ -1,9 +1,22 @@
 # 🤖 Crystal AI Current State
 
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+## Current merged-source overlay — 2026-11-29
+
+- **main:** `b663aa8eeb78569337b2353f0462fe230ea913cf`.
+- **PR #519:** merged; **Issue #504:** closed.
+- **Exact-main hosted CI:** [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), 9/9 SUCCESS; no runtime suite was run in this documentation reconciliation.
+- **Current lineage scope:** SQLite schema v7; content-free durable lineage/target IDs; explicit one-source confirmation on the authenticated curator path; ordinary `SUPERSEDE` is not causality. Producer-path completeness and multi-source lineage are unproven. Recovery is not admission. No global-copy deletion, distributed exactly-once, automatic re-formation, or GDPR/legal compliance claim.
+- **Conflicting candidate:** PR #518 remains a separate Draft with incompatible `erasure_cascade_targets(parent_id, derived_id)` columns; do not combine without reviewed migration/unification.
+- **Separate documentation proposal:** [PR #506](https://github.com/velantrian/velantrim-exocortex-crystal/pull/506) remains OPEN / Draft / unmerged (head `ce000cd016a220d254459b95aabe9910065baeaa`, based on `main@78088e029b86d8f923178d19e9cecabd650a4f61`). It is not part of current main and is not treated as merged truth in this reconciliation.
+- **Historical independent acceptance:** `142 passed + 3 scenario failures` remains unresolved; names/logs unavailable; not rerun here.
+- **Localization:** all nine locale packages are `IN_PROGRESS` in the unmerged documentation Draft PR; old inline `CURRENT` markers and phase manifests remain historical. Native-speaker review and Arabic RTL rendering were not performed.
+
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-08-21  
+**Historical status record date:** 2026-08-21\
 **Document role:** compact technical state snapshot; live GitHub + tests + exact CI override this file if repository state has advanced.  
 **Repository HEAD:** `RESOLVE_LIVE_GITHUB`.  
 **Repository lifecycle provenance:** `RESOLVE_LIVE_GITHUB` for current main, exact CI, latest closure, open PRs/issues and active milestone.  
@@ -270,7 +283,7 @@ Direct `ingest()` reuses the existing L3 outbox when an L3 merge fails after the
 
 Issue #165 is closed by a bounded exact-normalized compatibility implementation. Current auto-ingest still derives identity from NFC → trim → internal-whitespace collapse → casefold. When the current normalized `fact_id` does not exist, a derived/rebuildable SQLite index can map that exact normalized claim to an already-`Validated` historical `ing:*` row. Historical IDs are not re-keyed; existing collisions are not merged; current normalized IDs take precedence; multiple legacy collisions route future occurrence-only hits deterministically to the oldest row. Dry-run uses the same resolver without writing the derived index, and full erasure removes its mapping. `exact normalized equality != semantic identity`; the index grants no evidence, corroboration or Canon authority.
 
-## Proposed Issue #504 lineage path — NOT MERGED
+## Historical pre-merge Issue #504 lineage candidate — superseded by the current merged contract above
 
 On branch `fix/crystal-issue-504-lineage-cascade`, based on
 `main@d511793fa6750fb7afcf0703bd279a5c3294017f`, the candidate proposes a
@@ -292,22 +305,22 @@ interrupted-cascade recovery and is based on an older main SHA, so reviewers
 must coordinate the overlapping changes. Issue and PR states remain live-GitHub
 facts; no merge or issue closure is implied.
 
-### Follow-up hardening on the Issue #504 candidate branch — NOT MERGED
+### Historical follow-up hardening on the pre-merge Issue #504 branch
 
 The candidate branch has additional, not-yet-merged hardening beyond its original code checkpoint: SQLite schema v7 snapshots legacy L3-only `DERIVED_FROM` dependent IDs before graph-node deletion, so a later cascade can still traverse them; re-ingest rejects retroactive lineage assignment to an existing independent fact; and authenticated curator supersede uses the existing review-decision journal to atomically persist L1 state, optional lineage, audit proof and an idempotent L3 projection command. The projector holds the same process lock and SQLite `BEGIN IMMEDIATE` fence as erasure from participant/tombstone validation through node/edge writes, preventing a late projection from recreating erased graph state; it records completion after releasing that fence. Legacy graph-only `record_derivation()` also uses this fence and refuses a write if either endpoint is tombstoned. Physical L3 writes remain a separate transaction and recover through review-projection retry/drain; no distributed atomicity or exactly-once guarantee is claimed. Synthetic regressions cover revision changes during Guardian, curator projection/erasure, both legacy writer/erasure orderings, tombstoned endpoint refusal, repeat ingest, interrupted/reopened cascade recovery, and ordinary erase followed by cascade. `test_issue504_curator_projection_resumes_in_fresh_process` verifies a failed projection is drained and the same supersede request retried from a separate Python process using the durable SQLite journal. Final local Python 3.12 gate: 2759 passed, 13 skipped, 42 warnings; 13,778 statements, 0 missed, 100% coverage. This remains a proposal on the unmerged branch; current `main`, status manifests and production claims are not advanced.
 
 Integration blocker for draft PR #518: it declares `erasure_cascade_targets(parent_id, derived_id)`, while this candidate declares the same table name with `source_fact_id`, `dependent_fact_id`, and `captured_at`. `CREATE TABLE IF NOT EXISTS` will not reconcile those definitions; coordinate a schema migration/unification before merging either change. Thread-controlled race tests exercise both legacy-writer/erasure orderings; the curator journal is separately tested across a real process restart. The SQLite `BEGIN IMMEDIATE` fence is cross-process-capable but is not separately exercised by a process-level concurrent-race regression.
 
-## Localization truth
+## Historical localization truth — recorded D1–D5 checkpoints before the post-#519 overlay
 
 Immutable phased localization source checkpoint: `51c205fe048fd69d39fcd47b43e042a50de432bc`.  
 D2 translation checkpoint: `main@b7e6574dd7aefa2f32783ab79054fac6b3b4109f`.
 
-Arabic, German, French, Spanish, Hindi, Italian, Japanese, Simplified Chinese and Russian Reader-dependent public/detail documentation is refreshed under recorded parity/source contracts. All nine supported D1/D3/D4/D5 detail packs are current. D2 reviewer/safety translations remain current across all nine supported locales.
+Arabic, German, French, Spanish, Hindi, Italian, Japanese, Simplified Chinese and Russian Reader-dependent public/detail documentation is refreshed under recorded parity/source contracts. At the recorded `main@51c205fe048fd69d39fcd47b43e042a50de432bc` checkpoint, all nine supported D1/D3/D4/D5 detail packs were marked current; this is historical provenance only after the post-#519 overlay. D2 reviewer/safety translations remain current across all nine supported locales.
 
 **TruthGate-v1 D1 reassessment: COMPLETE.** All 18 affected localized `STATUS.md` / `IMPLEMENTATION_STATUS.md` documents were reassessed against the material English policy source `main@b4be6831a8b9f87cea815b6a0ef2c497a2d5059a` under Issue #441. Their older checkpoint markers remain historical provenance; the explicit TruthGate-v1 markers are the policy-freshness evidence for this change.
 
-No localized root README or Reader-dependent detail pack remains `REFRESH_NEEDED` for the recorded semantics. This is a documentation-parity claim, not native-speaker editorial certification and not runtime authorization.
+The prior no-`REFRESH_NEEDED` statement applies only to its recorded historical semantics and does not override the post-#519 `IN_PROGRESS` overlay. This is a documentation-parity claim, not native-speaker editorial certification and not runtime authorization.
 
 Arabic current parity audit base: `main@9e048c21fb929f7d299e3af0ef03d76c1df899d6`. German current parity audit base: `main@ad8cec8c868f64b6dfbdc3bf3087230f59c3861c`. French current parity audit base: `main@7d03cce2c89f7a4c3fda85742eb358e6b49961f2`. Spanish current parity audit base: `main@bbe6b0d3d90d80b3c669ddab5fc56aa1bfe419eb`. Hindi current parity audit base: `main@e1df11219ee4fc3b9c175b05c7569e568cf6f512`. Italian current parity audit base: `main@e436577dc5ada4692e8fe399da861a44f800e2f1`. Japanese current parity audit base: `main@5903e90f3e0f2884f4ba257a71808d19fc439ebc`. Simplified Chinese current parity audit base: `main@5e6301f0eaee1a6c85d8543be89dc2e606dc05a8`. Russian current parity audit source: `main@9666781d390e3276a111cb5ee1735f6606a76283`. Human-first English README source: `main@3bc9f4c3b7ad30a3d0cc7a59904f26509a5a1883`.
 

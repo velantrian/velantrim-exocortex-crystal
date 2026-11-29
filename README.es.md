@@ -1,3 +1,15 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+
+## Overlay de estado post-#519 — IN_PROGRESS
+
+**Fuente técnica actual:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 está merged y Issue #504 está cerrado en esa fuente. Esta reconciliación documental permanece `IN_PROGRESS` en un Draft PR separado; el reviewer check está pendiente, no se realizó native-speaker review y no se ejecutó render RTL de Arabic. Los marcadores `CURRENT` y hashes anteriores se conservan únicamente como provenance histórica de sus checkpoints.
+
+El contrato vigente es SQLite schema v7 con `fact_lineage(derived_fact_id, source_fact_id, created_at)` y `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`, ambos content-free. La lineage solo se crea en la ruta autenticada de curator supersede cuando se confirma explícitamente exactamente un source; el conflicto ordinario `SUPERSEDE` no demuestra causalidad. La cobertura de producer paths no está demostrada y multi-source no está soportado. La continuación/recuperación bounded usa lineage durable L1 y los IDs capturados de targets legacy L3-only; recovery no es new admission. La proyección física L3 es separada y no es una distributed transaction.
+
+No se afirma borrado global de backups, exports, copias remotas/provider o independent stores; tampoco distributed atomicity/exactly-once, automatic re-formation/re-ingest, GDPR/legal compliance ni cobertura completa de producers. PR #518 sigue siendo un Draft separado y conflictivo con `erasure_cascade_targets(parent_id, derived_id)`; no debe combinarse sin reviewed migration/unification. La discrepancia histórica `142 passed + 3 scenario failures` sigue `UNRESOLVED` y no es un test nuevo. Exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) es evidencia existente 9/9 SUCCESS, no ejecución local.
+
+Se preservan estas distinciones: `retrieval != evidence`, `evidence != truth`, `physical L3 != strict Canon`, `implemented != activated`, `tested != authorized`, `lineage != admission`, `recovery != new admission`.
 <!-- localization-source: main@6b45bdd196eb42dea7bc30f58d69799b4b1712f2 -->
 <!-- localization-status: CURRENT -->
 <!-- current-localization-source: main@bbe6b0d3d90d80b3c669ddab5fc56aa1bfe419eb -->
@@ -382,6 +394,8 @@ Estos anchors siguen visibles por provenance y validator compatibility. La curre
 
 ## 🌍 Localization contract
 
+**Estado visible del paquete español:** `IN_PROGRESS`; reviewer check pendiente. El marker post-#519 y los markers `CURRENT`/hashes anteriores se conservan como provenance histórica.
+
 El inglés sigue siendo primary/source language y conflict resolver. `CURRENT` significa current respecto del **source/parity checkpoint registrado explícitamente**, no «idéntico para siempre a un futuro English HEAD».
 
 - [Localization policy](./docs/LOCALIZATION_POLICY.md)
@@ -392,6 +406,18 @@ Una traducción no crea nueva arquitectura ni nueva autoridad epistémica. Si un
 ## 🤝 Contribución y licencia
 
 Los cambios deben preservar Authority Boundaries, tests/coverage, resultados negativos de investigación y precisión de capability claims. Véase [CONTRIBUTING.md](./CONTRIBUTING.md). Licencia: [AGPL-3.0](./LICENSE).
+
+
+## 🧩 Superficies post-V1 y ciclo de memoria confirmado
+
+En `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, PR #519 cerró Issue #504 con lineage content-free y recuperación acotada de cascadas. SQLite schema v7 conserva `fact_lineage(derived_fact_id, source_fact_id, created_at)` y snapshots content-free en `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`. La lineage solo nace en la ruta autenticada de curator supersede cuando se confirma explícitamente exactamente una fuente; el conflicto ordinario `SUPERSEDE` no prueba causalidad. La cobertura de todos los producer paths y la lineage multi-source no están demostradas. Recovery no es una nueva admission.
+
+La proyección física L3 sigue siendo una operación separada y retryable, no una transacción distribuida. No se afirma el borrado global de backups, exports, copias remotas/provider o stores independientes, ni distributed atomicity/exactly-once, GDPR/legal compliance, auto re-formation o automatic re-ingest de conocimiento borrado. PR #518 sigue como Draft separado con el esquema incompatible `erasure_cascade_targets(parent_id, derived_id)`; no debe combinarse sin migración/unificación revisada. La discrepancia histórica independiente `142 passed + 3 scenario failures` sigue `UNRESOLVED`; nombres y logs no fueron proporcionados y no se volvió a ejecutar.
+
+Reader Product Bridge v0.1 y los puentes locales UTF-8 text/Markdown y PDF v0.1 están implementados como componentes bounded de lectura previa a admission (#455, #457, #458); no autorizan model execution, Evidence Admission, Canon writes ni uso productivo. Para una respuesta factual pública, un fact `VERIFIED` debe conservar evidence replayable cualificada ligada al claim exacto resuelto por `TrustSnapshot` (#464).
+
+La ejecución hosted exacta de main [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) es evidencia existente 9/9 SUCCESS, no una ejecución local de este Draft. Esta sincronización documental sigue `IN_PROGRESS`, aún no está merged y no constituye publicación ni certificación lingüística.
+
 ### NLnet grant-only update
 
 > Grant-only update; the full translation checkpoint remains historical and is not being declared newly current.

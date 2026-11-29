@@ -115,6 +115,10 @@ Every tracked translation uses one of:
 All nine root README translations become `CURRENT` with the merge of PR #340. Existing
 translated document packs remain `REFRESH_NEEDED` until separately checked.
 
+## 5A. Post-#519 reconciliation status — 2026-11-29
+
+The recorded D1–D5 and root `CURRENT` markers describe their immutable historical checkpoints only; they do not establish parity with `main@b663aa8eeb78569337b2353f0462fe230ea913cf` after PR #519. A source-first refresh of the English entry points and all nine locale packages is maintained as `IN_PROGRESS` while the documentation Draft PR is unmerged. That status is separate from `REFRESH_NEEDED` (known content lag) and does not certify native-speaker quality. No native-speaker certification was performed; Arabic RTL rendering is not verified. The new overlay in [`TRANSLATION_STATUS.md`](./TRANSLATION_STATUS.md) and the matching manifest record take precedence for this dated reconciliation without rewriting the historical phase manifests.
+
 ## 6. Change discipline
 
 Implementation PRs:
