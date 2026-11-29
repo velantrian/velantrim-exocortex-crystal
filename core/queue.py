@@ -56,7 +56,7 @@ class OutboxQueue:
         """fact_ids awaiting re-merge, in enqueue order."""
         raise NotImplementedError
 
-    def clear(self, fact_id: str) -> None:
+    def clear(self, fact_id: str, work_id: Optional[str] = None) -> None:
         """Remove a fact from the queue (after a successful merge or erasure)."""
         raise NotImplementedError
 
@@ -74,9 +74,9 @@ class SqliteOutboxQueue(OutboxQueue):
         from core import memory
         return memory.pending_l3_writes()
 
-    def clear(self, fact_id: str) -> None:
+    def clear(self, fact_id: str, work_id: Optional[str] = None) -> None:
         from core import memory
-        memory.clear_l3_write(fact_id)
+        memory.clear_l3_write(fact_id, work_id)
 
 
 class RedisOutboxQueue(OutboxQueue):
@@ -99,7 +99,9 @@ class RedisOutboxQueue(OutboxQueue):
     def pending(self) -> List[str]:
         return [self._decode(m) for m in self._r.zrange(self.KEY, 0, -1)]
 
-    def clear(self, fact_id: str) -> None:
+    def clear(self, fact_id: str, work_id: Optional[str] = None) -> None:
+        # Redis contains only a wake-up hint; the token guards the authoritative
+        # SQLite acknowledgement performed by the caller.
         self._r.zrem(self.KEY, fact_id)
 
 

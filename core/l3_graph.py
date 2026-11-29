@@ -109,6 +109,10 @@ class L3GraphBackend(ABC):
     ) -> None:
         """Add a directed edge src -[rel_type]-> dst."""
 
+    def remove_edge(self, src_id: str, rel_type: str, dst_id: str) -> None:
+        """Remove all edges with the exact directed identity (idempotent)."""
+        raise NotImplementedError
+
     @abstractmethod
     def neighbors(
         self, fact_id: str, rel_type: Optional[str] = None,
@@ -233,6 +237,10 @@ class MockL3Graph(L3GraphBackend):
         edge = (src_id, rel_type, dst_id, props or {})
         if edge not in self._edges:
             self._edges.append(edge)
+
+    def remove_edge(self, src_id: str, rel_type: str, dst_id: str) -> None:
+        self._edges = [e for e in self._edges
+                       if not (e[0] == src_id and e[1] == rel_type and e[2] == dst_id)]
 
     def neighbors(
         self, fact_id: str, rel_type: Optional[str] = None,
@@ -467,6 +475,14 @@ class SqliteL3Graph(L3GraphBackend):
                 "INSERT OR IGNORE INTO edges(src, rel_type, dst, props) "
                 "VALUES(?, ?, ?, ?)",
                 (src_id, rel_type, dst_id, json.dumps(props or {}, sort_keys=True)))
+
+    @_synchronized
+    def remove_edge(self, src_id: str, rel_type: str, dst_id: str) -> None:
+        with self._conn:
+            self._conn.execute(
+                "DELETE FROM edges WHERE src = ? AND rel_type = ? AND dst = ?",
+                (src_id, rel_type, dst_id),
+            )
 
     @_synchronized
     def neighbors(
@@ -720,6 +736,13 @@ class LadybugL3Graph(L3GraphBackend):  # pragma: no cover
             "MERGE (a)-[e:EDGE {rel_type: $rt}]->(b) SET e.props = $p",
             {"s": src_id, "d": dst_id, "rt": rel_type, "p": payload})
 
+    def remove_edge(self, src_id: str, rel_type: str, dst_id: str) -> None:
+        self._conn.execute(
+            "MATCH (a:Fact {fact_id: $s})-[e:EDGE {rel_type: $rt}]->"
+            "(b:Fact {fact_id: $d}) DELETE e",
+            {"s": src_id, "d": dst_id, "rt": rel_type},
+        )
+
     def neighbors(
         self, fact_id: str, rel_type: Optional[str] = None,
     ) -> List[Dict[str, Any]]:
@@ -933,6 +956,13 @@ class Neo4jL3Graph(L3GraphBackend):  # pragma: no cover
             "MATCH (a:Fact {fact_id: $s}), (b:Fact {fact_id: $d}) "
             "MERGE (a)-[e:EDGE {rel_type: $rt}]->(b) SET e.props = $p",
             s=src_id, d=dst_id, rt=rel_type, p=json.dumps(props or {}))
+
+    def remove_edge(self, src_id, rel_type, dst_id) -> None:
+        self._run(
+            "MATCH (a:Fact {fact_id: $s})-[e:EDGE {rel_type: $rt}]->"
+            "(b:Fact {fact_id: $d}) DELETE e",
+            s=src_id, d=dst_id, rt=rel_type,
+        )
 
     def neighbors(self, fact_id, rel_type=None) -> List[Dict[str, Any]]:
         cypher = "MATCH (a:Fact {fact_id: $id})-[e:EDGE]->(b:Fact)"

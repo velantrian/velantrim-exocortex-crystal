@@ -363,3 +363,28 @@ def test_erase_import_session_only_orphan_is_still_removed():
     assert receipt["import_sessions_removed"] == 1
     assert _import_session_rows_for("import_orphan") == []
     assert is_erased("import_orphan") is True
+
+
+@pytest.mark.parametrize("erased_endpoint", ["source", "derived"])
+def test_legacy_graph_only_derivation_refuses_tombstoned_endpoint(erased_endpoint):
+    """A legacy L3-only derivation must not create an edge to/from erased data."""
+    source_id = "legacy-erased-source"
+    derived_id = "legacy-erased-derived"
+    erased_id = source_id if erased_endpoint == "source" else derived_id
+    surviving_id = derived_id if erased_endpoint == "source" else source_id
+
+    _seed(erased_id)
+    erase_fact(erased_id)
+    graph = get_l3_graph()
+    graph.merge_fact({
+        "fact_id": surviving_id,
+        "claim": "synthetic surviving graph-only endpoint",
+        "epistemic_state": "Validated",
+    })
+
+    from core.erasure import ErasedFactError
+    with pytest.raises(ErasedFactError, match="erased fact"):
+        record_derivation(derived_id, source_id)
+
+    assert graph.get_edges(derived_id) == []
+    assert graph.incoming_edges(source_id) == []

@@ -97,7 +97,37 @@ transfer.
 These are explicit, fundable deliverables (see [ROADMAP.md](./ROADMAP.md)):
 
 1. ✅ **Physical erasure** with content-free tombstoning (Art. 17) —
-   `core/erasure.py`, with **cascade erasure** of derived facts (`DERIVED_FROM`).
+   `core/erasure.py`. On `main@d511793fa6750fb7afcf0703bd279a5c3294017f`,
+   `cascade=True` follows `DERIVED_FROM` graph edges present when erasure
+   begins. Shipped ingestion, Reader and consolidation paths do not register
+   those edges, and a regular erasure removes incident graph edges; therefore a
+   later cascade may not discover a dependent fact. Issue
+   [#504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504)
+   remains open on that base. The unmerged proposal on branch
+   `fix/crystal-issue-504-lineage-cascade` adds content-free SQLite lineage for
+   one explicitly confirmed source through an authenticated curator supersede
+   path, and exercises cascading erasure through that path. It does not register
+   lineage for every producer, infer dependency from ordinary conflict
+   `SUPERSEDE`, or define multi-source lineage. See
+   [`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md`](./docs/design/ISSUE_504_CONFIRMED_LINEAGE.md);
+   proposed behavior is not current `main` behavior until merged. Draft PR #518
+   separately covers interrupted-cascade recovery and overlaps
+   `core/erasure.py`; coordinate the changes before merging either together
+   with the other.
+
+   The current unmerged candidate also adds SQLite schema v7 storage for legacy
+   L3-only dependent IDs before deleting the source graph node. This lets a later
+   `cascade=True` recover those dependents after an ordinary erase; its durable
+   cascade intent remains pending until descendant deletion completes. Curator
+   supersede decisions are journaled atomically with their audit proof, L1 state,
+   confirmed lineage and an idempotent L3 projection command. Candidate staging
+   compares the revision admitted by Guardian/TruthGate, and projection holds a
+   shared SQLite/process write fence against erasure from participant validation
+   through graph writes. Physical graph writes still occur separately and are
+   retried from that journal; this is not a distributed transaction or
+   exactly-once guarantee. Re-ingest also refuses to add lineage retroactively
+   to an existing independent fact. These are proposed branch behaviors only,
+   not current-main behavior.
 2. ✅ **Per-fact processing-restriction** (Art. 18) — `core/compliance.py`.
 3. ✅ **Exportable record-of-processing** (Art. 30) — `record_of_processing()`.
 4. ✅ **Application-level encryption at rest** (Art. 32) — `core/crypto.py`.

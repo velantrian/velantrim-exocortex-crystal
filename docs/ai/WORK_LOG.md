@@ -8,6 +8,67 @@ This compact log records material decisions, exact evidence, limitations and han
 - Existing exact-main CI [45327666846](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/45327666846): 9/9 successful. Older draft/pending labels below describe their historical time, not live status.
 - #504 remains open; #516 is an independent draft for cascade wording. No runtime or authority change in this documentation work.
 
+## 2026-11-28 — Issue #504 confirmed lineage and cascade erasure · candidate
+
+- Base: `main@d511793fa6750fb7afcf0703bd279a5c3294017f`; branch
+  `fix/crystal-issue-504-lineage-cascade`. The candidate is not merged or production
+  truth; exact publication and hosted-check status are resolved from the live PR.
+- Decision: one authenticated curator operation (`POST /review/supersede`) explicitly
+  confirms a single source dependency. Store content-free IDs in SQLite `fact_lineage`;
+  keep ordinary conflict `SUPERSEDE` independent, and keep lineage recording separate
+  from L3 admission/projection. Multiple sources and other producer paths are deferred.
+- Alternatives rejected: infer causality from conflict disposition or text/metadata;
+  rely only on manual `record_derivation()`; keep lineage solely in graph edges. See
+  `docs/design/ISSUE_504_CONFIRMED_LINEAGE.md` for rationale and boundaries.
+- Crash/lineage hardening: schema v7 snapshots legacy L3-only cascade targets before
+  source-node deletion; repeat ingest cannot assign lineage retroactively to an
+  independent row; and the existing curator decision journal atomically saves the
+  operation, ESM transitions, optional lineage, audit, and idempotent L3 projection
+  intent. Physical L3 projection remains separate, resumable work.
+- Admission race hardening: curator staging captures the candidate revision placed in
+  the Guardian/TruthGate snapshot, rechecks it after both gates, and passes that exact
+  revision as the journal CAS. An intervening claim/field edit is rejected without
+  promotion, lineage, or a successful decision.
+- Projection/erasure race hardening: projection holds `_FACTS_WRITE_LOCK` and SQLite
+  `BEGIN IMMEDIATE` from participant/tombstone validation through graph writes, matching
+  the erasure fence; the decision completion write occurs after release. A synthetic
+  barrier test verifies concurrent cascade erasure waits and then removes all projected
+  nodes and edges.
+- Local Python 3.12.3 full gate (2026-11-29): `2759 passed, 13 skipped, 42 warnings`;
+  `13,778` statements, 0 missed, 100.00% coverage. The first full run had 2755 passed,
+  13 skipped and one missed statement (`core/erasure.py:79`, 99.99%); a parameterized
+  synthetic test for tombstoned source and derived endpoints was added before the final
+  complete rerun passed. The final rerun includes two additional regressions: an
+  erasure-first legacy-edge race and curator projection recovery/retry from a fresh
+  Python process using the same durable SQLite stores. Focused Issue 504 + API run:
+  82 passed, 3 warnings. The three
+  acceptance scenarios reran explicitly (repeat-ingest lineage, interrupted cascade /
+  reopen, and legacy target snapshot followed by cascade): 3 passed.
+- The legacy graph-only `record_derivation()` path shares the projection/erasure fence
+  and refuses to add an edge if either endpoint has a tombstone. Barrier-controlled tests
+  cover writer-first cascade capture and erasure-first late-write rejection; the separate
+  endpoint test covers erased source and derived IDs. Curator projection recovery is now
+  exercised by a fresh Python subprocess that drains the journal and retries the same
+  operation without duplicating its audit/lineage. There is still no process-level
+  concurrent-race regression; SQLite `BEGIN IMMEDIATE` supplies the intended cross-process
+  fence.
+- Ruff, docs-status, all D1–D5 checkers, Ring Zero (7/7), JSONL integrity (63 chunks),
+  22-case evaluation, Bandit, and pip-audit passed. Hosted CI on the published head is
+  pending; Gitleaks, Python 3.11 and Docker were unavailable locally.
+- All regression data is synthetic. User-reported independent acceptance remains
+  unresolved: 142 passed, 3 additional scenarios failed, but names/logs were unavailable.
+- Documentation impact: `GITHUB_AND_NOTION` (privacy/erasure and authority contract).
+  No localized GDPR file exists; no translation refresh, merged status, `TEST_REPORT`,
+  or machine implementation-manifest advancement is claimed. Current-main `STATUS` /
+  manifest records are intentionally untouched. The Project Hub sync is additive and
+  preserves the older PR #518 history.
+- Issue #504 remains open unless the PR is merged; this task does not merge or close it.
+  Draft PR #518 is a distinct older-base recovery proposal that also changes
+  `core/erasure.py` and declares `erasure_cascade_targets(parent_id, derived_id)`.
+  This candidate declares the same table name with `source_fact_id`,
+  `dependent_fact_id`, and `captured_at`; `CREATE TABLE IF NOT EXISTS` cannot reconcile
+  the schemas. Coordinate a schema unification/migration before merging either change.
+
 ## 2026-11-24 — Restricted repeat ingest refused; #505 restrict probe restored · draft PR
 
 - Base: `main@3b9ada9` (after #512). Both items come from an independent review of #512.

@@ -270,6 +270,34 @@ Direct `ingest()` reuses the existing L3 outbox when an L3 merge fails after the
 
 Issue #165 is closed by a bounded exact-normalized compatibility implementation. Current auto-ingest still derives identity from NFC → trim → internal-whitespace collapse → casefold. When the current normalized `fact_id` does not exist, a derived/rebuildable SQLite index can map that exact normalized claim to an already-`Validated` historical `ing:*` row. Historical IDs are not re-keyed; existing collisions are not merged; current normalized IDs take precedence; multiple legacy collisions route future occurrence-only hits deterministically to the oldest row. Dry-run uses the same resolver without writing the derived index, and full erasure removes its mapping. `exact normalized equality != semantic identity`; the index grants no evidence, corroboration or Canon authority.
 
+## Proposed Issue #504 lineage path — NOT MERGED
+
+On branch `fix/crystal-issue-504-lineage-cascade`, based on
+`main@d511793fa6750fb7afcf0703bd279a5c3294017f`, the candidate proposes a
+production path for one explicitly confirmed source: authenticated
+`POST /review/supersede` with `RESOLVE_SUPERSEDE` and required
+`source_dependency_confirmed`. A confirmed replacement is bound to its source
+in content-free SQLite `fact_lineage`; an ordinary conflict disposition
+`SUPERSEDE` does not create that relation. The relation remains separate from
+Guardian/TruthGate admission and is traversed by `erase_fact(..., cascade=True)`.
+The current candidate also binds journal staging to the exact candidate revision
+admitted by Guardian/TruthGate. Full local evidence is recorded in
+`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md` and `docs/ai/WORK_LOG.md`.
+
+This is **proposed / implemented on an unmerged branch / locally tested**, not
+implemented in current `main` and not a blanket guarantee for ingest, Reader,
+summary, or consolidation producers. Only one source is supported; multi-source
+policy remains open. Open draft PR #518 also changes `core/erasure.py` for
+interrupted-cascade recovery and is based on an older main SHA, so reviewers
+must coordinate the overlapping changes. Issue and PR states remain live-GitHub
+facts; no merge or issue closure is implied.
+
+### Follow-up hardening on the Issue #504 candidate branch — NOT MERGED
+
+The candidate branch has additional, not-yet-merged hardening beyond its original code checkpoint: SQLite schema v7 snapshots legacy L3-only `DERIVED_FROM` dependent IDs before graph-node deletion, so a later cascade can still traverse them; re-ingest rejects retroactive lineage assignment to an existing independent fact; and authenticated curator supersede uses the existing review-decision journal to atomically persist L1 state, optional lineage, audit proof and an idempotent L3 projection command. The projector holds the same process lock and SQLite `BEGIN IMMEDIATE` fence as erasure from participant/tombstone validation through node/edge writes, preventing a late projection from recreating erased graph state; it records completion after releasing that fence. Legacy graph-only `record_derivation()` also uses this fence and refuses a write if either endpoint is tombstoned. Physical L3 writes remain a separate transaction and recover through review-projection retry/drain; no distributed atomicity or exactly-once guarantee is claimed. Synthetic regressions cover revision changes during Guardian, curator projection/erasure, both legacy writer/erasure orderings, tombstoned endpoint refusal, repeat ingest, interrupted/reopened cascade recovery, and ordinary erase followed by cascade. `test_issue504_curator_projection_resumes_in_fresh_process` verifies a failed projection is drained and the same supersede request retried from a separate Python process using the durable SQLite journal. Final local Python 3.12 gate: 2759 passed, 13 skipped, 42 warnings; 13,778 statements, 0 missed, 100% coverage. This remains a proposal on the unmerged branch; current `main`, status manifests and production claims are not advanced.
+
+Integration blocker for draft PR #518: it declares `erasure_cascade_targets(parent_id, derived_id)`, while this candidate declares the same table name with `source_fact_id`, `dependent_fact_id`, and `captured_at`. `CREATE TABLE IF NOT EXISTS` will not reconcile those definitions; coordinate a schema migration/unification before merging either change. Thread-controlled race tests exercise both legacy-writer/erasure orderings; the curator journal is separately tested across a real process restart. The SQLite `BEGIN IMMEDIATE` fence is cross-process-capable but is not separately exercised by a process-level concurrent-race regression.
+
 ## Localization truth
 
 Immutable phased localization source checkpoint: `51c205fe048fd69d39fcd47b43e042a50de432bc`.  

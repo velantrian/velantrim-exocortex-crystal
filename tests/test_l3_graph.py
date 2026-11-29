@@ -71,6 +71,20 @@ def test_get_edges_returns_targets_with_props():
     assert g.get_edges("missing") == []
 
 
+def test_remove_edge_is_specific_and_idempotent():
+    g = MockL3Graph()
+    g.add_edge("a", "DERIVED_FROM", "b", {"v": 1})
+    g.add_edge("a", "RELATED_TO", "b", {"v": 2})
+
+    g.remove_edge("a", "DERIVED_FROM", "b")
+    g.remove_edge("a", "DERIVED_FROM", "b")
+
+    assert g.get_edges("a", "DERIVED_FROM") == []
+    assert g.get_edges("a", "RELATED_TO") == [
+        {"rel_type": "RELATED_TO", "target": "b", "props": {"v": 2}}
+    ]
+
+
 def test_entity_nodes_merge_link_and_reverse_query():
     g = MockL3Graph()
     g.merge_fact({"fact_id": "f1", "claim": "met alice in the lab"})
