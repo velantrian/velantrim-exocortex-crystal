@@ -1,5 +1,58 @@
 # ⚠️ Crystal Known Risks and Open Boundaries
 
+## 2026-11-29 — Derived-fact cascade lacks a registered production lineage path (#504) · PROPOSED FIX IN UNMERGED BRANCH
+
+**Status:** Issue #504 remains open on `main@d511793fa6750fb7afcf0703bd279a5c3294017f`.
+The candidate on `fix/crystal-issue-504-lineage-cascade` passes the local Python 3.12
+full 100% coverage gate (`2759 passed, 13 skipped, 42 warnings`; 13,778 statements,
+0 missed). It is not merged or production truth. Hosted CI on the published PR head
+must be checked separately.
+
+On the base, cascade erasure can traverse only `DERIVED_FROM` graph edges present when
+erasure begins, but ordinary ingestion, Reader and consolidation paths do not register
+those edges. Plain erasure removes graph edges, so later cascade cannot reconstruct the
+dependency. The candidate adds content-free L1 `fact_lineage` and an authenticated
+`POST /review/supersede` path that requires a curator with `RESOLVE_SUPERSEDE` to confirm
+whether the fresh replacement depends on the explicitly named source. Ordinary conflict
+`SUPERSEDE` does not imply causal dependence. Lineage remains separate from Guardian /
+TruthGate admission; one source per derived fact is supported.
+
+Residuals: this does not wire every producer, does not decide multi-source lineage, and
+retains content-free ID rows after deletion in this iteration. A previous independent
+acceptance result reported by the user was 142 passed and 3 additional scenario failures;
+the scenario names/logs were not available to reconcile with this local run. Draft PR #518
+separately addresses interrupted-cascade recovery, is based on an older main SHA, and also
+modifies `core/erasure.py`; integration/conflict resolution is required before merging
+both changes. See [`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md`](../design/ISSUE_504_CONFIRMED_LINEAGE.md).
+
+Follow-up candidate hardening adds an additive SQLite v7 snapshot of legacy L3-only
+dependents before graph-node deletion; a later `cascade=True` can consume the saved IDs
+after an ordinary erase or restart. Repeat ingest cannot attach lineage retroactively to
+an existing independent fact. Authenticated curator supersede uses the existing SQLite
+decision journal to commit the operation, both ESM changes, optional lineage, audit proof
+and desired graph projection together; physical L3 projection remains separate, retryable
+work. The retry reuses the same operation/decision and avoids duplicate supersede
+audit/lineage records. Candidate staging compares the revision originally presented to
+Guardian/TruthGate.
+
+Curator projection and legacy graph-only `record_derivation()` both serialize against
+erasure with the shared process lock and SQLite `BEGIN IMMEDIATE` fence. The legacy writer
+checks tombstones for both endpoints before adding its L3 edge. Thread-controlled
+regressions cover curator projection versus erasure, both legacy writer/erasure orderings,
+and rejection for an erased source or derived endpoint. A separate-process regression
+injects a curator L3 projection failure, then drains and retries the same journaled
+supersede in a fresh Python process against the same SQLite L1 and file-backed L3 stores.
+The SQLite reservation supplies the cross-process fence, but there is no dedicated
+process-level concurrent-race test. The graph store is not part of the SQLite transaction,
+and distributed atomicity/exactly-once behavior is not claimed.
+
+The separate draft PR #518 declares `erasure_cascade_targets(parent_id, derived_id)`;
+this candidate declares the same table name with `source_fact_id`, `dependent_fact_id`,
+and `captured_at`. Both use `CREATE TABLE IF NOT EXISTS`, so combining the changes without
+a schema migration/unification leaves incompatible columns and is a pre-merge blocker.
+The candidate remains unmerged. The user-reported independent result of 142 passed and 3
+additional failures remains unreconciled because the scenario names/logs were not supplied.
+
 ## 2026-11-24 — Repeat ingest processed restricted facts (GDPR Art. 18) · FIX IN DRAFT PR (NOT MERGED)
 
 **Status:** fixed only on the draft branch of this change; `main` still has the defect until

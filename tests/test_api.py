@@ -348,6 +348,297 @@ def test_review_reject_endpoint_and_404(client, monkeypatch):
                        json={"fact_id": "ing:nope"}).status_code == 404
 
 
+def test_authenticated_curator_supersede_endpoint_records_lineage_and_cascades(
+    client, monkeypatch
+):
+    """The public endpoint derives identity from auth and honors only explicit lineage."""
+    from core.erasure import erase_fact, is_erased
+    from core.l3_graph import get_l3_graph
+    from core.memory import get_fact, get_fact_lineage, store_fact
+
+    monkeypatch.setenv("VELANTRIM_API_TOKEN", "curator-secret")
+    monkeypatch.setenv("VELANTRIM_CURATOR_ACTOR", "casey-curator")
+    monkeypatch.setenv("VELANTRIM_CURATOR_ROLES", "CURATOR")
+    monkeypatch.setenv("VELANTRIM_CURATOR_SCOPES", "fact:*")
+    headers = {"Authorization": "Bearer curator-secret"}
+    graph = get_l3_graph()
+
+    def seed(fact_id, claim):
+        fact = {
+            "fact_id": fact_id,
+            "claim": claim,
+            "source": "synthetic-api-fixture",
+            "epistemic_state": "Validated",
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        }
+        store_fact(fact)
+        graph.merge_fact(fact)
+
+    seed("http-derived-source", "I think the source fact is useful.")
+    seed("http-independent-source", "I think the independent source is useful.")
+
+    confirmed = client.post(
+        "/review/supersede",
+        headers=headers,
+        json={
+            "old_fact_id": "http-derived-source",
+            "new_fact": {
+                "fact_id": "http-derived-child",
+                "claim": "I think this reformulation depends on its source.",
+                "source": "synthetic-curator-action",
+                "claim_type": "OPINION",
+                "source_status": "USER_REPORTED",
+            },
+            "source_dependency_confirmed": True,
+            "reason": "curator confirmed dependent reformulation",
+        },
+    )
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["actor"] == "casey-curator"
+    assert confirmed.json()["source_dependency_confirmed"] is True
+    assert get_fact_lineage("http-derived-child")["source_fact_id"] == (
+        "http-derived-source"
+    )
+
+    independent = client.post(
+        "/review/supersede",
+        headers=headers,
+        json={
+            "old_fact_id": "http-independent-source",
+            "new_fact": {
+                "fact_id": "http-independent-child",
+                "claim": "I think this replacement came from independent evidence.",
+                "source": "synthetic-curator-action",
+                "claim_type": "OPINION",
+                "source_status": "USER_REPORTED",
+            },
+            "source_dependency_confirmed": False,
+            "reason": "curator confirmed an independent replacement",
+        },
+    )
+    assert independent.status_code == 200, independent.text
+    assert independent.json()["actor"] == "casey-curator"
+    assert get_fact_lineage("http-independent-child") is None
+
+    history = client.get("/review/decisions", headers=headers).json()
+    assert history[0]["decision"] == "superseded"
+    assert history[0]["fact_id"] == "http-independent-child"
+    assert history[0]["actor"] == "casey-curator"
+    assert history[0]["reason"] == "curator confirmed an independent replacement"
+    assert history[0]["source_fact_id"] == "http-independent-source"
+    assert history[0]["source_dependency_confirmed"] is False
+
+    erase_fact("http-derived-source", cascade=True)
+    assert is_erased("http-derived-child")
+    assert get_fact("http-derived-child") is None
+    erase_fact("http-independent-source", cascade=True)
+    assert not is_erased("http-independent-child")
+    assert get_fact("http-independent-child") is not None
+
+
+def test_authenticated_curator_supersede_resumes_durable_projection(
+    client, monkeypatch, tmp_path
+):
+    """A committed curator replacement replays L3 projection without duplicate audit."""
+    from core import audit
+    from core.l3_graph import get_l3_graph, reset_l3_graph
+    from core.memory import get_fact, get_fact_lineage, store_fact
+    from core.review import drain_projections
+
+    monkeypatch.setenv("VELANTRIM_API_TOKEN", "curator-secret")
+    monkeypatch.setenv("VELANTRIM_CURATOR_ACTOR", "casey-curator")
+    monkeypatch.setenv("VELANTRIM_CURATOR_ROLES", "CURATOR")
+    monkeypatch.setenv("VELANTRIM_CURATOR_SCOPES", "fact:*")
+    monkeypatch.setenv("VELANTRIM_L3_BACKEND", "sqlite")
+    monkeypatch.setenv("VELANTRIM_L3_PATH", str(tmp_path / "review-restart.sqlite"))
+    reset_l3_graph()
+    headers = {"Authorization": "Bearer curator-secret"}
+    graph = get_l3_graph()
+    source = {
+        "fact_id": "resume-supersede-source",
+        "claim": "I think this source is synthetic.",
+        "source": "synthetic-api-fixture",
+        "epistemic_state": "Validated",
+        "claim_type": "OPINION",
+        "source_status": "USER_REPORTED",
+    }
+    store_fact(source)
+    graph.merge_fact(source)
+    payload = {
+        "old_fact_id": source["fact_id"],
+        "new_fact": {
+            "fact_id": "resume-supersede-child",
+            "claim": "I think this reformulation depends on the source.",
+            "source": "synthetic-curator-action",
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        },
+        "source_dependency_confirmed": True,
+        "reason": "curator confirmed a dependent replacement",
+    }
+    real_add_edge = graph.add_edge
+    interrupted = {"value": False}
+
+    def commit_edge_then_interrupt(src, rel_type, dst, props=None):
+        real_add_edge(src, rel_type, dst, props)
+        if rel_type == "SUPERSEDED_BY" and not interrupted["value"]:
+            interrupted["value"] = True
+            raise RuntimeError("synthetic interruption after edge commit")
+
+    monkeypatch.setattr(graph, "add_edge", commit_edge_then_interrupt)
+    first = client.post("/review/supersede", headers=headers, json=payload)
+    assert first.status_code == 200, first.text
+    first_result = first.json()
+    assert first_result["superseded"] is True
+    assert first_result["projection_status"] == "failed"
+    assert get_fact("resume-supersede-source")["epistemic_state"] == "Deprecated"
+    assert get_fact("resume-supersede-child")["epistemic_state"] == "Validated"
+    assert get_fact_lineage("resume-supersede-child")["source_fact_id"] == (
+        "resume-supersede-source"
+    )
+
+    # Simulate a process restart after the graph committed one edge but before
+    # the projection command was acknowledged in the SQLite review journal.
+    reset_l3_graph()
+    graph = get_l3_graph()
+    drained = drain_projections()
+    assert drained["completed"] == 1
+    retry = client.post("/review/supersede", headers=headers, json=payload)
+    assert retry.status_code == 200, retry.text
+    retry_result = retry.json()
+    assert retry_result["decision_id"] == first_result["decision_id"]
+    assert retry_result["audit_seq"] == first_result["audit_seq"]
+    assert retry_result["projection_status"] == "completed"
+    assert retry_result["idempotent"] is True
+    assert sum(
+        item["event"] == "curator_supersede"
+        for item in audit.audit_log()
+    ) == 1
+    assert len(graph.get_edges(
+        "resume-supersede-source", "SUPERSEDED_BY"
+    )) == 1
+    assert len(graph.get_edges(
+        "resume-supersede-child", "DERIVED_FROM"
+    )) == 1
+
+
+def test_authenticated_curator_supersede_endpoint_rejects_missing_auth_and_capability(
+    client, monkeypatch
+):
+    from core.memory import get_fact, store_fact
+
+    source = {
+        "fact_id": "http-denied-source",
+        "claim": "I think this protected source remains unchanged.",
+        "source": "synthetic-api-fixture",
+        "epistemic_state": "Validated",
+        "claim_type": "OPINION",
+        "source_status": "USER_REPORTED",
+    }
+    store_fact(source)
+    payload = {
+        "old_fact_id": source["fact_id"],
+        "new_fact": {
+            "fact_id": "http-denied-child",
+            "claim": "I think an unauthorized replacement is forbidden.",
+            "source": "synthetic-curator-action",
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        },
+        "source_dependency_confirmed": True,
+        "reason": "unauthorized attempt",
+    }
+    monkeypatch.setenv("VELANTRIM_API_TOKEN", "curator-secret")
+    monkeypatch.setenv("VELANTRIM_CURATOR_ACTOR", "reviewer")
+    monkeypatch.setenv("VELANTRIM_CURATOR_ROLES", "REVIEWER")
+    monkeypatch.setenv("VELANTRIM_CURATOR_SCOPES", "fact:*")
+    assert client.post("/review/supersede", json=payload).status_code == 401
+    denied = client.post(
+        "/review/supersede",
+        headers={"Authorization": "Bearer curator-secret"},
+        json=payload,
+    )
+    assert denied.status_code == 403
+    assert denied.json()["detail"] == "principal lacks required capability"
+    assert get_fact("http-denied-child") is None
+
+
+def test_authenticated_curator_supersede_endpoint_error_responses(client, monkeypatch):
+    from core.compliance import restrict_processing
+    from core.memory import store_fact
+
+    monkeypatch.setenv("VELANTRIM_API_TOKEN", "curator-secret")
+    monkeypatch.setenv("VELANTRIM_CURATOR_ACTOR", "casey-curator")
+    monkeypatch.setenv("VELANTRIM_CURATOR_ROLES", "CURATOR")
+    monkeypatch.setenv("VELANTRIM_CURATOR_SCOPES", "fact:*")
+    headers = {"Authorization": "Bearer curator-secret"}
+
+    def seed(fact_id, state="Validated"):
+        store_fact({
+            "fact_id": fact_id,
+            "claim": f"I think {fact_id} is synthetic.",
+            "source": "synthetic-api-fixture",
+            "epistemic_state": state,
+            "claim_type": "OPINION",
+            "source_status": "USER_REPORTED",
+        })
+
+    def payload(old_id, new_id):
+        return {
+            "old_fact_id": old_id,
+            "new_fact": {
+                "fact_id": new_id,
+                "claim": f"I think {new_id} is synthetic.",
+                "source": "synthetic-curator-action",
+                "claim_type": "OPINION",
+                "source_status": "USER_REPORTED",
+            },
+            "source_dependency_confirmed": False,
+            "reason": "replacement is independently supported",
+        }
+
+    invalid = payload("missing-source", "missing-child")
+    invalid["new_fact"] = {}
+    assert client.post(
+        "/review/supersede", headers=headers, json=invalid
+    ).status_code == 422
+
+    missing = client.post(
+        "/review/supersede", headers=headers,
+        json=payload("no-such-source", "missing-source-child"),
+    )
+    assert missing.status_code == 404
+
+    seed("observed-supersede-source", state="Observed")
+    non_validated = client.post(
+        "/review/supersede", headers=headers,
+        json=payload("observed-supersede-source", "observed-supersede-child"),
+    )
+    assert non_validated.status_code == 409
+    assert non_validated.json()["detail"].startswith("source is not Validated")
+
+    seed("restricted-supersede-source")
+    restrict_processing(
+        "restricted-supersede-source", reason="synthetic restriction", actor="test"
+    )
+    restricted = client.post(
+        "/review/supersede", headers=headers,
+        json=payload("restricted-supersede-source", "restricted-supersede-child"),
+    )
+    assert restricted.status_code == 409
+    assert restricted.json()["detail"] == "RESTRICTED_BY_POLICY"
+
+    seed("existing-supersede-source")
+    seed("existing-supersede-child")
+    existing = client.post(
+        "/review/supersede", headers=headers,
+        json=payload("existing-supersede-source", "existing-supersede-child"),
+    )
+    assert existing.status_code == 409
+    assert existing.json()["detail"] == "replacement fact already exists"
+
+
 def test_api_token_guard_on_memory_and_review_endpoints(client, monkeypatch):
     """With VELANTRIM_API_TOKEN set, memory and review endpoints require Bearer."""
     monkeypatch.setenv("VELANTRIM_API_TOKEN", "s3cret")

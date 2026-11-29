@@ -75,6 +75,88 @@ def test_payload_requires_real_principal():
         )
 
 
+def test_supersede_payload_normalizes_and_delegates(monkeypatch):
+    principal = _principal()
+    seen = {}
+
+    def fake_runtime(principal_arg, old_id, new_fact, **kwargs):
+        seen.update({"principal": principal_arg, "old_id": old_id,
+                     "new_fact": new_fact, **kwargs})
+        return {"authorized": True, "found": True, "superseded": True}
+
+    monkeypatch.setattr(conflict_surfaces, "supersede_as_principal", fake_runtime)
+    new_fact = {"fact_id": "child", "claim": "synthetic"}
+    result = conflict_surfaces.supersede_payload(
+        principal,
+        " source ",
+        new_fact,
+        source_dependency_confirmed=True,
+        reason=" reformulation depends on source ",
+        actor=" alice ",
+    )
+    assert result["superseded"] is True
+    assert seen == {
+        "principal": principal,
+        "old_id": "source",
+        "new_fact": new_fact,
+        "source_dependency_confirmed": True,
+        "reason": "reformulation depends on source",
+        "requested_actor": "alice",
+    }
+
+
+@pytest.mark.parametrize(
+    "overrides, message",
+    [
+        ({"principal": None}, "principal"),
+        ({"old_fact_id": " "}, "old_fact_id"),
+        ({"new_fact": []}, "new_fact"),
+        ({"source_dependency_confirmed": 1}, "source_dependency_confirmed"),
+        ({"actor": " "}, "actor"),
+        ({"reason": " "}, "reason"),
+    ],
+)
+def test_supersede_payload_rejects_malformed_requests(overrides, message):
+    args = {
+        "principal": _principal(),
+        "old_fact_id": "source",
+        "new_fact": {"fact_id": "child"},
+        "source_dependency_confirmed": False,
+        "reason": "independent replacement",
+        "actor": None,
+    }
+    args.update(overrides)
+    with pytest.raises(ValueError, match=message):
+        conflict_surfaces.supersede_payload(**args)
+
+
+@pytest.mark.parametrize(
+    "old_id, new_fact, confirmed, reason, message",
+    [
+        (" ", {"fact_id": "child"}, False, "reason", "old_fact_id"),
+        ("source", [], False, "reason", "new_fact"),
+        ("source", {}, False, "reason", "new_fact.fact_id"),
+        ("same", {"fact_id": "same"}, False, "reason", "distinct"),
+        ("source", {"fact_id": "child"}, 1, "reason", "boolean"),
+        ("source", {"fact_id": "child"}, False, " ", "reason"),
+        ("source", {"fact_id": "child"}, False, "x" * 501, "500"),
+    ],
+)
+def test_supersede_runtime_rejects_malformed_requests(
+    old_id, new_fact, confirmed, reason, message
+):
+    from core.curator_runtime import supersede_as_principal
+
+    with pytest.raises(ValueError, match=message):
+        supersede_as_principal(
+            _principal(),
+            old_id,
+            new_fact,
+            source_dependency_confirmed=confirmed,
+            reason=reason,
+        )
+
+
 def test_cli_uses_configured_principal(monkeypatch, capsys):
     principal = _principal()
     monkeypatch.setattr(

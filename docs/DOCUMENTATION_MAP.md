@@ -142,6 +142,7 @@ Review/safety documents define validation and risk boundaries. They are not subs
 - [SQLite storage lifecycle](./architecture/SQLITE_STORAGE_LIFECYCLE.md)
 - [Inactive PostgreSQL import](./architecture/POSTGRESQL_INACTIVE_IMPORT.md)
 - [PostgreSQL/pgvector profile RFC](./architecture/POSTGRESQL_PGVECTOR_PROFILE_RFC.md)
+- [Issue #504 confirmed-lineage proposal](./design/ISSUE_504_CONFIRMED_LINEAGE.md) — unmerged candidate; not current runtime truth.
 
 Ordinary storage truth remains local-first SQLite. PostgreSQL/pgvector is not an active Reader backend and remains `active=false` where documented.
 

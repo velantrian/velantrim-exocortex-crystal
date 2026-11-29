@@ -183,31 +183,32 @@ def test_this_process_l0_is_revalidated_after_other_process_erase(crystal_env):
     assert memory._L0["issue-505-kept"] is cached
 
 
-def test_this_process_l0_is_not_served_for_fact_recreated_after_erase(crystal_env):
+def test_erased_fact_id_cannot_be_recreated_after_erase(crystal_env):
     env = _this_process_env(crystal_env)
     memory.store_fact({"fact_id": "issue-505-r", "claim": "old", "source": "test"})
     old = memory.get_fact("issue-505-r")
     assert memory._L0["issue-505-r"] == old
 
-    # Another process erases the fact and then stores a new row under the
-    # same fact_id (whether such re-creation should be allowed after an
-    # erasure is a separate contract question; only the cache is tested).
+    # The tombstone is a permanent fence: another process cannot re-use the ID.
     assert _cli(env, "erase", "issue-505-r")["l1_removed"] is True
-    subprocess.run(
-        [sys.executable, "-c",
-         "from core.memory import store_fact; store_fact({'fact_id': "
-         "'issue-505-r', 'claim': 'new', 'source': 'test'})"],
-        cwd=env["HOME"], env=env, check=True, timeout=60,
+    rejected = subprocess.run(
+        [sys.executable, "-c", """
+from core.memory import ErasedFactError, store_fact
+try:
+    store_fact({'fact_id': 'issue-505-r', 'claim': 'new', 'source': 'test'})
+except ErasedFactError:
+    print('rejected')
+"""],
+        cwd=env["HOME"], env=env, capture_output=True, text=True, check=True,
+        timeout=60,
     )
-
-    fresh = memory.get_fact("issue-505-r")
-    assert fresh["claim"] == "new"
-    assert fresh["created_at"] != old["created_at"]
-    assert memory._L0["issue-505-r"] == fresh
+    assert rejected.stdout.strip() == "rejected"
+    assert memory.get_fact("issue-505-r") is None
+    assert "issue-505-r" not in memory._L0
 
 
-# Process B: erase through the real erase_fact() path, then re-create a row
-# under the SAME fact_id with the clock frozen at the original created_at.
+# Process B: erase through the real erase_fact() path, then attempt to re-create
+# a row under the SAME fact_id with the clock frozen at the original created_at.
 # Freezing core.memory's clock makes the created_at collision deterministic;
 # it models a wall clock that repeats a reading (step back, coarse clock).
 _RECREATE_SAME_CREATED_AT = r"""
@@ -216,6 +217,7 @@ from datetime import datetime as _datetime
 
 from core import memory
 from core.erasure import erase_fact
+from core.memory import ErasedFactError
 
 fact_id, frozen, new_fact = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
 erased = erase_fact(fact_id, reason="test", actor="test")
@@ -228,9 +230,14 @@ class _FrozenClock(_datetime):
 
 
 memory.datetime = _FrozenClock
-memory.store_fact({"fact_id": fact_id, **new_fact})
+try:
+    memory.store_fact({"fact_id": fact_id, **new_fact})
+    rejected = False
+except ErasedFactError:
+    rejected = True
 print(json.dumps({"l1_removed": erased["l1_removed"],
-                  "created_at": memory.get_fact(fact_id)["created_at"]}))
+                  "rejected": rejected,
+                  "fact": memory.get_fact(fact_id)}))
 """
 
 
@@ -242,7 +249,7 @@ print(json.dumps({"l1_removed": erased["l1_removed"],
     # Same fact_id, different claim (direct store_fact with a chosen id).
     {"claim": "different text", "source": "test"},
 ], ids=["same-claim-other-fields", "different-claim"])
-def test_l0_not_served_for_recreation_with_same_created_at(crystal_env, new_fact):
+def test_erasure_fence_rejects_recreation_with_same_created_at(crystal_env, new_fact):
     env = _this_process_env(crystal_env)
     memory.store_fact({"fact_id": "issue-505-t", "claim": "same text",
                        "source": "test", "confidence": 0.2,
@@ -257,9 +264,6 @@ def test_l0_not_served_for_recreation_with_same_created_at(crystal_env, new_fact
         timeout=60,
     )
     other = json.loads(done.stdout.strip().splitlines()[-1])
-    assert other == {"l1_removed": True, "created_at": old["created_at"]}
-
-    fresh = memory.get_fact("issue-505-t")  # this process was not restarted
-    for key, value in new_fact.items():
-        assert fresh[key] == value, key
-    assert fresh["created_at"] == old["created_at"]
+    assert other == {"l1_removed": True, "rejected": True, "fact": None}
+    assert memory.get_fact("issue-505-t") is None
+    assert "issue-505-t" not in memory._L0

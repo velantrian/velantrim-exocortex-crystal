@@ -9,15 +9,16 @@
 # ESM (Epistemic State Machine): 8 states of a fact's lifecycle.
 
 import copy
+import json
 import os
 import sqlite3
-import json
 import threading
 import time
+import uuid
 from collections import OrderedDict
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Iterable, Optional
 
 from core import crypto  # field-level encryption at rest (GDPR Art. 32; off by default)
 
@@ -213,9 +214,59 @@ _DDL = """
 _OUTBOX_DDL = """
     CREATE TABLE IF NOT EXISTS l3_outbox (
         fact_id     TEXT PRIMARY KEY,
-        enqueued_at TEXT NOT NULL
+        enqueued_at TEXT NOT NULL,
+        work_id     TEXT NOT NULL,
+        cascade     INTEGER NOT NULL DEFAULT 0
     )
 """
+# Durable, content-free lineage. There is deliberately no FK to facts: retaining
+# the ID chain after deleting an intermediate fact lets a later cascade walk
+# through it. A relation is never inferred from arbitrary fact metadata.
+_LINEAGE_DDL = """
+    CREATE TABLE IF NOT EXISTS fact_lineage (
+        derived_fact_id TEXT PRIMARY KEY,
+        source_fact_id  TEXT NOT NULL,
+        created_at      TEXT NOT NULL,
+        CHECK (derived_fact_id <> source_fact_id)
+    )
+"""
+_LINEAGE_INDEX_DDL = """
+    CREATE INDEX IF NOT EXISTS idx_fact_lineage_source
+        ON fact_lineage(source_fact_id, derived_fact_id)
+"""
+_CASCADE_TARGETS_DDL = """
+    CREATE TABLE IF NOT EXISTS erasure_cascade_targets (
+        source_fact_id    TEXT NOT NULL,
+        dependent_fact_id TEXT NOT NULL,
+        captured_at       TEXT NOT NULL,
+        PRIMARY KEY (source_fact_id, dependent_fact_id),
+        CHECK (source_fact_id <> dependent_fact_id)
+    )
+"""
+_CASCADE_TARGETS_INDEX_DDL = """
+    CREATE INDEX IF NOT EXISTS idx_erasure_cascade_targets_source
+        ON erasure_cascade_targets(source_fact_id, dependent_fact_id)
+"""
+
+class LineageError(ValueError):
+    """Invalid or conflicting explicit single-source fact lineage."""
+
+
+class LineageSourceUnavailableError(LineageError):
+    """The explicitly named source is absent or has been erased."""
+
+
+class LineageConflictError(LineageError):
+    """An existing fact's immutable source was changed by a repeat write."""
+
+
+class ErasedFactError(ValueError):
+    """A tombstoned fact ID cannot be written or projected again."""
+
+
+class LineageProjectionPending(RuntimeError):
+    """A live source exists in L1 but its L3 node is not yet available."""
+
 
 # ─── IMMUNE MEMORY: persistent CRISPR threat patterns (RFC0072) ───────────────
 # Recorded "spacers" — claim signatures (hallucination/harmful/refuted patterns)
@@ -424,9 +475,12 @@ _EVIDENCE_MIGRATIONS = [
 # SQLite's PRAGMA user_version is the single schema-version marker for the L1
 # database. Version 1 covers the revision CAS token added in #244; version 2
 # adds durable audit/provenance chain checkpoints; version 3 adds unknown-by-default
-# evidence lineage metadata; version 4 adds normalized-ingest index completeness.
+# evidence lineage metadata; version 4 adds normalized-ingest index completeness;
+# version 5 adds explicit fact lineage; version 6 versions outbox work and persists
+# cascade state until descendant erasure completes; version 7 snapshots legacy L3-only
+# cascade targets in content-free L1 storage before deleting their graph node.
 # Future schema changes must increment this value.
-_SCHEMA_VERSION = 4
+_SCHEMA_VERSION = 7
 
 # Serializes first-open schema initialization within this process. The
 # BEGIN IMMEDIATE inside _ensure_schema provides the corresponding
@@ -445,6 +499,25 @@ def _migrate(conn) -> None:
     for column, ddl in _EVIDENCE_MIGRATIONS:
         if column not in ev_cols:
             conn.execute(f"ALTER TABLE evidence_spans ADD COLUMN {column} {ddl}")
+    outbox_exists = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'l3_outbox'"
+    ).fetchone()
+    if outbox_exists is not None:
+        outbox_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(l3_outbox)")
+        }
+        if "work_id" not in outbox_cols:
+            conn.execute(
+                "ALTER TABLE l3_outbox ADD COLUMN work_id TEXT NOT NULL DEFAULT ''"
+            )
+        if "cascade" not in outbox_cols:
+            conn.execute(
+                "ALTER TABLE l3_outbox ADD COLUMN cascade INTEGER NOT NULL DEFAULT 0"
+            )
+        conn.execute(
+            "UPDATE l3_outbox SET work_id = lower(hex(randomblob(16))) "
+            "WHERE work_id = '' OR work_id IS NULL"
+        )
 
     # Establish a migration-time anchor for legacy non-empty chains. This can
     # only pin the tail present during migration; it cannot prove that an older
@@ -533,6 +606,10 @@ def _ensure_schema(conn) -> None:
                 for ddl in (
                     _DDL,
                     _OUTBOX_DDL,
+                    _LINEAGE_DDL,
+                    _LINEAGE_INDEX_DDL,
+                    _CASCADE_TARGETS_DDL,
+                    _CASCADE_TARGETS_INDEX_DDL,
                     _IMMUNE_DDL,
                     _NEUROCORE_DDL,
                     _EVIDENCE_DDL,
@@ -618,6 +695,22 @@ def _db():
         raise
     finally:
         conn.close()
+
+
+@contextmanager
+def l3_projection_write_guard():
+    """Serialize erasure-sensitive L3 projection with the erasure fence.
+
+    Callers must validate every participant and perform graph writes while
+    inside this context. The process-local fact lock and SQLite reservation
+    match the ordering used by begin_fact_erasure(): a projection either
+    finishes before the tombstone transaction or observes the committed
+    tombstone before it can recreate an erased graph node.
+    """
+    with _FACTS_WRITE_LOCK:
+        with _db() as conn:
+            begin_immediate(conn)
+            yield
 
 
 # ─── L0 helpers ───────────────────────────────────────────────────────────────
@@ -758,9 +851,26 @@ def _assert_claim_identity(
             f"'{epistemic_state}'; create a new fact and supersede the old one"
         )
 
+
+def _upsert_l3_outbox(
+    conn, fact_id: str, enqueued_at: str, *, cascade: bool = False
+) -> str:
+    """Persist one versioned projection/cleanup intent in the caller's L1 transaction."""
+    work_id = uuid.uuid4().hex
+    conn.execute(
+        "INSERT INTO l3_outbox (fact_id, enqueued_at, work_id, cascade) "
+        "VALUES (?, ?, ?, ?) ON CONFLICT(fact_id) DO UPDATE SET "
+        "enqueued_at = excluded.enqueued_at, work_id = excluded.work_id, "
+        "cascade = MAX(l3_outbox.cascade, excluded.cascade)",
+        (fact_id, enqueued_at, work_id, int(cascade)),
+    )
+    return work_id
+
+
 def store_fact(
     fact: Dict,
     *,
+    derived_from_fact_id: Optional[str] = None,
     expected_state: Any = _INGEST_EXPECTATION_UNSET,
     reject_terminal: bool = False,
     return_persisted: bool = False,
@@ -791,6 +901,13 @@ def store_fact(
     timestamps). The existing metadata is read under the same write lock and
     transaction as the upsert, so a concurrent update_fact() cannot be lost.
     New rows still take the incoming metadata.
+
+    `derived_from_fact_id` is an explicit internal contract, not a metadata
+    convention. When supplied for a new fact, the fact and its one-source
+    lineage are written in the same SQLite transaction. Existing lineage cannot
+    be changed, and an existing unrelated fact cannot acquire lineage through a
+    later upsert. This records provenance only; the caller must separately pass
+    admission gates before committing an L3 outbox intent.
 
     A direct write to the L3 graph is only via the TruthGate (not here).
     """
@@ -856,11 +973,48 @@ def store_fact(
             # before the upsert, letting a stale draft-state decision rewrite
             # an already-promoted claim.
             begin_immediate(conn)
+            erased = conn.execute(
+                "SELECT 1 FROM erasure_log WHERE fact_id = ?", (fact_id,)
+            ).fetchone()
+            if erased is not None:
+                _l0_pop(fact_id)
+                raise ErasedFactError(f"fact '{fact_id}' has been erased")
+            lineage = conn.execute(
+                "SELECT source_fact_id FROM fact_lineage WHERE derived_fact_id = ?",
+                (fact_id,),
+            ).fetchone()
+            if derived_from_fact_id is not None:
+                if derived_from_fact_id == fact_id:
+                    raise LineageError("a fact cannot be derived from itself")
+                source = conn.execute(
+                    "SELECT 1 FROM facts WHERE fact_id = ?", (derived_from_fact_id,)
+                ).fetchone()
+                source_erased = conn.execute(
+                    "SELECT 1 FROM erasure_log WHERE fact_id = ?",
+                    (derived_from_fact_id,),
+                ).fetchone()
+                if source is None or source_erased is not None:
+                    raise LineageSourceUnavailableError(
+                        f"lineage source '{derived_from_fact_id}' is absent or erased"
+                    )
+                if lineage is not None and lineage["source_fact_id"] != derived_from_fact_id:
+                    raise LineageConflictError(
+                        f"fact '{fact_id}' already derives from '{lineage['source_fact_id']}'"
+                    )
             index_was_complete = _normalized_index_capture_complete(conn)
             existing_row = conn.execute(
                 "SELECT claim, epistemic_state, metadata FROM facts WHERE fact_id = ?",
                 (fact_id,),
             ).fetchone()
+            if (
+                derived_from_fact_id is not None
+                and existing_row is not None
+                and lineage is None
+            ):
+                raise LineageConflictError(
+                    f"fact '{fact_id}' already exists without lineage; "
+                    "a repeat write cannot assign provenance retroactively"
+                )
             if existing_row is not None:
                 if preserve_metadata:
                     metadata_dict = json.loads(crypto.decrypt(existing_row["metadata"]))
@@ -914,6 +1068,12 @@ def store_fact(
                     metadata        = excluded.metadata,
                     revision        = facts.revision + 1
             """, l1_record)
+            if derived_from_fact_id is not None and lineage is None:
+                conn.execute(
+                    "INSERT INTO fact_lineage "
+                    "(derived_fact_id, source_fact_id, created_at) VALUES (?, ?, ?)",
+                    (fact_id, derived_from_fact_id, now),
+                )
             _normalized_index_refresh_after_write(
                 conn, (fact_id,), was_complete=index_was_complete
             )
@@ -1253,7 +1413,7 @@ def transition_esm(fact_id: str, new_state: str) -> bool:
 
 
 def transition_esm_if_unchanged(
-    expected_fact: Dict[str, Any], new_state: str
+    expected_fact: Dict[str, Any], new_state: str, *, enqueue_l3: bool = False
 ) -> Optional[Dict[str, Any]]:
     """Promote only the exact persisted claim version supplied to its gates.
 
@@ -1261,7 +1421,9 @@ def transition_esm_if_unchanged(
     Guardian and TruthGate calls happen before this helper and hold no SQLite
     write lock. ``None`` means the row disappeared or any persisted identity,
     revision, ESM, or gate-relevant field changed since the snapshot was
-    captured. Ordinary ``transition_esm()`` callers retain their existing API.
+    captured. ``enqueue_l3`` is an explicit caller assertion that admission
+    gates have passed; its intent commits atomically with the ESM promotion.
+    Ordinary ``transition_esm()`` callers retain their existing API.
     """
     required = (
         "fact_id", "claim", "revision", "epistemic_state", "created_at",
@@ -1324,6 +1486,12 @@ def transition_esm_if_unchanged(
             if cur.rowcount != 1:
                 _l0_pop(fact_id)
                 return None
+            if enqueue_l3:
+                if new_state != "Validated":
+                    raise ValueError(
+                        "L3 admission intent can only accompany Validated promotion"
+                    )
+                _upsert_l3_outbox(conn, fact_id, now)
             _normalized_index_refresh_after_write(
                 conn, (fact_id,), was_complete=index_was_complete
             )
@@ -1360,28 +1528,332 @@ def get_all_facts(epistemic_state: Optional[str] = None) -> list:
         return result
 
 
+def bind_or_validate_fact_lineage(
+    derived_fact_id: str, source_fact_id: str, *, enqueue_l3: bool = False
+) -> None:
+    """Explicitly bind a previously stored fact or validate an identical retry.
+
+    Used only by trusted internal producers. Metadata and user-controlled
+    fields never call this helper implicitly. ``enqueue_l3`` is a separate
+    admission assertion and is accepted only for an already Validated fact.
+    """
+    if not derived_fact_id or not source_fact_id or derived_fact_id == source_fact_id:
+        raise LineageError("distinct derived and source fact IDs are required")
+    with _FACTS_WRITE_LOCK:
+        with _db() as conn:
+            begin_immediate(conn)
+            if conn.execute(
+                "SELECT 1 FROM erasure_log WHERE fact_id = ?", (derived_fact_id,)
+            ).fetchone():
+                raise ErasedFactError(f"fact '{derived_fact_id}' has been erased")
+            derived = conn.execute(
+                "SELECT epistemic_state FROM facts WHERE fact_id = ?",
+                (derived_fact_id,),
+            ).fetchone()
+            if derived is None:
+                raise LineageError(f"derived fact '{derived_fact_id}' is absent")
+            if enqueue_l3 and derived["epistemic_state"] != "Validated":
+                raise LineageError(
+                    "L3 projection intent requires an already Validated fact"
+                )
+            if conn.execute(
+                "SELECT 1 FROM facts WHERE fact_id = ?", (source_fact_id,)
+            ).fetchone() is None or conn.execute(
+                "SELECT 1 FROM erasure_log WHERE fact_id = ?", (source_fact_id,)
+            ).fetchone():
+                raise LineageSourceUnavailableError(
+                    f"lineage source '{source_fact_id}' is absent or erased"
+                )
+            prior = conn.execute(
+                "SELECT source_fact_id FROM fact_lineage WHERE derived_fact_id = ?",
+                (derived_fact_id,),
+            ).fetchone()
+            if prior is not None:
+                if prior["source_fact_id"] != source_fact_id:
+                    raise LineageConflictError(
+                        f"fact '{derived_fact_id}' already derives from '{prior['source_fact_id']}'"
+                    )
+            else:
+                conn.execute(
+                    "INSERT INTO fact_lineage "
+                    "(derived_fact_id, source_fact_id, created_at) VALUES (?, ?, ?)",
+                    (derived_fact_id, source_fact_id,
+                     datetime.now(timezone.utc).isoformat()),
+                )
+            if enqueue_l3:
+                _upsert_l3_outbox(
+                    conn, derived_fact_id, datetime.now(timezone.utc).isoformat()
+                )
+
+
+def get_fact_lineage(derived_fact_id: str) -> Optional[Dict[str, str]]:
+    """Return the durable source-ID relation, if any."""
+    with _db() as conn:
+        row = conn.execute(
+            "SELECT derived_fact_id, source_fact_id, created_at FROM fact_lineage "
+            "WHERE derived_fact_id = ?", (derived_fact_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def get_derived_fact_ids(source_fact_id: str) -> list:
+    """Get direct dependents from durable L1 lineage, including erased nodes."""
+    with _db() as conn:
+        return [r["derived_fact_id"] for r in conn.execute(
+            "SELECT derived_fact_id FROM fact_lineage WHERE source_fact_id = ? "
+            "ORDER BY derived_fact_id", (source_fact_id,)
+        )]
+
+
+def project_fact_to_l3(
+    fact_id: str,
+    graph: Any,
+    *,
+    truth_status: Optional[str] = None,
+    outbox_work_id: Optional[str] = None,
+) -> Dict:
+    """Project one live L1 fact and its explicit lineage while holding the L1
+    SQLite write reservation. Erasure uses the same reservation to fence the ID
+    and remove its L3 node, so whichever operation acquires it first wins.
+
+    The transaction covers the graph operation and is kept short. The edge is
+    added only when both endpoints exist in L3 and
+    the source remains live in L1. A deleted source is never recreated; stale
+    relations are removed from L3 instead. The L1 relation remains for future
+    cascades through an erased intermediate.
+    """
+    with _db() as conn:
+        begin_immediate(conn)
+        outbox_row = conn.execute(
+            "SELECT work_id FROM l3_outbox WHERE fact_id = ?", (fact_id,)
+        ).fetchone()
+        work_id_to_ack = (
+            outbox_work_id
+            if outbox_work_id is not None
+            else (outbox_row["work_id"] if outbox_row is not None else None)
+        )
+        row = conn.execute("SELECT * FROM facts WHERE fact_id = ?", (fact_id,)).fetchone()
+        if row is None or conn.execute(
+            "SELECT 1 FROM erasure_log WHERE fact_id = ?", (fact_id,)
+        ).fetchone():
+            raise ErasedFactError(f"fact '{fact_id}' is absent or erased")
+        fact = dict(row)
+        fact["claim"] = crypto.decrypt(fact["claim"])
+        fact["metadata"] = json.loads(crypto.decrypt(fact["metadata"]))
+        if truth_status is not None:
+            fact["truth_status"] = truth_status
+        lineage = conn.execute(
+            "SELECT source_fact_id, created_at FROM fact_lineage WHERE derived_fact_id = ?",
+            (fact_id,),
+        ).fetchone()
+        graph.merge_fact(fact)
+        if lineage is not None:
+            source_id = lineage["source_fact_id"]
+            source_live = conn.execute(
+                "SELECT 1 FROM facts WHERE fact_id = ?", (source_id,)
+            ).fetchone() is not None and conn.execute(
+                "SELECT 1 FROM erasure_log WHERE fact_id = ?", (source_id,)
+            ).fetchone() is None
+            if not source_live:
+                graph.remove_edge(fact_id, "DERIVED_FROM", source_id)
+            elif graph.get_fact(source_id) is None:
+                raise LineageProjectionPending(
+                    f"lineage source '{source_id}' has no L3 node yet"
+                )
+            else:
+                graph.add_edge(
+                    fact_id, "DERIVED_FROM", source_id,
+                    {"at": lineage["created_at"]},
+                )
+        # Projection is complete. Acknowledge only the exact entry observed by
+        # this worker: a later enqueue/erase gets a different token and survives.
+        if work_id_to_ack is not None:
+            conn.execute(
+                "DELETE FROM l3_outbox WHERE fact_id = ? AND work_id = ?",
+                (fact_id, work_id_to_ack),
+            )
+        return fact
+
+
+def add_edge_for_live_facts(
+    graph: Any, src_id: str, rel_type: str, dst_id: str,
+    props: Optional[Dict] = None,
+) -> None:
+    """Add an edge only while both L1 endpoints are live and not tombstoned.
+
+    Holding the L1 write reservation orders this graph write against erasure;
+    an erase that wins first cannot be followed by a stale/dangling edge.
+    """
+    with _db() as conn:
+        begin_immediate(conn)
+        for fact_id in (src_id, dst_id):
+            if conn.execute(
+                "SELECT 1 FROM facts WHERE fact_id = ?", (fact_id,)
+            ).fetchone() is None or conn.execute(
+                "SELECT 1 FROM erasure_log WHERE fact_id = ?", (fact_id,)
+            ).fetchone():
+                raise ErasedFactError(
+                    f"edge endpoint '{fact_id}' is absent or erased"
+                )
+        if graph.get_fact(src_id) is None or graph.get_fact(dst_id) is None:
+            raise LineageProjectionPending("edge endpoint has no L3 node")
+        graph.add_edge(src_id, rel_type, dst_id, props or {})
+
+
+def begin_fact_erasure(
+    fact_id: str,
+    *,
+    reason: str,
+    actor: str,
+    has_external_material: bool = False,
+    cascade: bool = False,
+    legacy_target_provider: Optional[Callable[[], Iterable[str]]] = None,
+) -> tuple[bool, list, Optional[Dict], Optional[str], bool]:
+    """Atomically tombstone/fence an ID, snapshot durable dependents, and delete
+    its L1 fact. The tombstone is the permanent no-reuse barrier and is written
+    before any graph cleanup; both L1 lineage and legacy L3-only incoming target
+    IDs are retained in content-free tables for cascade recovery after restart.
+    """
+    import hashlib
+    now = datetime.now(timezone.utc).isoformat()
+    with _FACTS_WRITE_LOCK:
+        with _db() as conn:
+            begin_immediate(conn)
+            row = conn.execute("SELECT claim FROM facts WHERE fact_id = ?", (fact_id,)).fetchone()
+            lineage_dependents = [r["derived_fact_id"] for r in conn.execute(
+                "SELECT derived_fact_id FROM fact_lineage WHERE source_fact_id = ? "
+                "ORDER BY derived_fact_id", (fact_id,)
+            )]
+            observed_targets = ()
+            if legacy_target_provider is not None:
+                observed_targets = legacy_target_provider()
+            for target_id in observed_targets:
+                if (
+                    isinstance(target_id, str)
+                    and target_id
+                    and target_id != fact_id
+                ):
+                    conn.execute(
+                        "INSERT OR IGNORE INTO erasure_cascade_targets "
+                        "(source_fact_id, dependent_fact_id, captured_at) "
+                        "VALUES (?, ?, ?)",
+                        (fact_id, target_id, now),
+                    )
+            saved_targets = [r["dependent_fact_id"] for r in conn.execute(
+                "SELECT dependent_fact_id FROM erasure_cascade_targets "
+                "WHERE source_fact_id = ? ORDER BY dependent_fact_id", (fact_id,)
+            )]
+            dependents = list(dict.fromkeys(lineage_dependents + saved_targets))
+            existing_tombstone = conn.execute(
+                "SELECT * FROM erasure_log WHERE fact_id = ?", (fact_id,)
+            ).fetchone()
+            has_material = row is not None or has_external_material or bool(dependents) or existing_tombstone is not None
+            if not has_material:
+                return False, dependents, None, None, False
+            content_hash = None
+            if row is not None:
+                claim = crypto.decrypt(row["claim"])
+                if claim:
+                    content_hash = "sha256:" + hashlib.sha256(claim.encode("utf-8")).hexdigest()
+            conn.execute(
+                "INSERT INTO erasure_log (fact_id, erased_at, reason, actor, content_hash) "
+                "VALUES (?, ?, ?, ?, ?) ON CONFLICT(fact_id) DO NOTHING",
+                (fact_id, now, reason, actor, content_hash),
+            )
+            # The first tombstone upgrades any projection job to a new,
+            # versioned cleanup job. Keep a cascade job pending until the
+            # caller has completed every descendant. Repeated retries preserve
+            # the current token unless they upgrade a non-cascade job.
+            task = conn.execute(
+                "SELECT work_id, cascade FROM l3_outbox WHERE fact_id = ?",
+                (fact_id,),
+            ).fetchone()
+            if (
+                task is None
+                or existing_tombstone is None
+                or (cascade and not task["cascade"])
+            ):
+                work_id = _upsert_l3_outbox(
+                    conn, fact_id, now, cascade=cascade
+                )
+                cascade_pending = bool(cascade or (task and task["cascade"]))
+            else:
+                work_id = task["work_id"]
+                cascade_pending = bool(task["cascade"])
+            tombstone = conn.execute(
+                "SELECT * FROM erasure_log WHERE fact_id = ?", (fact_id,)
+            ).fetchone()
+            index_was_complete = _normalized_index_capture_complete(conn)
+            deleted = conn.execute("DELETE FROM facts WHERE fact_id = ?", (fact_id,))
+            _normalized_index_refresh_after_write(
+                conn, (fact_id,), was_complete=index_was_complete
+            )
+        _l0_pop(fact_id)
+        return (
+            deleted.rowcount > 0,
+            dependents,
+            dict(tombstone) if tombstone else None,
+            work_id,
+            cascade_pending,
+        )
+
+
 # ─── L3 OUTBOX API ────────────────────────────────────────────────────────────
 
 def enqueue_l3_write(fact_id: str) -> None:
-    """Enqueue a fact for re-merge into L3 (idempotent: upsert by fact_id)."""
+    """Enqueue L3 repair unless erasure already fenced this ID.
+
+    The check and enqueue share SQLite's write reservation with tombstoning, so
+    a failed projection cannot append stale work after erase_fact cleared it.
+    A never-stored (non-tombstoned) ghost remains enqueueable for maintenance
+    compatibility and is pruned by drain_l3_outbox.
+    """
     now = datetime.now(timezone.utc).isoformat()
     with _db() as conn:
-        conn.execute(
-            "INSERT INTO l3_outbox (fact_id, enqueued_at) VALUES (?, ?) "
-            "ON CONFLICT(fact_id) DO UPDATE SET enqueued_at = excluded.enqueued_at",
-            (fact_id, now),
-        )
+        begin_immediate(conn)
+        if conn.execute(
+            "SELECT 1 FROM erasure_log WHERE fact_id = ?", (fact_id,)
+        ).fetchone():
+            return
+        _upsert_l3_outbox(conn, fact_id, now)
+
+
+def pending_l3_write_entries() -> list:
+    """Return durable outbox snapshots, each bound to one unique work token."""
+    with _db() as conn:
+        return [dict(row) for row in conn.execute(
+            "SELECT fact_id, enqueued_at, work_id, cascade FROM l3_outbox "
+            "ORDER BY enqueued_at, fact_id"
+        )]
 
 
 def pending_l3_writes() -> list:
     """fact_ids awaiting re-merge into L3 (in enqueue order)."""
+    return [row["fact_id"] for row in pending_l3_write_entries()]
+
+
+def ack_l3_write(fact_id: str, work_id: str) -> bool:
+    """Acknowledge only the exact durable work item a worker completed."""
+    if not isinstance(work_id, str) or not work_id:
+        return False
     with _db() as conn:
-        return [row["fact_id"] for row in conn.execute(
-            "SELECT fact_id FROM l3_outbox ORDER BY enqueued_at, fact_id")]
+        cur = conn.execute(
+            "DELETE FROM l3_outbox WHERE fact_id = ? AND work_id = ?",
+            (fact_id, work_id),
+        )
+        return cur.rowcount == 1
 
 
-def clear_l3_write(fact_id: str) -> None:
-    """Remove a fact from the queue (after a successful merge or if it is no longer needed)."""
+def clear_l3_write(fact_id: str, work_id: Optional[str] = None) -> None:
+    """Remove a legacy item, or conditionally acknowledge a versioned item.
+
+    New worker paths must pass ``work_id``. The no-token form is retained only
+    for existing administrative/test callers and must not be used for stale
+    asynchronous acknowledgements.
+    """
+    if work_id is not None:
+        ack_l3_write(fact_id, work_id)
+        return
     with _db() as conn:
         conn.execute("DELETE FROM l3_outbox WHERE fact_id = ?", (fact_id,))
 

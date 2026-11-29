@@ -70,36 +70,43 @@ def project_review_decision(decision_id: str) -> dict[str, Any]:
         }
 
     try:
-        participants = list(projection.get("participants") or [])
-        facts: dict[str, dict[str, Any]] = {}
-        for participant in participants:
-            fact = _participant_fact(dict(participant))
-            facts[fact["fact_id"]] = fact
+        # Erasure uses this same process-local lock plus SQLite BEGIN IMMEDIATE
+        # when it installs tombstones. Keep both validation and graph mutation
+        # inside the fence so a later projector cannot resurrect an erased node.
+        with memory.l3_projection_write_guard():
+            participants = list(projection.get("participants") or [])
+            facts: dict[str, dict[str, Any]] = {}
+            for participant in participants:
+                fact = _participant_fact(dict(participant))
+                facts[fact["fact_id"]] = fact
 
-        graph = get_l3_graph()
-        from core.pipeline import _l3_payload
+            graph = get_l3_graph()
+            from core.pipeline import _l3_payload
 
-        for participant in participants:
-            participant = dict(participant)
-            if not participant.get("merge"):
-                continue
-            fact_id = participant["fact_id"]
-            payload = _l3_payload(facts[fact_id])
-            explicit_truth = participant.get("truth_status")
-            if explicit_truth is not None:
-                payload["truth_status"] = explicit_truth
-            elif participant.get("preserve_truth_status"):
-                existing = graph.get_fact(fact_id) or {}
-                if "truth_status" in existing:
-                    payload["truth_status"] = existing["truth_status"]
-            graph.merge_fact(payload)
+            for participant in participants:
+                participant = dict(participant)
+                if not participant.get("merge"):
+                    continue
+                fact_id = participant["fact_id"]
+                payload = _l3_payload(facts[fact_id])
+                explicit_truth = participant.get("truth_status")
+                if explicit_truth is not None:
+                    payload["truth_status"] = explicit_truth
+                elif participant.get("preserve_truth_status"):
+                    existing = graph.get_fact(fact_id) or {}
+                    if "truth_status" in existing:
+                        payload["truth_status"] = existing["truth_status"]
+                graph.merge_fact(payload)
 
-        for edge in projection.get("edges") or []:
-            edge = dict(edge)
-            graph.add_edge(
-                edge["src"], edge["rel_type"], edge["dst"], dict(edge.get("props") or {})
-            )
+            for edge in projection.get("edges") or []:
+                edge = dict(edge)
+                graph.add_edge(
+                    edge["src"], edge["rel_type"], edge["dst"],
+                    dict(edge.get("props") or {}),
+                )
 
+        # This is a separate SQLite write. Commit the graph projection fence
+        # first so the decision journal update does not contend with itself.
         completed = mark_projection_result(decision_id, status="completed")
         return {
             "ok": True,

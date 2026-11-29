@@ -11,6 +11,7 @@ import os
 from typing import Any, Iterable, Mapping, Optional
 
 from core import review
+from core.contradiction_report import ConflictDisposition
 from core.curator_auth import (
     CuratorAction,
     CuratorLeaseRegistry,
@@ -153,6 +154,59 @@ def reject_as_principal(
     return {"authorized": True, **result}
 
 
+def supersede_as_principal(
+    principal: CuratorPrincipal,
+    old_fact_id: str,
+    new_fact: Mapping[str, Any],
+    *,
+    source_dependency_confirmed: bool,
+    reason: str,
+    requested_actor: Optional[str] = None,
+) -> dict[str, Any]:
+    """Authorize an explicit reformulation and invoke the durable review journal.
+
+    Unlike a conflict disposition, this action creates a fresh fact. The caller
+    must explicitly attest whether its new claim depends on exactly ``old_fact_id``.
+    """
+    normalized_old_id = _normalize_fact_id(old_fact_id)
+    if not isinstance(normalized_old_id, str) or not normalized_old_id:
+        raise ValueError("old_fact_id must be a non-empty string")
+    if not isinstance(new_fact, Mapping):
+        raise ValueError("new_fact must be an object")
+    normalized_new_fact = dict(new_fact)
+    new_id = _normalize_fact_id(normalized_new_fact.get("fact_id"))
+    if not isinstance(new_id, str) or not new_id:
+        raise ValueError("new_fact.fact_id must be a non-empty string")
+    if normalized_old_id == new_id:
+        raise ValueError("old_fact_id and new_fact.fact_id must be distinct")
+    if not isinstance(source_dependency_confirmed, bool):
+        raise ValueError("source_dependency_confirmed must be a boolean")
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("reason must be a non-empty string")
+    reason_value = reason.strip()
+    if len(reason_value) > 500:
+        raise ValueError("reason must be at most 500 characters")
+
+    auth = authorize_conflict_decision(
+        principal,
+        actor=requested_actor,
+        disposition=ConflictDisposition.SUPERSEDE,
+        candidate_fact_id=new_id,
+        target_fact_ids=(normalized_old_id,),
+    )
+    if not auth.allowed:
+        return _authorization_denied(auth)
+
+    result = review.supersede(
+        normalized_old_id,
+        normalized_new_fact,
+        actor=principal.actor_id,
+        reason=reason_value,
+        source_dependency_confirmed=source_dependency_confirmed,
+    )
+    return {"authorized": True, **result}
+
+
 def resolve_conflict_as_principal(
     principal: CuratorPrincipal,
     fact_id: str,
@@ -234,5 +288,6 @@ __all__ = [
     "principal_from_environment",
     "reject_as_principal",
     "resolve_conflict_as_principal",
+    "supersede_as_principal",
     "synthetic_local_admin_principal",
 ]

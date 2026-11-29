@@ -16,6 +16,22 @@ Cross-process L0 revalidation (#505, PR #507; present only in versions containin
 - `tests/test_l0_cross_process_restrict.py` — restriction committed by another OS process, as seen by a running reader through `memory.get_fact()`, MCP, strict ask and HTTP review/evidence paths;
 - `tests/test_cross_process_write_races.py` — `update_fact()` revision CAS and `review.approve()` against a write committed by a real second process.
 
+### Proposed Issue #504 lineage path — UNMERGED
+
+Branch `fix/crystal-issue-504-lineage-cascade`, based on
+`d511793fa6750fb7afcf0703bd279a5c3294017f`. This is not current-main truth;
+the published PR head and hosted CI are the exact review checkpoint.
+
+- `core/conflict_surfaces.py` — authenticated `POST /review/supersede` request contract and principal dependency.
+- `core/curator_runtime.py` — capability/scope checks, principal-derived actor, source preconditions, and dispatch to `core.review.supersede()`.
+- `core/review.py`, `core/review_decision_store.py`, `core/review_projection.py` — resumable supersede operation, candidate-revision CAS tied to the exact Guardian/TruthGate snapshot, atomic SQLite decision/audit/lineage/projection-intent journal, and idempotent physical graph projection/retry. Projection holds the shared memory write lock and SQLite reservation from participant validation through graph writes so it serializes with erasure; journal completion is recorded after releasing the fence.
+- `core/memory.py` — content-free SQLite `fact_lineage`, immutable one-source binding, schema v7 legacy cascade-target snapshot, lookup, and durable descendants; `core/ingest.py` prevents late lineage assignment on repeat ingest.
+- `core/l3_graph.py`, `core/erasure.py`, `core/queue.py`, `core/pipeline.py` — legacy L3 target capture before node deletion, durable cascade traversal/outbox intent, versioned recovery work, and a fenced legacy `record_derivation()` path that rejects tombstoned endpoints.
+- `tests/test_issue504.py`, `tests/test_erasure.py`, `tests/test_api.py`, `tests/test_conflict_surfaces.py`, `tests/test_l3_graph.py` — schema/migration, retry/conflict, authorization, endpoint, cascade, tombstoned legacy endpoints, and failure-boundary coverage; `test_issue504_curator_projection_resumes_in_fresh_process` drains and retries the journal after a real child-process restart.
+- [`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md`](../design/ISSUE_504_CONFIRMED_LINEAGE.md) — proposed contract, alternatives, limitations, and recorded evidence.
+
+Only the authenticated, explicitly confirmed single-source supersede path registers new producer lineage. Ordinary conflict `SUPERSEDE` is not causal confirmation; lineage does not grant admission or Canon authority. Other producer paths and multi-source policy remain out of scope. The review decision journal atomically persists the operation, audit, L1 transitions, lineage and graph projection intent; the graph write is a separate retryable transaction, now tested across a real fresh-process restart. Synthetic regressions include a claim edit during Guardian, curator projection/erasure barriers, both legacy writer/erasure thread orderings, and refusal to write when either legacy endpoint is tombstoned. Cross-process race serialization is provided by SQLite `BEGIN IMMEDIATE`, but there is no dedicated process-level concurrent-race test. Draft PR #518 also addresses interrupted-cascade recovery and overlaps `core/erasure.py`; it declares `erasure_cascade_targets(parent_id, derived_id)`, while this candidate uses the same name with `source_fact_id`, `dependent_fact_id`, and `captured_at`. The schemas require migration/unification before integration or merge.
+
 ## 2. Read/query and admitted-memory retrieval
 
 **Start:** `core/canonical_view.py`, `core/trust_snapshot.py`, `core/query_pipeline.py`, `core/embedding.py`, `core/legacy_retrieval.py`, `core/rrf.py`.

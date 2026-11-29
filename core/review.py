@@ -9,6 +9,8 @@
 # content-light audit proof and durable L3 projection intent share one
 # transaction; the physically separate graph is updated idempotently afterwards.
 
+import hashlib
+import json
 import uuid
 import warnings
 from datetime import datetime, timezone
@@ -386,6 +388,277 @@ def approve(
     }
 
 
+def supersede(
+    old_fact_id: str,
+    new_fact: Dict[str, Any],
+    *,
+    actor: str,
+    reason: str,
+    source_dependency_confirmed: bool,
+) -> Dict[str, Any]:
+    """Apply one authenticated curator replacement through the durable journal.
+
+    The candidate is marked with a content-derived operation ID so a retry
+    after a pre-commit interruption can resume the same request. The final
+    SQLite transaction changes both ESM states, binds confirmed lineage,
+    appends audit proof, and stores the desired L3 projection together.
+    """
+    from core import memory
+
+    new_id = new_fact.get("fact_id") if isinstance(new_fact, dict) else None
+    if not isinstance(old_fact_id, str) or not old_fact_id:
+        raise ValueError("old_fact_id must be a non-empty string")
+    if not isinstance(new_id, str) or not new_id:
+        raise ValueError("new_fact.fact_id must be a non-empty string")
+    if old_fact_id == new_id:
+        raise ValueError("old_fact_id and new_fact.fact_id must be distinct")
+    if not isinstance(source_dependency_confirmed, bool):
+        raise ValueError("source_dependency_confirmed must be a boolean")
+    if not isinstance(actor, str) or not actor.strip():
+        raise ValueError("actor must be a non-empty string")
+    if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > 500:
+        raise ValueError("reason must be non-empty and at most 500 characters")
+
+    actor_value = actor.strip()
+    reason_value = reason.strip()
+    request_body = {
+        key: new_fact[key]
+        for key in sorted(new_fact)
+        if key != "epistemic_state"
+    }
+    request_json = json.dumps(
+        request_body, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, default=str,
+    )
+    request_fingerprint = hashlib.sha256(request_json.encode("utf-8")).hexdigest()
+    decision_id = make_decision_id(
+        event="curator_supersede",
+        fact_id=new_id,
+        expected_revision=0,
+        actor=actor_value,
+        reason=reason_value,
+        target_ids=(old_fact_id,),
+        material={
+            "request_fingerprint": request_fingerprint,
+            "source_dependency_confirmed": source_dependency_confirmed,
+        },
+    )
+
+    existing_decision = get_review_decision(decision_id)
+    if existing_decision is not None:
+        projected = project_review_decision(decision_id)
+        receipt = existing_decision.get("payload", {}).get("audit", {})
+        status = projected.get(
+            "projection_status", existing_decision["projection_status"]
+        )
+        return {
+            "found": True,
+            "superseded": True,
+            "fact_id": new_id,
+            "source_fact_id": old_fact_id,
+            "source_dependency_confirmed": source_dependency_confirmed,
+            "actor": actor_value,
+            "decision_id": decision_id,
+            "decision_recorded": True,
+            "audit_seq": receipt.get("seq"),
+            "projection_status": status,
+            "projection_completed": status == "completed",
+            "idempotent": True,
+        }
+
+    old = get_fact(old_fact_id)
+    if old is None:
+        return {"found": False, "fact_id": old_fact_id}
+    if old.get("restricted"):
+        return {
+            "found": True, "superseded": False,
+            "reason": "RESTRICTED_BY_POLICY",
+        }
+    if old.get("epistemic_state") != "Validated":
+        return {
+            "found": True, "superseded": False,
+            "reason": f"source is not Validated (state={old.get('epistemic_state')})",
+        }
+
+    candidate = get_fact(new_id)
+    if candidate is None:
+        metadata = dict(new_fact.get("metadata") or {})
+        metadata["curator_supersede_operation"] = decision_id
+        staged_fact = {
+            **new_fact,
+            "fact_id": new_id,
+            "epistemic_state": "Observed",
+            "metadata": metadata,
+        }
+        try:
+            memory.store_fact(staged_fact, expected_state=None)
+        except memory.IngestStateChangedError:
+            candidate = get_fact(new_id)
+            if (
+                candidate is None
+                or (candidate.get("metadata") or {}).get(
+                    "curator_supersede_operation"
+                ) != decision_id
+            ):
+                return {
+                    "found": True, "superseded": False,
+                    "reason": "replacement fact already exists",
+                }
+        candidate = get_fact(new_id)
+    elif (
+        candidate.get("epistemic_state") != "Observed"
+        or (candidate.get("metadata") or {}).get(
+            "curator_supersede_operation"
+        ) != decision_id
+    ):
+        return {
+            "found": True, "superseded": False,
+            "reason": "replacement fact already exists",
+        }
+
+    if candidate is None:
+        return {
+            "found": True, "superseded": False,
+            "reason": "replacement candidate disappeared",
+        }
+    # Admission applies to this exact content/revision, not merely to a fact ID
+    # that may be rewritten while the Guardian or TruthGate is running.
+    candidate_revision = int(candidate["revision"])
+    facts_pack = {
+        "facts": [candidate],
+        "query": candidate.get("claim", ""),
+        "total": 1,
+    }
+    trace = [{
+        "fact_id": new_id,
+        "source": candidate.get("source"),
+        "origin": "curator_supersede",
+        "epistemic_state": "Observed",
+        "confidence": candidate.get("confidence"),
+    }]
+    ok, gate_reason = guardian(facts_pack, trace)
+    if ok:
+        ok, gate_reason = truth_gate(facts_pack)
+    if not ok:
+        return {
+            "found": True, "superseded": False,
+            "reason": f"replacement rejected by TruthGate: {gate_reason}",
+            "decision_id": decision_id,
+        }
+
+    old = get_fact(old_fact_id)
+    candidate = get_fact(new_id)
+    if old is None or candidate is None:
+        return {
+            "found": True, "superseded": False,
+            "reason": "source or replacement changed before decision staging",
+            "decision_id": decision_id,
+        }
+    if candidate.get("epistemic_state") != "Observed":
+        return {
+            "found": True, "superseded": False,
+            "reason": "replacement candidate changed before decision staging",
+            "decision_id": decision_id,
+        }
+    if int(candidate.get("revision", -1)) != candidate_revision:
+        return {
+            "found": True, "superseded": False,
+            "reason": "replacement candidate revision changed after admission gates",
+            "decision_id": decision_id,
+        }
+
+    edge_at = datetime.now(timezone.utc).isoformat()
+    truth_status = _truth_status_for(
+        candidate.get("claim_type", "WORLD_FACT"), candidate.get("source_status")
+    )
+
+    def _projection(_partial: tuple[str, ...]) -> Dict[str, Any]:
+        edges = [{
+            "src": old_fact_id,
+            "rel_type": "SUPERSEDED_BY",
+            "dst": new_id,
+            "props": {"at": edge_at, "actor": actor_value},
+        }]
+        if source_dependency_confirmed:
+            edges.append({
+                "src": new_id,
+                "rel_type": "DERIVED_FROM",
+                "dst": old_fact_id,
+                "props": {"at": edge_at},
+            })
+        return {
+            "kind": "supersede",
+            "participants": [
+                {
+                    "fact_id": new_id,
+                    "required_state": "Validated",
+                    "merge": True,
+                    "truth_status": truth_status,
+                },
+                {
+                    "fact_id": old_fact_id,
+                    "required_state": "Deprecated",
+                    "merge": True,
+                    "preserve_truth_status": True,
+                },
+            ],
+            "edges": edges,
+        }
+
+    staged = stage_review_decision(
+        decision_id=decision_id,
+        fact_id=new_id,
+        expected_revision=candidate_revision,
+        expected_state="Observed",
+        candidate_path=("Validated",),
+        event="curator_supersede",
+        audit_detail={
+            "actor": actor_value,
+            "reason": reason_value,
+            "source_fact_id": old_fact_id,
+            "source_dependency_confirmed": source_dependency_confirmed,
+            "request_fingerprint": request_fingerprint,
+        },
+        projection_builder=_projection,
+        target_transitions=({
+            "fact_id": old_fact_id,
+            "expected_revision": int(old["revision"]),
+            "expected_state": "Validated",
+            "path": ("Contradicted", "Deprecated"),
+        },),
+        lineage_edge=(
+            {"derived_fact_id": new_id, "source_fact_id": old_fact_id}
+            if source_dependency_confirmed else None
+        ),
+    )
+    if not staged.get("ok"):
+        return {
+            "found": True, "superseded": False,
+            "reason": staged.get("reason", "curator decision was not staged"),
+            "decision_id": decision_id,
+        }
+
+    projected = project_review_decision(decision_id)
+    decision = get_review_decision(decision_id) or staged
+    audit_receipt = decision.get("payload", {}).get("audit", {})
+    status = projected.get("projection_status", decision.get("projection_status"))
+    return {
+        "found": True,
+        "superseded": True,
+        "fact_id": new_id,
+        "source_fact_id": old_fact_id,
+        "source_dependency_confirmed": source_dependency_confirmed,
+        "actor": actor_value,
+        "decision_id": decision_id,
+        "decision_recorded": True,
+        "audit_seq": audit_receipt.get("seq"),
+        "projection_status": status,
+        "projection_completed": status == "completed",
+        "projection_pending": status != "completed",
+        "idempotent": not bool(staged.get("created")),
+    }
+
+
 def resolve_conflict(
     fact_id: str,
     *,
@@ -643,6 +916,7 @@ _DECISION_EVENTS = {
     "review_conflict_coexist": "conflict_coexist",
     "review_conflict_contextualize": "conflict_contextualized",
     "review_conflict_supersede": "conflict_superseded",
+    "curator_supersede": "superseded",
 }
 
 
@@ -688,6 +962,11 @@ def decisions(
                     "target_ids": detail.get("target_ids"),
                     "partial_target_ids": detail.get("partial_target_ids"),
                 }
+            )
+        if "source_fact_id" in detail:
+            item["source_fact_id"] = detail["source_fact_id"]
+            item["source_dependency_confirmed"] = detail.get(
+                "source_dependency_confirmed", False
             )
         if include_claim:
             fact = get_fact(entry["fact_id"]) if entry["fact_id"] else None

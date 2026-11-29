@@ -13,30 +13,43 @@
 import hashlib
 import logging
 import re
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
+from core import (
+    adaptation,
+    contradiction,
+    immune,
+    metrics,
+    mosc,
+    neurogenesis,
+    pii,
+    salience,
+)
+from core.embedding import assert_compatible_embedder
+from core.ingest_identity import normalize_claim, normalized_ingest_id
+from core.l3_graph import get_l3_graph
 from core.memory import (
-    store_fact,
-    get_fact,
-    transition_esm_if_unchanged,
-    ClaimIdentityError,
-    TerminalStateError,
-    IngestStateChangedError,
     CLAIM_IDENTITY_LOCKED_STATES,
     INGEST_TERMINAL_STATES,
+    ClaimIdentityError,
+    ErasedFactError,
+    IngestStateChangedError,
+    LineageConflictError,
+    TerminalStateError,
+    bind_or_validate_fact_lineage,
+    get_fact,
+    get_fact_lineage,
+    project_fact_to_l3,
+    store_fact,
+    transition_esm_if_unchanged,
 )
-from core.l3_graph import get_l3_graph
-from core.embedding import assert_compatible_embedder
-from core.queue import get_outbox_queue
-from core.pipeline import guardian, truth_gate, _truth_status_for, _l3_payload
-from core.reconcile import record_occurrence, find_conflicts, REL_CONTRADICTS, _now
-from core.ingest_identity import normalize_claim, normalized_ingest_id
 from core.normalized_ingest_index import (
     rebuild_if_incomplete,
     resolve_validated_normalized_fact,
 )
-from core import (metrics, adaptation, pii, contradiction, immune,
-                  neurogenesis, salience, mosc)
+from core.pipeline import _truth_status_for, guardian, truth_gate
+from core.queue import get_outbox_queue
+from core.reconcile import REL_CONTRADICTS, _now, find_conflicts, record_occurrence
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -202,6 +215,7 @@ def ingest(
     episode: Optional[Dict[str, Any]] = None,
     source_status: Optional[str] = None,
     metadata: Optional[Dict[str, Any]] = None,
+    derived_from_fact_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Accept an utterance, classify it, run it through the gates, write it to L3.
@@ -213,6 +227,9 @@ def ingest(
     claim_type can be set explicitly (bypassing the classifier). source_status
     defaults to the classifier's verdict (USER_REPORTED for a user's message); an
     external loader (RFC0063 knowledge ingestion) overrides it, e.g. EXTERNAL.
+    `derived_from_fact_id` is a trusted internal producer contract; it is never
+    read from metadata/user fields. Recording the relation does not itself
+    admit or enqueue the fact for L3.
 
     significance: an explicit value always wins. When omitted (None) it is
     auto-derived from utterance salience (core/salience.py): ordinary text gets
@@ -282,6 +299,17 @@ def ingest(
                 "ordinary ingest cannot process a restricted fact",
             )
 
+    if prior is not None and derived_from_fact_id is not None:
+        if get_fact_lineage(fid) is None:
+            raise LineageConflictError(
+                f"fact '{fid}' already exists without lineage; repeat ingest "
+                "cannot assign provenance retroactively"
+            )
+        bind_or_validate_fact_lineage(
+            fid,
+            derived_from_fact_id,
+            enqueue_l3=prior.get("epistemic_state") == "Validated",
+        )
     # Exact-duplicate dedup (Variant B): a repeat of an already-Validated fact is
     # NOT independent evidence. It only records an occurrence (frequency) via
     # reconcile.record_occurrence — never confidence, truth_status or ESM. Genuine
@@ -337,6 +365,7 @@ def ingest(
     try:
         persisted_fact = store_fact(
             fact,
+            derived_from_fact_id=derived_from_fact_id,
             expected_state=expected_state,
             reject_terminal=True,
             return_persisted=True,
@@ -410,7 +439,9 @@ def ingest(
     # Passed the gates → attempt a claim-version-bound Validated promotion.
     # This short transaction re-checks the persisted identity, revision, state,
     # and gate inputs atomically; no SQLite write lock is held during the gates.
-    promoted_fact = transition_esm_if_unchanged(fact, "Validated")
+    promoted_fact = transition_esm_if_unchanged(
+        fact, "Validated", enqueue_l3=True
+    )
     if promoted_fact is None:
         adaptation.record_block()
         return {
@@ -433,16 +464,24 @@ def ingest(
     graph = get_l3_graph()
     # Guard against mixing embedders: merge puts the claim's vector into the store.
     assert_compatible_embedder(graph)
-    # We merge the persistent record (created_at/metadata) — otherwise SleepCycle
-    # will not find a reference timestamp for decay (see pipeline._l3_payload).
+    # L1 tombstone checks and the L3 node/lineage projection share one SQLite
+    # write reservation with erasure. If erase wins, this cannot resurrect L3.
     try:
-        graph.merge_fact(_l3_payload(fact))
+        project_fact_to_l3(
+            fid, graph, truth_status=_truth_status_for(ct, source_status)
+        )
+    except ErasedFactError as exc:
+        metrics.incr("ingest.blocked")
+        adaptation.record_block()
+        return {
+            "accepted": False,
+            "reason": f"fact was erased before L3 projection: {exc}",
+            "conflicts": conflicts,
+            "fact": fact,
+        }
     except Exception as exc:  # noqa: BLE001 — preserve post-gate recovery state
-        # Direct ingest and the main query pipeline share the same cross-store
-        # limitation: L1 and L3 have no transaction. Once the ESM transition has
-        # committed, an L3 failure must be recoverable rather than leaving a
-        # Validated/L3-missing fact with no repair record. Reuse the existing
-        # outbox; it remains a secondary-sync mechanism and grants no authority.
+        # Node and DERIVED_FROM edge share the persistent outbox retry. The L1
+        # lineage is already durable, so recovery can restore the edge too.
         get_outbox_queue().enqueue(fid)
         metrics.incr("ingest.blocked")
         adaptation.record_block()

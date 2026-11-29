@@ -18,26 +18,50 @@
 import logging
 import math
 from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
-from core.trace import build_trace, promote_trace, format_trace
-from core.memory import (
-    store_fact, get_fact, _repair_fact_from_canon,
-    transition_esm, ESM_TRANSITIONS, l3_secondary_sync_admissible,
-    DEFAULT_SOURCE_STATUS, CLAIM_TYPES, SOURCE_STATUSES,
-)
-from core.queue import get_outbox_queue
-from core.l3_graph import get_l3_graph
-from core.embedding import get_embedder, cosine, assert_compatible_embedder
-from core.retrieval_config import get_retrieval_config
-from core.generation import get_generator
-from core.canonical_view import project_canonical, _in, _normalize_restricted_bit
-from core.rrf import rrf_fuse
-from core import metrics, adaptation
+from typing import Any, Dict, List, Optional
 
+from core import adaptation, metrics
 from core.applicability import (
-    FIELDS as _PERSISTED_APPLICABILITY_FIELDS, embed as _embed_applicability_in_metadata,
-    lift as _lift_applicability, select as select_applicability, declarations, request_error,
+    FIELDS as _PERSISTED_APPLICABILITY_FIELDS,
 )
+from core.applicability import (
+    declarations,
+    request_error,
+)
+from core.applicability import (
+    embed as _embed_applicability_in_metadata,
+)
+from core.applicability import (
+    lift as _lift_applicability,
+)
+from core.applicability import (
+    select as select_applicability,
+)
+from core.canonical_view import _in, _normalize_restricted_bit, project_canonical
+from core.embedding import assert_compatible_embedder, cosine, get_embedder
+from core.generation import get_generator
+from core.l3_graph import get_l3_graph
+from core.memory import (
+    CLAIM_TYPES,
+    DEFAULT_SOURCE_STATUS,
+    ESM_TRANSITIONS,
+    SOURCE_STATUSES,
+    ErasedFactError,
+    LineageProjectionPending,
+    _repair_fact_from_canon,
+    ack_l3_write,
+    get_fact,
+    get_tombstone,
+    l3_secondary_sync_admissible,
+    pending_l3_write_entries,
+    project_fact_to_l3,
+    store_fact,
+    transition_esm,
+)
+from core.queue import SqliteOutboxQueue, get_outbox_queue
+from core.retrieval_config import get_retrieval_config
+from core.rrf import rrf_fuse
+from core.trace import build_trace, format_trace, promote_trace
 
 logger = logging.getLogger(__name__)
 
@@ -1190,37 +1214,95 @@ def _l3_payload(fact: Dict[str, Any]) -> Dict[str, Any]:
 
 def drain_l3_outbox(graph=None) -> int:
     """
-    Re-merge into L3 the facts whose write to the canon previously failed (self-heal).
+    Retry durable L3 projection and erasure-cleanup work (self-heal).
 
-    L3 and SQLite do not share a transaction: on a merge failure a fact stays Validated in
-    SQLite but without a node in the graph (see enqueue in run()). Here we idempotently
-    retry the MERGE for the queue and remove the successful ones. If the backend is still
-    unavailable — we leave it in the queue and stop trying until next time.
-    Returns the number of successfully re-merged facts.
+    L3 and SQLite do not share a transaction. Live facts are idempotently projected;
+    tombstoned IDs are physically removed from L3. Failed backend operations remain
+    queued for the next drain. Returns the number of successfully re-projected facts.
     """
     graph = graph or get_l3_graph()
     queue = get_outbox_queue()
     healed = 0
-    for fid in queue.pending():
+    # SQLite is the transactional source of truth for versioned intents. Redis
+    # may additionally contain legacy wake-up hints without a local L1 token.
+    durable = pending_l3_write_entries()
+    durable_ids = {item["fact_id"] for item in durable}
+    pending = [
+        (item["fact_id"], item["work_id"], bool(item["cascade"]))
+        for item in durable
+    ]
+    if not isinstance(queue, SqliteOutboxQueue):
+        pending.extend(
+            (fact_id, None, False)
+            for fact_id in queue.pending()
+            if fact_id not in durable_ids
+        )
+
+    def clear(fid, work_id):
+        if work_id is not None:
+            ack_l3_write(fid, work_id)
+            queue.clear(fid, work_id)
+        elif not isinstance(queue, SqliteOutboxQueue):
+            # Redis-only legacy hint: never issue an unversioned SQLite delete.
+            queue.clear(fid)
+
+    for fid, work_id, cascade in pending:
+        if get_tombstone(fid) is not None:
+            try:
+                from core.erasure import erase_fact
+                erase_fact(
+                    fid, reason="outbox_recovery", actor="outbox", cascade=cascade
+                )
+            except Exception as e:  # noqa: BLE001 — retain cleanup intent
+                logger.warning(
+                    "drain_l3_outbox: erasure cleanup for %s is still waiting (%s)",
+                    fid, type(e).__name__)
+                continue
+            continue
         fact = get_fact(fid)
         if fact is None:
-            queue.clear(fid)  # the fact vanished from SQLite — drop the stale entry
+            clear(fid, work_id)  # the fact vanished from SQLite — drop stale work
             continue
         if not l3_secondary_sync_admissible(
             fact,
             graph=graph,
             allow_missing_validated_recovery=True,
         ):
-            queue.clear(fid)  # outbox is for post-gate recovery only
+            clear(fid, work_id)  # outbox is for post-gate recovery only
             continue
-        fact["truth_status"] = _truth_status_for(fact.get("claim_type", "WORLD_FACT"), fact.get("source_status"))
+        truth_status = _truth_status_for(
+            fact.get("claim_type", "WORLD_FACT"), fact.get("source_status"))
         try:
-            graph.merge_fact(_l3_payload(fact))
-        except Exception as e:  # noqa: BLE001 — backend still unavailable, do not lose the queue
+            project_fact_to_l3(
+                fid, graph, truth_status=truth_status, outbox_work_id=work_id
+            )
+        except ErasedFactError:
+            # Erasure may have installed its cleanup intent while this drain
+            # was starting a projection. Finish the idempotent physical delete
+            # before clearing that shared outbox row.
+            if get_tombstone(fid) is not None:
+                try:
+                    from core.erasure import erase_fact
+                    erase_fact(
+                        fid, reason="outbox_recovery", actor="outbox",
+                        cascade=cascade,
+                    )
+                except Exception as e:  # noqa: BLE001 — retain cleanup intent
+                    logger.warning(
+                        "drain_l3_outbox: erasure cleanup for %s is still waiting (%s)",
+                        fid, type(e).__name__)
+                    continue
+            else:
+                clear(fid, work_id)
+            continue
+        except LineageProjectionPending as e:
+            logger.info("drain_l3_outbox: %s waits for source projection (%s)", fid, e)
+            continue
+        except Exception as e:  # noqa: BLE001 — backend still unavailable, retain queue
             logger.warning(
                 "drain_l3_outbox: %s is still waiting (%s)", fid, type(e).__name__)
             break
-        queue.clear(fid)
+        clear(fid, work_id)
         healed += 1
     return healed
 
@@ -1363,14 +1445,17 @@ def run(query: str, episode: Optional[Dict[str, Any]] = None, *,
             # The only entry into L3: the canonical MERGE strictly after the TruthGate.
             # We merge the persistent record (created_at/metadata → for SleepCycle),
             # not the transient fact with _score (see _l3_payload).
-            graph.merge_fact(_l3_payload(fact))
+            project_fact_to_l3(
+                fact["fact_id"], graph, truth_status=fact["truth_status"])
     except Exception as e:  # noqa: BLE001 — an L3 failure must not crash the pipeline
         logger.error("L3 promotion failed: %s", e)
         adaptation.record_block()
-        # We put the failed facts into the outbox — they will be re-merged on the next access.
+        # Do not enqueue work for IDs already fenced by erasure; other still-live
+        # facts retain the existing outbox recovery behavior.
         queue = get_outbox_queue()
         for f in facts_pack["facts"]:
-            queue.enqueue(f["fact_id"])
+            if get_tombstone(f["fact_id"]) is None:
+                queue.enqueue(f["fact_id"])
         return _blocked(f"L3 promotion failed: {e}", query, facts_pack, trace)
 
     promote_trace(trace, "Validated")
