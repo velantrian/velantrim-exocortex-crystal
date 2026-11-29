@@ -583,7 +583,7 @@
       }
     },
     "localized_readmes": "all_nine_supported_locales_in_progress_post_519_draft_refresh",
-    "localized_readme_source_checkpoint": "b663aa8eeb78569337b2353f0462fe230ea913cf",
+    "localized_readme_source_checkpoint": "51c205fe048fd69d39fcd47b43e042a50de432bc",
     "full_parity_current_locales": [],
     "full_parity_in_progress_locales": [
       "ar",
@@ -705,7 +705,8 @@
       "native_speaker_certification": false,
       "arabic_rtl_rendered": false,
       "historical_inline_markers_are_current_proof": false,
-      "runtime_tests_run_in_reconciliation": false,
+      "runtime_tests_run_in_reconciliation": true,
+      "local_runtime_suite_run_in_reconciliation": false,
       "independent_acceptance_discrepancy": "UNRESOLVED: 142 passed + 3 scenario failures; names/logs unavailable",
       "pr_518_schema_conflict": "erasure_cascade_targets(parent_id, derived_id) conflicts with merged (source_fact_id, dependent_fact_id, captured_at)",
       "notes": "Current overlay for this documentation draft; live GitHub remains authoritative for PR state and current branch head."

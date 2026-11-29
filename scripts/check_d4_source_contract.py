@@ -297,14 +297,15 @@ def main() -> int:
     )
 
     ledger = (ROOT / "docs/TRANSLATION_STATUS.md").read_text(encoding="utf-8")
+    # These D4/D5 entries are immutable historical checkpoints; the current overlay is IN_PROGRESS.
     require(
         "translation ledger",
         ledger,
         (
-            "## D4 — project / grant / glossary",
+            "## Historical D4 — project / grant / glossary",
             "D4 Reader-dependent detail translations are `CURRENT` in all nine supported locales",
             "No supported Reader-dependent locale pack remains `REFRESH_NEEDED`",
-            "## D5 — extended reference corpus",
+            "## Historical D5 — extended reference corpus",
         ),
         errors,
     )

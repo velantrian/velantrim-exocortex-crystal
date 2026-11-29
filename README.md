@@ -84,9 +84,7 @@ This map answers **what conceptual domains exist**. The important distinction is
                  proposal                    │          authorization
 ```
 
-A retrieval score, model label or typed suspicion may help inspection. None of them owns the right to mutate trusted state.
-
-Admission and read authority are separate: physical L3 is not strict Canon. `TrustSnapshot` reconciles current records and `CanonicalView` selects trusted grounding; discovery, a stored node or a historic verdict cannot bypass these checks.
+A retrieval score, model label or typed suspicion cannot mutate trusted state; physical L3 is not strict Canon, and `TrustSnapshot` / `CanonicalView` reconcile current records rather than allowing discovery, a stored node or a historic verdict to bypass read authority.
 
 ## 🌳 Project tree
 
@@ -154,24 +152,14 @@ The topology is intentionally asymmetric: discovery can generate candidates, but
 | 🤖 Dedicated/full autonomous Reader | ❌ **Not implemented** | bounded Reader layers exist; no full autonomous Reader core |
 
 ### 🧩 Post-V1 implemented boundaries
-
-Reader Product Bridge v0.1 and the local UTF-8 text/Markdown and PDF source bridges v0.1 are implemented bounded post-V1 read-side components (#455, #457, #458). They prepare or execute caller-supplied bounded Reader inspection before admission; they do not authorize semantic/model execution, evidence admission, Canon writes, or production use.
-
-For public factual answer grounding, a `VERIFIED` fact must retain qualifying replayable evidence bound to the exact `TrustSnapshot`-resolved claim (#464). A matching fact ID, historical verdict or sealed receipt is not enough; loss of current support does not prove falsity. This is a read-authority condition, not a new admission or a rewrite of historical decisions.
-
-For bounded memory-lifecycle fixes and unresolved risks, see [Current Status](./docs/STATUS.md) and [Safety, Privacy and Failure Boundaries](./docs/SAFETY_PRIVACY_AND_FAILURES.md).
-
-For exact implementation flags and current verification evidence, use [Implementation Status](./docs/IMPLEMENTATION_STATUS.md), [Current Status](./docs/STATUS.md), [TEST_REPORT](./TEST_REPORT.md) and the [machine-readable implementation manifest](./docs/status/implementation-manifest.json).
+Reader Product Bridge v0.1 and local UTF-8 text/Markdown/PDF source bridges (#455/#457/#458) are bounded post-V1 read paths for caller-supplied inspection before admission, not semantic/model, admission, Canon-write or production authority. A public factual `VERIFIED` answer requires qualifying replayable evidence bound to the exact `TrustSnapshot`-resolved claim (#464); a fact ID, historical verdict or sealed receipt alone is insufficient, loss of support does not prove falsity, and this read-authority rule neither admits new evidence nor rewrites past decisions. For lifecycle risks, implementation flags and verification, see [Current Status](./docs/STATUS.md), [Safety, Privacy and Failure Boundaries](./docs/SAFETY_PRIVACY_AND_FAILURES.md), [Implementation Status](./docs/IMPLEMENTATION_STATUS.md), [TEST_REPORT](./TEST_REPORT.md) and the [implementation manifest](./docs/status/implementation-manifest.json).
 
 ### 🧭 RC-6 compatibility note
 
 **RC-6** builds bounded working sets while preserving **direct RC-4 leaf provenance**. Any summary is only a **caller-supplied `SUMMARY`**; working-set coverage is not comprehension proof, and **RC-7** remains the explicit cross-document candidate layer above that boundary.
 
 ### 🧬 Confirmed lineage and bounded erasure (PR #519)
-
-On [`main@b663aa8eeb78569337b2353f0462fe230ea913cf`](https://github.com/velantrian/velantrim-exocortex-crystal/pull/519), PR #519 is merged and Issue #504 is closed. SQLite schema v7 stores content-free lineage and `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)` snapshots. Lineage is recorded only when an authenticated curator explicitly confirms one source on the supported supersede path; an ordinary conflict `SUPERSEDE` is not causal proof. A cascade can resume from durable recorded IDs, including captured legacy L3-only targets, but lineage coverage across producers and multi-source lineage remain unproven. Recovery is not a new admission.
-
-This is not global deletion of backups, exports, remote/provider copies or independent databases; it does not prove legal/GDPR compliance, distributed atomicity/exactly-once, or automatic re-formation/re-ingest of erased knowledge. Draft PR #518 still has a conflicting `erasure_cascade_targets(parent_id, derived_id)` schema; do not combine it without a separate schema migration/unification review. The supplied historical independent-acceptance discrepancy (`142 passed + 3 scenario failures`) remains unresolved and was not rerun here. Exact-main hosted CI run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9; it is not a local test run.
+On [main@b663aa8eeb78569337b2353f0462fe230ea913cf](https://github.com/velantrian/velantrim-exocortex-crystal/commit/b663aa8eeb78569337b2353f0462fe230ea913cf), [PR #519](https://github.com/velantrian/velantrim-exocortex-crystal/pull/519) is merged and Issue #504 is closed. SQLite schema v7 records content-free one-source lineage only after authenticated curator confirmation on the supported supersede path, plus durable `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)` IDs; ordinary conflict `SUPERSEDE` is not causal proof. Recovery is limited to recorded targets (including captured legacy L3-only targets) and is not a new admission; producer-path coverage and multi-source lineage remain unproven. This does not establish global deletion of backups/exports/remote copies, distributed atomicity/exactly-once, automatic re-formation/re-ingest, or GDPR/legal compliance. The historical independent-acceptance discrepancy (`142 passed + 3 scenario failures`) remains unresolved and was not rerun. Draft [PR #518](https://github.com/velantrian/velantrim-exocortex-crystal/pull/518) has a conflicting same-name `erasure_cascade_targets(parent_id, derived_id)` schema; do not combine without migration/unification review. Existing exact-main CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9; it is not a local test run.
 
 ## 🛡️ Authority firewall
 
@@ -361,11 +349,7 @@ For live repository HEAD, open PRs/issues and latest CI, resolve GitHub directly
 
 ## 🌍 Localization
 
-English is the primary source language. Localized README/detail surfaces are tied to the source checkpoints recorded in [Translation Status](./docs/TRANSLATION_STATUS.md). A useful older translation must not be mistaken for newer English implementation truth.
-
-The 2026-11-29 source-first reconciliation updates the root README and every existing D1–D5 document in the nine supported locales against `main@b663aa8eeb78569337b2353f0462fe230ea913cf`. Its status is `IN_PROGRESS` while this documentation Draft PR is unmerged. Historical inline `CURRENT` markers and source hashes remain provenance only. No native-speaker certification was performed; Arabic RTL rendering remains unverified. The earlier grant-only reconciliation remains a separate historical update and did not advance the full technical checkpoint.
-
-<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+English is the primary source; older translations and inline markers are not current technical truth. Draft PR #520 (`OPEN / DRAFT / UNMERGED`) contains a source-first refresh of the root README and all 11 existing D1–D5 documents in each of the nine locale packs (`ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`) against `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; all ten language scopes remain `IN_PROGRESS`, with old `CURRENT` markers and hashes retained as provenance only. No native-speaker certification or Arabic RTL rendering was performed. See [Translation Status](./docs/TRANSLATION_STATUS.md). <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 
 ## 🤝 Contributing and license
 

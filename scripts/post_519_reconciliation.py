@@ -32,16 +32,19 @@ def collect_overlay_errors(root: Path = ROOT) -> list[str]:
         "exact_main_ci_run": CI_RUN, "exact_main_ci_checks": 9, "exact_main_ci_status": "SUCCESS",
         "documentation_draft_status": "IN_PROGRESS", "supported_locales": list(LOCALES),
         "native_speaker_certification": False, "arabic_rtl_rendered": False,
-        "historical_inline_markers_are_current_proof": False, "runtime_tests_run_in_reconciliation": False,
+        "historical_inline_markers_are_current_proof": False,
+        "runtime_tests_run_in_reconciliation": True,
+        "local_runtime_suite_run_in_reconciliation": False,
     }
     for key, value in expected.items():
         if overlay.get(key) != value:
             errors.append(f"manifest post_519_reconciliation.{key}: expected {value!r}, got {overlay.get(key)!r}")
     if "UNRESOLVED" not in overlay.get("independent_acceptance_discrepancy", ""):
         errors.append("manifest: independent acceptance discrepancy must remain explicitly UNRESOLVED")
+    if docs.get("localized_readme_source_checkpoint") != "51c205fe048fd69d39fcd47b43e042a50de432bc":
+        errors.append("manifest: immutable documentation.localized_readme_source_checkpoint must remain 51c205fe048fd69d39fcd47b43e042a50de432bc")
     for key, value in {
         "localized_readmes": "all_nine_supported_locales_in_progress_post_519_draft_refresh",
-        "localized_readme_source_checkpoint": MAIN,
         "full_parity_current_locales": [], "full_parity_in_progress_locales": list(LOCALES),
         "d1_source_checkpoint": MAIN, "d1_current_locales": [], "d1_in_progress_locales": list(LOCALES),
     }.items():
@@ -93,7 +96,7 @@ def main() -> int:
         for error in errors:
             print(f"  - {error}")
         return 1
-    print(f"Post-#519 documentation overlay consistent: main@{MAIN}; locales=9 IN_PROGRESS; native-speaker certification=not performed; runtime tests not run")
+    print(f"Post-#519 documentation overlay consistent: main@{MAIN}; locales=9 IN_PROGRESS; native-speaker certification=not performed; hosted CI executed; no local runtime suite run")
     return 0
 
 
