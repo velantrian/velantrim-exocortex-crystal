@@ -424,6 +424,13 @@ exact GitHub commit / CI evidence
 - [Current Status](./docs/zh-CN/STATUS.md) — 当前中文实现状态
 - [TEST_REPORT](./TEST_REPORT.md) — verification evidence
 - [Reviewer Guide](./docs/zh-CN/REVIEWER_GUIDE.md) — 中文验证流程
+- [Quickstart](./docs/zh-CN/QUICKSTART.md) — 快速开始
+- [Implementation Status](./docs/zh-CN/IMPLEMENTATION_STATUS.md) — 实现状态
+- [Safety, Privacy and Failures](./docs/zh-CN/SAFETY_PRIVACY_AND_FAILURES.md) — 安全、隐私与故障
+- [Storage and Authority Boundaries](./docs/zh-CN/STORAGE_AND_AUTHORITY_BOUNDARIES.md) — 存储与权限边界
+- [Grant Overview](./docs/zh-CN/GRANT_OVERVIEW.md) — 资助概览
+- [Glossary](./docs/zh-CN/GLOSSARY.md) — 术语表
+- [Extended Reference Guide](./docs/zh-CN/EXTENDED_REFERENCE_GUIDE.md) — 扩展参考指南
 - [Localization policy](./docs/LOCALIZATION_POLICY.md)
 - [Translation status](./docs/TRANSLATION_STATUS.md)
 

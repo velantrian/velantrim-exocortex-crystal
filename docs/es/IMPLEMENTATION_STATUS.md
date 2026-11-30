@@ -1,9 +1,15 @@
 <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 
 
-## Overlay de estado post-#519 — IN_PROGRESS
+## Estado de publicación actual — 2026-11-30
 
-**Fuente técnica actual:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 está merged y Issue #504 está cerrado en esa fuente. Esta reconciliación documental permanece `IN_PROGRESS`; la revisión editorial está pendiente, no se realizó native-speaker review y no se ejecutó render RTL de Arabic. Los marcadores `CURRENT` y hashes anteriores se conservan únicamente como provenance histórica de sus checkpoints.
+`main@383926ec7981462e60bad62c8334f1d5a5ede4e0` incluye PR #520 (`MERGED`; HEAD final `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741`). El CI hosted post-merge [46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) completó 9/9 `SUCCESS`.
+
+La publicación no equivale a certificación editorial: los diez ámbitos de idioma siguen `IN_PROGRESS`; no se realizó native-speaker certification; la revisión visual RTL/bidi de Arabic es `NOT TESTED`. La discrepancia histórica `142 passed + 3 scenario failures` sigue `UNRESOLVED`. No se ejecutó el runtime suite local en esta tarea documental.
+
+## Registro histórico post-#519 — checkpoint 2026-11-29
+
+**Fuente técnica del checkpoint histórico:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 está merged y Issue #504 está cerrado en esa fuente. El checkpoint conserva la reconciliación documental `IN_PROGRESS`; la revisión editorial sigue pendiente y no equivale a native-speaker review ni a render RTL de Arabic. Los marcadores `CURRENT` y hashes anteriores se conservan únicamente como provenance histórica de sus checkpoints.
 
 El contrato vigente es SQLite schema v7 con `fact_lineage(derived_fact_id, source_fact_id, created_at)` y `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`, ambos content-free. La lineage solo se crea en la ruta autenticada de curator supersede cuando se confirma explícitamente exactamente un source; el conflicto ordinario `SUPERSEDE` no demuestra causalidad. La cobertura de producer paths no está demostrada y multi-source no está soportado. La continuación/recuperación bounded usa lineage durable L1 y los IDs capturados de targets legacy L3-only; recovery no es new admission. La proyección física L3 es separada y no es una distributed transaction.
 
@@ -44,6 +50,9 @@ reader_core_rc5_relation_candidates    = true
 reader_core_rc6_long_context_strategy  = true
 reader_core_rc7_cross_document_links   = true
 reader_rc9_lexical_candidate_discovery = true
+bounded_reader_product_bridge_v0_1     = true
+reader_file_source_v0_1                = true
+reader_pdf_source_v0_1                 = true
 dedicated_reader_core                  = false
 semantic_hybrid_reader_runtime         = false
 rrtic_runtime_authorization            = false
@@ -60,6 +69,10 @@ nli_reader_runtime_filter              = false
 | RC-6 bounded long-context strategy | **IMPLEMENTED** | `core/reader_long_context.py` |
 | RC-7 explicit cross-document candidate links | **IMPLEMENTED** | `core/reader_cross_document.py` |
 | RC-9 lexical candidate discovery | **IMPLEMENTED** | `core/reader_lexical_discovery.py` |
+| Reader Product Bridge v0.1 | **IMPLEMENTED / POST-V1 / NOT PRODUCTION-AUTHORIZED** | `core/reader_product_bridge.py` |
+| Local file Reader source v0.1 | **IMPLEMENTED / POST-V1 / PRE-ADMISSION** | `core/reader_file_source.py` |
+| Local PDF Reader source v0.1 | **IMPLEMENTED / POST-V1 / PRE-ADMISSION** | `core/reader_pdf_source.py` |
+| Public current-evidence standing / exact resolved-claim binding | **IMPLEMENTED** | `core/query_pipeline.py`, `core/evidence.py` |
 | Dedicated/full autonomous Reader | **NOT IMPLEMENTED** | `dedicated_reader_core=false` |
 | Semantic/hybrid Reader runtime | **NOT AUTHORIZED / NOT IMPLEMENTED** | — |
 | Reader FTS / ANN / vector DB | **NOT AUTHORIZED / NOT IMPLEMENTED** | — |

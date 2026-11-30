@@ -4,8 +4,15 @@
 
 **Historical status record date:** 2026-08-08\
 
-**Current merged code source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf` · PR #519 merged · Issue #504 closed
-**Exact-main hosted CI:** [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), 9/9 SUCCESS (not a new local run).
+**Historical post-#519 technical checkpoint:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf` · PR #519 merged · Issue #504 closed at that checkpoint
+**Historical exact-main hosted CI:** [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), 9/9 SUCCESS (retained hosted evidence, not the current main run).
+
+## Current publication checkpoint — 2026-11-30
+
+Current GitHub `main` is `383926ec7981462e60bad62c8334f1d5a5ede4e0`; PR #520 is `MERGED` (final PR head `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741`). Exact-main post-merge hosted CI [46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) completed 9/9 `SUCCESS`; this is hosted evidence, not a local run.
+
+All ten language scopes remain `IN_PROGRESS`; native-speaker certification was not performed; Arabic RTL/bidi visual review is `NOT TESTED`; the historical `142 passed + 3 scenario failures` discrepancy remains `UNRESOLVED`. No local runtime suite was run for this documentation-only task.
+
 **Audience:** users, reviewers and operators who need one stable safety-oriented overview.  
 **Detailed sources:** [`SECURITY.md`](../SECURITY.md), [`PRIVACY.md`](../PRIVACY.md),
 [`GDPR.md`](../GDPR.md), [`FAILURE_MODES.md`](./FAILURE_MODES.md) and the

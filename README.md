@@ -349,7 +349,17 @@ For live repository HEAD, open PRs/issues and latest CI, resolve GitHub directly
 
 ## 🌍 Localization
 
-English is the primary source; older translations and inline markers are not current technical truth. [PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520) records a source-first refresh of the root README and all 11 existing D1–D5 documents in each of the nine locale packs (`ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`) against `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; all ten language scopes remain `IN_PROGRESS` for editorial review, with old `CURRENT` markers and hashes retained as provenance only. No native-speaker certification or Arabic RTL rendering was performed. See [Translation Status](./docs/TRANSLATION_STATUS.md). <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+Historical post-#519 checkpoint (2026-11-29): English is the primary source; [PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520) records a source-first refresh of the root README and all 11 existing D1–D5 documents in each of the nine locale packs (`ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`) against `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; all ten language scopes remain `IN_PROGRESS` for editorial review, with old `CURRENT` markers and hashes retained as provenance only. No native-speaker certification or Arabic RTL rendering was performed. See [Translation Status](./docs/TRANSLATION_STATUS.md). <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+### Current post-#520 publication checkpoint — 2026-11-30
+
+- **Current base:** `main@383926ec7981462e60bad62c8334f1d5a5ede4e0`.
+- **PR #520:** MERGED; final PR HEAD `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741`. Exact-main [post-merge CI run 46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) completed **9/9 SUCCESS**.
+- **Status distinction:** the documentation is published; English and all nine locale packs remain `IN_PROGRESS` for editorial review. No native-speaker certification was performed; Arabic RTL/bidi visual review is `NOT TESTED`.
+- **Test distinction:** hosted CI includes the repository's test jobs; no local runtime suite was run for this documentation finalization.
+- **Historical evidence:** `142 passed + 3 scenario failures` remains `UNRESOLVED`; it was not rerun or reclassified.
+- **Boundaries:** this documentation work changes no runtime, SQLite schema, ESM, Guardian, TruthGate, Canon, or security/CI gate. PR #519 remains limited to explicit one-source lineage and bounded recovery; complete erasure, distributed atomicity, and GDPR compliance are not claimed.
+
 
 ## 🤝 Contributing and license
 

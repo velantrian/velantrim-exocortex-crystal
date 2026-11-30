@@ -2,7 +2,7 @@
 
 > **حالة reconciliation الحالية:** `IN_PROGRESS` إلى حين اكتمال المراجعة اللغوية المستقلة. marker و`CURRENT`/SHA القديمة أدناه provenance تاريخية فقط، ولا تمثل freshness حالية. لم يُنفّذ RTL render للعربية، ولا تُدّعى native-speaker certification.
 
-##
+## حالة المراجعة الحالية
 
 ### الحالة المصدرية الحالية وV1/post-V1
 
