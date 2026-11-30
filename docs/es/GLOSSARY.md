@@ -1,3 +1,9 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+
+## Estado actual post-#519
+
+Este documento está `IN_PROGRESS`; revisión editorial pendiente, sin native-speaker certification y sin render RTL de Arabic. La fuente vigente es `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, con PR #519 merged e Issue #504 cerrado. Véase [Current Status](./STATUS.md) para los límites técnicos y la provenance histórica de los markers anteriores.
 <!-- translation-source: docs/GLOSSARY.md@51c205fe048fd69d39fcd47b43e042a50de432bc -->
 <!-- translation-status: CURRENT -->
 <!-- historical-translation-source: docs/GLOSSARY.md@151b41c680190f7f3de729bf63e8e80a9d2285ce -->
@@ -115,6 +121,26 @@ repetition across sources != corroboration
 **Native-speaker editorial certification** — revisión lingüística humana independiente; su existencia no se implica por tener una traducción.
 
 Historical Spanish glossary source: `151b41c680190f7f3de729bf63e8e80a9d2285ce`. Current Spanish refresh audit source: `main@bbe6b0d3d90d80b3c669ddab5fc56aa1bfe419eb`.
+
+
+## Términos post-#519
+
+**content-free lineage** — registro de IDs y timestamps sin contenido de claims; en schema v7, `fact_lineage(derived_fact_id, source_fact_id, created_at)`.
+
+**erasure_cascade_targets** — snapshot content-free de objetivos de cascada con `source_fact_id`, `dependent_fact_id` y `captured_at`; no es prueba de causalidad por sí solo.
+
+**authenticated curator supersede path** — ruta en la que un curator autenticado confirma explícitamente exactamente una source; es la única base indicada aquí para crear lineage.
+
+**ordinary conflict SUPERSEDE** — conflicto normal que no demuestra causalidad.
+
+**recovery** — continuación bounded de una cascada desde IDs durables; `recovery != new admission`.
+
+**producer-path completeness** — cobertura de todas las rutas que producen facts; no está demostrada. **Multi-source lineage** tampoco está soportada.
+
+**PR #518** — Draft separado con el esquema incompatible `erasure_cascade_targets(parent_id, derived_id)`; no debe combinarse sin migración revisada.
+
+**Historical acceptance discrepancy** — `142 passed + 3 scenario failures`, estado `UNRESOLVED`; no es un nuevo run ni está refutado.
+
 ### NLnet grant-only update
 
 > Grant-only update; the full translation checkpoint remains historical and is not being declared newly current.

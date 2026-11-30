@@ -106,7 +106,7 @@ remain English when a translated explanation links to the authoritative evidence
 Every tracked translation uses one of:
 
 - `CURRENT` — reviewed against the recorded English source checkpoint;
-- `IN_PROGRESS` — active work exists but has not merged;
+- `IN_PROGRESS` — active work or required editorial review is ongoing, regardless of publication;
 - `REFRESH_NEEDED` — a translation exists but facts or structure lag;
 - `ORIENTATION_ONLY` — temporary safe navigation pending a full translation;
 - `NOT_STARTED` — no maintained translation yet;
@@ -114,6 +114,10 @@ Every tracked translation uses one of:
 
 All nine root README translations become `CURRENT` with the merge of PR #340. Existing
 translated document packs remain `REFRESH_NEEDED` until separately checked.
+
+## 5A. Post-#519 reconciliation status — 2026-11-29
+
+The recorded D1–D5 and root `CURRENT` markers describe their immutable historical checkpoints only; they do not establish parity with `main@b663aa8eeb78569337b2353f0462fe230ea913cf` after PR #519. A source-first refresh of the English entry points and all nine locale packages remains `IN_PROGRESS` while editorial review is pending. [PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520) is the reference for publication status. That status is separate from `REFRESH_NEEDED` (known content lag) and does not certify native-speaker quality. No native-speaker certification was performed; Arabic RTL rendering is not verified. The new overlay in [`TRANSLATION_STATUS.md`](./TRANSLATION_STATUS.md) and the matching manifest record take precedence for this dated reconciliation without rewriting the historical phase manifests.
 
 ## 6. Change discipline
 

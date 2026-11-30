@@ -5,7 +5,7 @@
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-08-14  
+**Historical status record date:** 2026-08-14\
 **Current signed architecture checkpoint:** `76a9493b8ba64b832472ef9bfc1f1c23ebe6654e` / PR #392  
 **Retained verified storage-runtime checkpoint:** `bbd816c09dd39a02e6de6c1014438490572f40f6` / PR #337  
 **Purpose:** authoritative English architecture contract.  
@@ -69,6 +69,12 @@ Strict Canon = policy-allowed, evidence-valid trusted read projection.
 ```
 
 Restricted, erased, invalidated or otherwise denied material must not leak into strict grounding. Erasure removes active-store material according to the implemented erasure contract; independent backups, exports, remote copies or provider-held copies require separate lifecycle handling.
+
+## 2A. Confirmed lineage and bounded cascade erasure (PR #519)
+
+At merged `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, SQLite schema v7 adds content-free `fact_lineage` and `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`. A single source relation is persisted only through the authenticated curator supersede path when a curator explicitly confirms that exact source. An ordinary conflict `SUPERSEDE` records a disposition but does not prove causal dependence; a pre-existing independent fact cannot be retroactively bound. Cascade erasure traverses durable L1 lineage and captured legacy L3-only targets, retaining durable intent until descendants complete. Recovery does not itself admit a fact, and L3 projection remains a separate, retryable operation.
+
+The implementation is bounded to the confirmed one-source path: lineage is not known complete across producer paths; multi-source lineage, distributed atomicity/exactly-once, and deletion of backups, exports, remote/provider copies or other independent stores are not established. No automatic re-formation/re-ingest of erased knowledge or legal/GDPR compliance is claimed. Draft PR #518 uses the same target-table name with incompatible `(parent_id, derived_id)` columns; do not combine without schema migration/unification. The historical `142 passed + 3 scenario failures` acceptance discrepancy remains unresolved.
 
 ## 3. Memory, Reader and review layers
 

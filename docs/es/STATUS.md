@@ -1,3 +1,15 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+
+## Overlay de estado post-#519 — IN_PROGRESS
+
+**Fuente técnica actual:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 está merged y Issue #504 está cerrado en esa fuente. Esta reconciliación documental permanece `IN_PROGRESS`; la revisión editorial está pendiente, no se realizó native-speaker review y no se ejecutó render RTL de Arabic. Los marcadores `CURRENT` y hashes anteriores se conservan únicamente como provenance histórica de sus checkpoints.
+
+El contrato vigente es SQLite schema v7 con `fact_lineage(derived_fact_id, source_fact_id, created_at)` y `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`, ambos content-free. La lineage solo se crea en la ruta autenticada de curator supersede cuando se confirma explícitamente exactamente un source; el conflicto ordinario `SUPERSEDE` no demuestra causalidad. La cobertura de producer paths no está demostrada y multi-source no está soportado. La continuación/recuperación bounded usa lineage durable L1 y los IDs capturados de targets legacy L3-only; recovery no es new admission. La proyección física L3 es separada y no es una distributed transaction.
+
+No se afirma borrado global de backups, exports, copias remotas/provider o independent stores; tampoco distributed atomicity/exactly-once, automatic re-formation/re-ingest, GDPR/legal compliance ni cobertura completa de producers. PR #518 sigue siendo un Draft separado y conflictivo con `erasure_cascade_targets(parent_id, derived_id)`; no debe combinarse sin reviewed migration/unification. La discrepancia histórica `142 passed + 3 scenario failures` sigue `UNRESOLVED` y no es un test nuevo. Exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) es evidencia existente 9/9 SUCCESS, no ejecución local.
+
+Se preservan estas distinciones: `retrieval != evidence`, `evidence != truth`, `physical L3 != strict Canon`, `implemented != activated`, `tested != authorized`, `lineage != admission`, `recovery != new admission`.
 <!-- translation-source: docs/STATUS.md@51c205fe048fd69d39fcd47b43e042a50de432bc -->
 <!-- translation-status: CURRENT -->
 <!-- historical-translation-source: docs/STATUS.md@a497b7d3cfbe59ca75b11d7449d5a728455b3130 -->
@@ -112,6 +124,14 @@ SQLite sigue ordinary active local-first. PostgreSQL/pgvector sigue inactivo `ac
 NLnet sigue **submitted / not selected / not awarded**; aproximadamente €50,000 es planning only; budget change none.
 
 La Spanish current parity se audita contra `main@bbe6b0d3d90d80b3c669ddab5fc56aa1bfe419eb`. El antiguo source marker `a497b7d3cfbe59ca75b11d7449d5a728455b3130` permanece como provenance histórica. El lifecycle state actual del repositorio siempre debe resolverse desde GitHub live.
+
+
+## Reconciliación técnica post-#519
+
+El checkpoint actual de código es `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 está merged y Issue #504 CLOSED. El alcance merged es bounded: SQLite schema v7 añade lineage content-free en `fact_lineage(derived_fact_id, source_fact_id, created_at)` y snapshots content-free en `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`. Solo el authenticated curator supersede path con confirmación explícita de un único source establece lineage; `SUPERSEDE` ordinario no establece causalidad. No se ha probado cobertura de todos los producer paths ni multi-source lineage.
+
+Recovery puede reanudar una cascada con IDs L1 y targets legacy L3-only capturados, pero recovery no es new admission. L3 físico sigue separado y no es distributed atomicity. No se afirma borrado global de copias, GDPR/legal compliance, exactly-once, auto re-formation ni automatic re-ingest. PR #518 permanece Draft separado e incompatible (`erasure_cascade_targets(parent_id, derived_id)`). La evidencia histórica `142 passed + 3 scenario failures` permanece `UNRESOLVED`, sin nombres/logs y sin rerun. CI hosted main 46235582855 es 9/9 SUCCESS existente, no ejecución local.
+
 ### NLnet grant-only update
 
 > Grant-only update; the full translation checkpoint remains historical and is not being declared newly current.

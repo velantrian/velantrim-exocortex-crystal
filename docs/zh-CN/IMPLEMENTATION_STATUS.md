@@ -9,6 +9,7 @@
 <!-- d1-boundary: postgresql-active=false -->
 <!-- d1-nonclaim: import-is-not-activation -->
 <!-- d1-nonclaim: nlnet-not-awarded -->
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 # 🇨🇳 实现状态：Crystal 当前能力与明确未实现项
 
 ## TruthGate v1 — PR #440 后的实现对齐
@@ -124,3 +125,41 @@ decision: NOT_SELECTED
 award status: NOT_AWARDED
 decision date: 2026-10-09
 ```
+
+## V1 与 post-V1 bounded surfaces
+
+Merged implementation 的 V1 状态是 **COMPLETE / 100% / FREEZE-STABILITY**，P0/P1 为 `0 / 0`；Issue `#432` 已 **CLOSED / COMPLETED**，不会自动产生 V1.x、V2 或 research runtime。以下 post-V1 surfaces 是 bounded read-side/pre-admission 组件，不是 semantic/model runtime，也不获 production authorization：
+
+| Capability | 状态 | 主要边界 |
+|---|---|---|
+| Reader Product Bridge v0.1 | **IMPLEMENTED / POST-V1 / NOT PRODUCTION-AUTHORIZED** | caller-bounded inspection before admission |
+| Local file Reader source v0.1 | **IMPLEMENTED / POST-V1 / PRE-ADMISSION** | local UTF-8 source bridge |
+| Local PDF Reader source v0.1 | **IMPLEMENTED / POST-V1 / PRE-ADMISSION** | local PDF source bridge |
+| Public current-evidence standing / exact resolved-claim binding | **IMPLEMENTED** | current evidence required for public grounding |
+| Dedicated/full autonomous Reader | **NOT IMPLEMENTED** | `dedicated_reader_core=false` |
+| Reader FTS / ANN / vector DB | **NOT AUTHORIZED / NOT IMPLEMENTED** | no Reader vector backend |
+| NLI filter / CrossEncoder reranker | **NOT AUTHORIZED / NOT IMPLEMENTED** | frozen failed evaluation only |
+
+## Public evidence-standing invariant
+
+PR #464 / Issue #463 只加强 read authority：resolved `VERIFIED` fact 必须仍有 qualifying replayable evidence，且该 evidence 必须绑定到 exact `TrustSnapshot`-resolved claim。它不扩展 Canon authority、不改写历史 ESM/Receipt、不削弱 TruthGate/Guardian/WriteGate，也不授权 production runtime。
+
+```text
+same fact_id != same claim
+evidence(C1) != evidence(C2)
+historical VERIFIED != current evidence-backed standing
+support loss != falsity
+receipt authenticity != current standing
+```
+
+## 持久化与 recovery 边界
+
+SQLite 仍是 ordinary active local-first profile；backup/verify/inactive restore、bounded logical export 与显式 outbox recovery 不等于 distributed sync 或 exactly-once。PostgreSQL/pgvector 仍为 inactive import/equivalence target，不能推出 activation、cutover、dual-write、Reader backend selection 或 production readiness。
+## 🔄 Post-519 当前状态（文档 reconciliation）
+当前源代码基线为 `main@b663aa8eeb78569337b2353f0462fe230ea913cf`：PR #519 已合并，Issue #504 已关闭。简体中文文档的编辑审校状态为 **IN_PROGRESS / reviewer check pending**；这不是 runtime、schema 或 authority 变更。旧的 `CURRENT`、source/hash 与 translation-status markers 仅作为 historical checkpoint provenance 保留。
+
+SQLite schema v7 使用不含内容的 `fact_lineage(derived_fact_id, source_fact_id, created_at)` 与 `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`。lineage 只在 authenticated curator 的 supersede path、并且明确确认恰好一个 source 时创建；ordinary conflict `SUPERSEDE` 不证明 causality。producer paths 的完整覆盖尚未证明，multi-source lineage 不支持。bounded cascade continuation/recovery 使用 durable L1 lineage 以及 captured legacy L3-only target IDs；recovery 不是 new admission。物理 L3 projection 是独立的、可重试的 store operation，不是 distributed transaction。
+
+本边界不声称删除 backups、exports、remote/provider copies 或 independent stores；不声称 distributed atomicity/exactly-once、automatic re-formation/re-ingest、GDPR/legal compliance 或完整 producer coverage。PR #518 是另一个带冲突 Draft，其同名表为 `erasure_cascade_targets(parent_id, derived_id)`；未经 reviewed migration/unification 不得合并。历史 discrepancy `142 passed + 3 scenario failures` 仍为 **UNRESOLVED**，不是新测试；exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) 是既有 hosted evidence，9/9 SUCCESS，不是本次本地运行。
+
+边界仍然是：`retrieval != evidence`；`evidence != truth`；`physical L3 != strict Canon`；`implemented != activated`；`tested != authorized`；`lineage != admission`；`recovery != new admission`。本地化 native-speaker review 未执行；Arabic RTL render 也未执行。

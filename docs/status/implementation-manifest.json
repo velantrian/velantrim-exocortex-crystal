@@ -40,7 +40,10 @@
     "description": "Optional inactive PostgreSQL/pgvector import and independent exact-state equivalence for verified logical bundles"
   },
   "tests": {
-    "python_versions": ["3.11", "3.12"],
+    "python_versions": [
+      "3.11",
+      "3.12"
+    ],
     "passed": 2078,
     "skipped": 13,
     "failed": 0,
@@ -50,7 +53,17 @@
   },
   "ci": {
     "job_count": 9,
-    "jobs": ["code-quality", "test (3.11)", "test (3.12)", "jsonl-integrity", "eval-gate", "security", "docker-build", "Ring Zero mutation gate", "docs-status"],
+    "jobs": [
+      "code-quality",
+      "test (3.11)",
+      "test (3.12)",
+      "jsonl-integrity",
+      "eval-gate",
+      "security",
+      "docker-build",
+      "Ring Zero mutation gate",
+      "docs-status"
+    ],
     "all_successful": true
   },
   "postgresql_integration": {
@@ -146,8 +159,19 @@
     "runtime_module": "core/reader_passes.py",
     "test_module": "tests/test_reader_passes.py",
     "scope": "deterministic_explicit_multi_pass_mechanics",
-    "pass_kinds": ["ORIENTATION", "BROAD_READ", "FOCUSED_READ", "CROSS_CHECK", "TARGETED_REREAD"],
-    "pass_states": ["ATTEMPTED", "COMPLETED", "INTERRUPTED", "DEGRADED"],
+    "pass_kinds": [
+      "ORIENTATION",
+      "BROAD_READ",
+      "FOCUSED_READ",
+      "CROSS_CHECK",
+      "TARGETED_REREAD"
+    ],
+    "pass_states": [
+      "ATTEMPTED",
+      "COMPLETED",
+      "INTERRUPTED",
+      "DEGRADED"
+    ],
     "one_active_pass_at_a_time": true,
     "declared_structural_targets": true,
     "explicit_region_outcomes": true,
@@ -174,9 +198,22 @@
     "test_module": "tests/test_reader_extraction.py",
     "scope": "source_linked_pre_admission_proposition_extraction",
     "completed_pass_required": true,
-    "substantive_outcomes": ["PROCESSED", "REVISITED"],
+    "substantive_outcomes": [
+      "PROCESSED",
+      "REVISITED"
+    ],
     "fidelity": "EXTRACTED_PROPOSITION",
-    "source_presentation_categories": ["FACTUAL_ASSERTION", "AUTHOR_OPINION", "HYPOTHESIS", "CONDITIONAL", "EXAMPLE", "QUOTED_SPEECH", "REPORTED_POSITION", "DEFINITION", "UNCERTAIN_ASSERTION"],
+    "source_presentation_categories": [
+      "FACTUAL_ASSERTION",
+      "AUTHOR_OPINION",
+      "HYPOTHESIS",
+      "CONDITIONAL",
+      "EXAMPLE",
+      "QUOTED_SPEECH",
+      "REPORTED_POSITION",
+      "DEFINITION",
+      "UNCERTAIN_ASSERTION"
+    ],
     "source_owner_preserved": true,
     "negation_and_qualifiers_preserved": true,
     "primary_and_supporting_locators": true,
@@ -202,7 +239,12 @@
     "test_module": "tests/test_reader_relations.py",
     "scope": "same_session_same_source_version_pre_admission_relation_candidates",
     "input_boundary": "registered_rc4_proposition_candidates_only",
-    "relation_kinds": ["POSSIBLE_CONTRADICTION", "EXCEPTION", "QUALIFICATION", "TENSION"],
+    "relation_kinds": [
+      "POSSIBLE_CONTRADICTION",
+      "EXCEPTION",
+      "QUALIFICATION",
+      "TENSION"
+    ],
     "same_reader_session_required": true,
     "same_source_version_required": true,
     "within_document_only": true,
@@ -281,8 +323,22 @@
     "max_registered_sources": 32,
     "max_link_candidates": 4096,
     "different_document_identity_required": true,
-    "relation_kinds": ["SUPPORTS", "CONTRADICTS", "ELABORATES", "REFERENCES", "DEFINES", "EXAMPLE_OF", "PREREQUISITE_FOR", "SAME_TOPIC", "POSSIBLE_SAME_CLAIM"],
-    "symmetric_kinds": ["CONTRADICTS", "SAME_TOPIC", "POSSIBLE_SAME_CLAIM"],
+    "relation_kinds": [
+      "SUPPORTS",
+      "CONTRADICTS",
+      "ELABORATES",
+      "REFERENCES",
+      "DEFINES",
+      "EXAMPLE_OF",
+      "PREREQUISITE_FOR",
+      "SAME_TOPIC",
+      "POSSIBLE_SAME_CLAIM"
+    ],
+    "symmetric_kinds": [
+      "CONTRADICTS",
+      "SAME_TOPIC",
+      "POSSIBLE_SAME_CLAIM"
+    ],
     "directional_order_preserved": true,
     "exact_two_sided_provenance": true,
     "explicit_rationale_required": true,
@@ -366,17 +422,377 @@
     "bounded_streaming_issue_completed": 331,
     "postgresql_inactive_import_issue_completed": 332,
     "resource_benchmark_ci": 31224005804,
-    "benchmark_primary_records": [1025, 8193],
+    "benchmark_primary_records": [
+      1025,
+      8193
+    ],
     "benchmark_is_production_slo": false
   },
   "documentation": {
     "authoritative_language": "English",
     "working_language": "English",
     "language_model": "english_primary_source_multilingual_product_surface",
-    "localized_readmes": "all_nine_supported_locales_current_post_rrtic_no_refresh_needed",
     "translation_status_ledger": "docs/TRANSLATION_STATUS.md",
     "localization_policy": "docs/LOCALIZATION_POLICY.md",
+    "supported_localized_readme_count": 9,
+    "broader_document_translation": "phased_by_language_or_document_family",
+    "full_corpus_translation_required_in_single_pr": false,
+    "translation_tracking_issue": 341,
+    "historical_localization_checkpoint": {
+      "localized_readmes": "all_nine_supported_locales_current_post_rrtic_no_refresh_needed",
+      "localized_readme_source_checkpoint": "51c205fe048fd69d39fcd47b43e042a50de432bc",
+      "english_human_first_readme_source": "3bc9f4c3b7ad30a3d0cc7a59904f26509a5a1883",
+      "german_parity_audit_base": "ad8cec8c868f64b6dfbdc3bf3087230f59c3861c",
+      "french_parity_audit_base": "7d03cce2c89f7a4c3fda85742eb358e6b49961f2",
+      "spanish_parity_audit_base": "bbe6b0d3d90d80b3c669ddab5fc56aa1bfe419eb",
+      "italian_parity_audit_base": "e436577dc5ada4692e8fe399da861a44f800e2f1",
+      "simplified_chinese_parity_audit_base": "5e6301f0eaee1a6c85d8543be89dc2e606dc05a8",
+      "japanese_parity_audit_base": "5903e90f3e0f2884f4ba257a71808d19fc439ebc",
+      "arabic_parity_audit_base": "9e048c21fb929f7d299e3af0ef03d76c1df899d6",
+      "hindi_parity_audit_base": "e1df11219ee4fc3b9c175b05c7569e568cf6f512",
+      "full_parity_current_locales": [
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "ru",
+        "zh-CN"
+      ],
+      "full_parity_refresh_needed_locales": [],
+      "orientation_only_locales": [],
+      "latest_translation_refresh_issue": 427,
+      "d1_source_checkpoint": "51c205fe048fd69d39fcd47b43e042a50de432bc",
+      "d1_current_locales": [
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "ru",
+        "zh-CN"
+      ],
+      "d1_refresh_needed_locales": [],
+      "d1_current_documents": {
+        "ar": [
+          "docs/ar/README.md",
+          "docs/ar/QUICKSTART.md",
+          "docs/ar/STATUS.md",
+          "docs/ar/IMPLEMENTATION_STATUS.md"
+        ],
+        "de": [
+          "docs/de/README.md",
+          "docs/de/QUICKSTART.md",
+          "docs/de/STATUS.md",
+          "docs/de/IMPLEMENTATION_STATUS.md"
+        ],
+        "es": [
+          "docs/es/README.md",
+          "docs/es/QUICKSTART.md",
+          "docs/es/STATUS.md",
+          "docs/es/IMPLEMENTATION_STATUS.md"
+        ],
+        "fr": [
+          "docs/fr/README.md",
+          "docs/fr/QUICKSTART.md",
+          "docs/fr/STATUS.md",
+          "docs/fr/IMPLEMENTATION_STATUS.md"
+        ],
+        "hi": [
+          "docs/hi/README.md",
+          "docs/hi/QUICKSTART.md",
+          "docs/hi/STATUS.md",
+          "docs/hi/IMPLEMENTATION_STATUS.md"
+        ],
+        "it": [
+          "docs/it/README.md",
+          "docs/it/QUICKSTART.md",
+          "docs/it/STATUS.md",
+          "docs/it/IMPLEMENTATION_STATUS.md"
+        ],
+        "ja": [
+          "docs/ja/README.md",
+          "docs/ja/QUICKSTART.md",
+          "docs/ja/STATUS.md",
+          "docs/ja/IMPLEMENTATION_STATUS.md"
+        ],
+        "ru": [
+          "docs/ru/README.md",
+          "docs/ru/QUICKSTART.md",
+          "docs/ru/STATUS.md",
+          "docs/ru/IMPLEMENTATION_STATUS.md"
+        ],
+        "zh-CN": [
+          "docs/zh-CN/README.md",
+          "docs/zh-CN/QUICKSTART.md",
+          "docs/zh-CN/STATUS.md",
+          "docs/zh-CN/IMPLEMENTATION_STATUS.md"
+        ]
+      },
+      "d1_unchanged_current_documents": {},
+      "d1_refresh_needed_documents": {},
+      "d1_pending_locales": [],
+      "truth_gate_v1_localization_reassessment": {
+        "state": "COMPLETE",
+        "tracking_issue": 441,
+        "english_source_sha": "b4be6831a8b9f87cea815b6a0ef2c497a2d5059a",
+        "material_change": "fixed_versioned_default_truthgate_policy",
+        "affected_documents": {
+          "ar": [
+            "docs/ar/STATUS.md",
+            "docs/ar/IMPLEMENTATION_STATUS.md"
+          ],
+          "de": [
+            "docs/de/STATUS.md",
+            "docs/de/IMPLEMENTATION_STATUS.md"
+          ],
+          "es": [
+            "docs/es/STATUS.md",
+            "docs/es/IMPLEMENTATION_STATUS.md"
+          ],
+          "fr": [
+            "docs/fr/STATUS.md",
+            "docs/fr/IMPLEMENTATION_STATUS.md"
+          ],
+          "hi": [
+            "docs/hi/STATUS.md",
+            "docs/hi/IMPLEMENTATION_STATUS.md"
+          ],
+          "it": [
+            "docs/it/STATUS.md",
+            "docs/it/IMPLEMENTATION_STATUS.md"
+          ],
+          "ja": [
+            "docs/ja/STATUS.md",
+            "docs/ja/IMPLEMENTATION_STATUS.md"
+          ],
+          "ru": [
+            "docs/ru/STATUS.md",
+            "docs/ru/IMPLEMENTATION_STATUS.md"
+          ],
+          "zh-CN": [
+            "docs/zh-CN/STATUS.md",
+            "docs/zh-CN/IMPLEMENTATION_STATUS.md"
+          ]
+        },
+        "current_markers_are_policy_parity_proof": true
+      }
+    },
+    "localized_readmes": "all_nine_supported_locales_current_post_rrtic_no_refresh_needed",
     "localized_readme_source_checkpoint": "51c205fe048fd69d39fcd47b43e042a50de432bc",
+    "full_parity_current_locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ru",
+      "zh-CN"
+    ],
+    "full_parity_refresh_needed_locales": [],
+    "d1_source_checkpoint": "51c205fe048fd69d39fcd47b43e042a50de432bc",
+    "d1_current_locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ru",
+      "zh-CN"
+    ],
+    "d1_refresh_needed_locales": [],
+    "d1_current_documents": {
+      "ar": [
+        "docs/ar/README.md",
+        "docs/ar/QUICKSTART.md",
+        "docs/ar/STATUS.md",
+        "docs/ar/IMPLEMENTATION_STATUS.md"
+      ],
+      "de": [
+        "docs/de/README.md",
+        "docs/de/QUICKSTART.md",
+        "docs/de/STATUS.md",
+        "docs/de/IMPLEMENTATION_STATUS.md"
+      ],
+      "es": [
+        "docs/es/README.md",
+        "docs/es/QUICKSTART.md",
+        "docs/es/STATUS.md",
+        "docs/es/IMPLEMENTATION_STATUS.md"
+      ],
+      "fr": [
+        "docs/fr/README.md",
+        "docs/fr/QUICKSTART.md",
+        "docs/fr/STATUS.md",
+        "docs/fr/IMPLEMENTATION_STATUS.md"
+      ],
+      "hi": [
+        "docs/hi/README.md",
+        "docs/hi/QUICKSTART.md",
+        "docs/hi/STATUS.md",
+        "docs/hi/IMPLEMENTATION_STATUS.md"
+      ],
+      "it": [
+        "docs/it/README.md",
+        "docs/it/QUICKSTART.md",
+        "docs/it/STATUS.md",
+        "docs/it/IMPLEMENTATION_STATUS.md"
+      ],
+      "ja": [
+        "docs/ja/README.md",
+        "docs/ja/QUICKSTART.md",
+        "docs/ja/STATUS.md",
+        "docs/ja/IMPLEMENTATION_STATUS.md"
+      ],
+      "ru": [
+        "docs/ru/README.md",
+        "docs/ru/QUICKSTART.md",
+        "docs/ru/STATUS.md",
+        "docs/ru/IMPLEMENTATION_STATUS.md"
+      ],
+      "zh-CN": [
+        "docs/zh-CN/README.md",
+        "docs/zh-CN/QUICKSTART.md",
+        "docs/zh-CN/STATUS.md",
+        "docs/zh-CN/IMPLEMENTATION_STATUS.md"
+      ]
+    },
+    "d1_refresh_needed_documents": {},
+    "d1_pending_locales": [],
+    "post_519_reconciliation": {
+      "source_main_sha": "b663aa8eeb78569337b2353f0462fe230ea913cf",
+      "merged_pull_request": 519,
+      "issue_504_state": "CLOSED",
+      "exact_main_ci_run": 46235582855,
+      "exact_main_ci_url": "https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855",
+      "exact_main_ci_checks": 9,
+      "exact_main_ci_status": "SUCCESS",
+      "documentation_review_status": "IN_PROGRESS",
+      "publication": {
+        "source": "GITHUB_PULL_REQUEST",
+        "pull_request": 520,
+        "url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/520"
+      },
+      "separate_documentation_pr_506": {
+        "state": "OPEN",
+        "draft": true,
+        "merged": false,
+        "head_sha": "ce000cd016a220d254459b95aabe9910065baeaa",
+        "base_ref": "main",
+        "base_sha": "78088e029b86d8f923178d19e9cecabd650a4f61",
+        "url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/506"
+      },
+      "supported_locales": [
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "ru",
+        "zh-CN"
+      ],
+      "native_speaker_certification": false,
+      "arabic_rtl_rendered": false,
+      "historical_inline_markers_are_current_proof": false,
+      "runtime_tests_run_in_reconciliation": true,
+      "local_runtime_suite_run_in_reconciliation": false,
+      "independent_acceptance_discrepancy": "UNRESOLVED: 142 passed + 3 scenario failures; names/logs unavailable",
+      "pr_518_schema_conflict": "erasure_cascade_targets(parent_id, derived_id) conflicts with merged (source_fact_id, dependent_fact_id, captured_at)",
+      "notes": "Top-level localization fields preserve the immutable pre-#519 checkpoint; this object carries post-#519 editorial review state. Resolve publication and current branch head from GitHub.",
+      "localized_readmes": "all_nine_supported_locales_in_progress_post_519_editorial_review",
+      "full_parity_current_locales": [],
+      "full_parity_in_progress_locales": [
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "ru",
+        "zh-CN"
+      ],
+      "full_parity_refresh_needed_locales": [],
+      "d1_source_checkpoint": "b663aa8eeb78569337b2353f0462fe230ea913cf",
+      "d1_current_locales": [],
+      "d1_in_progress_locales": [
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "ru",
+        "zh-CN"
+      ],
+      "d1_in_progress_documents": {
+        "ar": [
+          "docs/ar/README.md",
+          "docs/ar/QUICKSTART.md",
+          "docs/ar/STATUS.md",
+          "docs/ar/IMPLEMENTATION_STATUS.md"
+        ],
+        "de": [
+          "docs/de/README.md",
+          "docs/de/QUICKSTART.md",
+          "docs/de/STATUS.md",
+          "docs/de/IMPLEMENTATION_STATUS.md"
+        ],
+        "es": [
+          "docs/es/README.md",
+          "docs/es/QUICKSTART.md",
+          "docs/es/STATUS.md",
+          "docs/es/IMPLEMENTATION_STATUS.md"
+        ],
+        "fr": [
+          "docs/fr/README.md",
+          "docs/fr/QUICKSTART.md",
+          "docs/fr/STATUS.md",
+          "docs/fr/IMPLEMENTATION_STATUS.md"
+        ],
+        "hi": [
+          "docs/hi/README.md",
+          "docs/hi/QUICKSTART.md",
+          "docs/hi/STATUS.md",
+          "docs/hi/IMPLEMENTATION_STATUS.md"
+        ],
+        "it": [
+          "docs/it/README.md",
+          "docs/it/QUICKSTART.md",
+          "docs/it/STATUS.md",
+          "docs/it/IMPLEMENTATION_STATUS.md"
+        ],
+        "ja": [
+          "docs/ja/README.md",
+          "docs/ja/QUICKSTART.md",
+          "docs/ja/STATUS.md",
+          "docs/ja/IMPLEMENTATION_STATUS.md"
+        ],
+        "ru": [
+          "docs/ru/README.md",
+          "docs/ru/QUICKSTART.md",
+          "docs/ru/STATUS.md",
+          "docs/ru/IMPLEMENTATION_STATUS.md"
+        ],
+        "zh-CN": [
+          "docs/zh-CN/README.md",
+          "docs/zh-CN/QUICKSTART.md",
+          "docs/zh-CN/STATUS.md",
+          "docs/zh-CN/IMPLEMENTATION_STATUS.md"
+        ]
+      }
+    },
     "english_human_first_readme_source": "3bc9f4c3b7ad30a3d0cc7a59904f26509a5a1883",
     "german_parity_audit_base": "ad8cec8c868f64b6dfbdc3bf3087230f59c3861c",
     "french_parity_audit_base": "7d03cce2c89f7a4c3fda85742eb358e6b49961f2",
@@ -386,75 +802,53 @@
     "japanese_parity_audit_base": "5903e90f3e0f2884f4ba257a71808d19fc439ebc",
     "arabic_parity_audit_base": "9e048c21fb929f7d299e3af0ef03d76c1df899d6",
     "hindi_parity_audit_base": "e1df11219ee4fc3b9c175b05c7569e568cf6f512",
-    "supported_localized_readme_count": 9,
-    "full_parity_current_locales": ["ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN"],
-    "full_parity_refresh_needed_locales": [],
     "orientation_only_locales": [],
-    "broader_document_translation": "phased_by_language_or_document_family",
-    "full_corpus_translation_required_in_single_pr": false,
-    "translation_tracking_issue": 341,
     "latest_translation_refresh_issue": 427,
-    "d1_source_checkpoint": "51c205fe048fd69d39fcd47b43e042a50de432bc",
-    "d1_current_locales": ["ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN"],
-    "d1_refresh_needed_locales": [],
-    "d1_current_documents": {
-      "ar": ["docs/ar/README.md", "docs/ar/QUICKSTART.md", "docs/ar/STATUS.md", "docs/ar/IMPLEMENTATION_STATUS.md"],
-      "de": ["docs/de/README.md", "docs/de/QUICKSTART.md", "docs/de/STATUS.md", "docs/de/IMPLEMENTATION_STATUS.md"],
-      "es": ["docs/es/README.md", "docs/es/QUICKSTART.md", "docs/es/STATUS.md", "docs/es/IMPLEMENTATION_STATUS.md"],
-      "fr": ["docs/fr/README.md", "docs/fr/QUICKSTART.md", "docs/fr/STATUS.md", "docs/fr/IMPLEMENTATION_STATUS.md"],
-      "hi": ["docs/hi/README.md", "docs/hi/QUICKSTART.md", "docs/hi/STATUS.md", "docs/hi/IMPLEMENTATION_STATUS.md"],
-      "it": ["docs/it/README.md", "docs/it/QUICKSTART.md", "docs/it/STATUS.md", "docs/it/IMPLEMENTATION_STATUS.md"],
-      "ja": ["docs/ja/README.md", "docs/ja/QUICKSTART.md", "docs/ja/STATUS.md", "docs/ja/IMPLEMENTATION_STATUS.md"],
-      "ru": ["docs/ru/README.md", "docs/ru/QUICKSTART.md", "docs/ru/STATUS.md", "docs/ru/IMPLEMENTATION_STATUS.md"],
-      "zh-CN": ["docs/zh-CN/README.md", "docs/zh-CN/QUICKSTART.md", "docs/zh-CN/STATUS.md", "docs/zh-CN/IMPLEMENTATION_STATUS.md"]
-    },
     "d1_unchanged_current_documents": {},
-    "d1_refresh_needed_documents": {},
-    "d1_pending_locales": [],
     "truth_gate_v1_localization_reassessment": {
-          "state": "COMPLETE",
-          "tracking_issue": 441,
-          "english_source_sha": "b4be6831a8b9f87cea815b6a0ef2c497a2d5059a",
-          "material_change": "fixed_versioned_default_truthgate_policy",
-          "affected_documents": {
-                "ar": [
-                      "docs/ar/STATUS.md",
-                      "docs/ar/IMPLEMENTATION_STATUS.md"
-                ],
-                "de": [
-                      "docs/de/STATUS.md",
-                      "docs/de/IMPLEMENTATION_STATUS.md"
-                ],
-                "es": [
-                      "docs/es/STATUS.md",
-                      "docs/es/IMPLEMENTATION_STATUS.md"
-                ],
-                "fr": [
-                      "docs/fr/STATUS.md",
-                      "docs/fr/IMPLEMENTATION_STATUS.md"
-                ],
-                "hi": [
-                      "docs/hi/STATUS.md",
-                      "docs/hi/IMPLEMENTATION_STATUS.md"
-                ],
-                "it": [
-                      "docs/it/STATUS.md",
-                      "docs/it/IMPLEMENTATION_STATUS.md"
-                ],
-                "ja": [
-                      "docs/ja/STATUS.md",
-                      "docs/ja/IMPLEMENTATION_STATUS.md"
-                ],
-                "ru": [
-                      "docs/ru/STATUS.md",
-                      "docs/ru/IMPLEMENTATION_STATUS.md"
-                ],
-                "zh-CN": [
-                      "docs/zh-CN/STATUS.md",
-                      "docs/zh-CN/IMPLEMENTATION_STATUS.md"
-                ]
-          },
-          "current_markers_are_policy_parity_proof": true
+      "state": "COMPLETE",
+      "tracking_issue": 441,
+      "english_source_sha": "b4be6831a8b9f87cea815b6a0ef2c497a2d5059a",
+      "material_change": "fixed_versioned_default_truthgate_policy",
+      "affected_documents": {
+        "ar": [
+          "docs/ar/STATUS.md",
+          "docs/ar/IMPLEMENTATION_STATUS.md"
+        ],
+        "de": [
+          "docs/de/STATUS.md",
+          "docs/de/IMPLEMENTATION_STATUS.md"
+        ],
+        "es": [
+          "docs/es/STATUS.md",
+          "docs/es/IMPLEMENTATION_STATUS.md"
+        ],
+        "fr": [
+          "docs/fr/STATUS.md",
+          "docs/fr/IMPLEMENTATION_STATUS.md"
+        ],
+        "hi": [
+          "docs/hi/STATUS.md",
+          "docs/hi/IMPLEMENTATION_STATUS.md"
+        ],
+        "it": [
+          "docs/it/STATUS.md",
+          "docs/it/IMPLEMENTATION_STATUS.md"
+        ],
+        "ja": [
+          "docs/ja/STATUS.md",
+          "docs/ja/IMPLEMENTATION_STATUS.md"
+        ],
+        "ru": [
+          "docs/ru/STATUS.md",
+          "docs/ru/IMPLEMENTATION_STATUS.md"
+        ],
+        "zh-CN": [
+          "docs/zh-CN/STATUS.md",
+          "docs/zh-CN/IMPLEMENTATION_STATUS.md"
+        ]
+      },
+      "current_markers_are_policy_parity_proof": true
     }
   },
   "grant": {

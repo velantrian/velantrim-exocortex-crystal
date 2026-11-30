@@ -7,6 +7,11 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from post_519_reconciliation import collect_overlay_errors
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "51c205fe048fd69d39fcd47b43e042a50de432bc"
 LOCALES = ("ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN")
@@ -60,10 +65,12 @@ def check_links(relative: str, text: str, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
+    errors.extend(collect_overlay_errors(ROOT))
     documentation = json.loads(
         (ROOT / "docs/status/implementation-manifest.json").read_text(encoding="utf-8")
     )["documentation"]
-    policy = documentation.get("truth_gate_v1_localization_reassessment")
+    historical = documentation.get("historical_localization_checkpoint", {})
+    policy = historical.get("truth_gate_v1_localization_reassessment")
     expected_policy = {
         "state": TRUTH_GATE_V1_STATE,
         "tracking_issue": TRUTH_GATE_V1_ISSUE,
@@ -91,13 +98,13 @@ def main() -> int:
     }
     for ok, label in (
         (documentation.get("translation_tracking_issue") == 341, "tracking issue"),
-        (documentation.get("latest_translation_refresh_issue") == 427, "latest refresh issue"),
-        (documentation.get("d1_source_checkpoint") == SOURCE, "source checkpoint"),
-        (documentation.get("d1_current_locales") == list(CURRENT_LOCALES), "current locales"),
-        (documentation.get("d1_refresh_needed_locales") == list(REFRESH_LOCALES), "refresh locales"),
-        (documentation.get("d1_current_documents") == current_docs, "current documents"),
-        (documentation.get("d1_refresh_needed_documents") == refresh_docs, "refresh documents"),
-        (documentation.get("d1_unchanged_current_documents") == unchanged_docs, "unchanged documents"),
+        (historical.get("latest_translation_refresh_issue") == 427, "historical latest refresh issue"),
+        (historical.get("d1_source_checkpoint") == SOURCE, "historical source checkpoint"),
+        (historical.get("d1_current_locales") == list(CURRENT_LOCALES), "historical current locales"),
+        (historical.get("d1_refresh_needed_locales") == list(REFRESH_LOCALES), "historical refresh locales"),
+        (historical.get("d1_current_documents") == current_docs, "historical current documents"),
+        (historical.get("d1_refresh_needed_documents") == refresh_docs, "historical refresh documents"),
+        (historical.get("d1_unchanged_current_documents") == unchanged_docs, "historical unchanged documents"),
         (documentation.get("d1_pending_locales") == [], "pending locales"),
     ):
         if not ok:
@@ -180,7 +187,7 @@ def main() -> int:
         for error in errors:
             print(f"  - {error}")
         return 1
-    print("D1 translation status consistent: historical post-RRTIC current=9; TruthGate-v1 reassessment COMPLETE; 18/18 policy-refresh documents current")
+    print("D1 historical checkpoint assertions and post-#519 overlay validated; editorial review=IN_PROGRESS; native review pending")
     return 0
 
 

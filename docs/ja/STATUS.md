@@ -1,3 +1,4 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 <!-- translation-source: docs/STATUS.md@51c205fe048fd69d39fcd47b43e042a50de432bc -->
 <!-- translation-status: CURRENT -->
 <!-- historical-translation-source: docs/STATUS.md@a497b7d3cfbe59ca75b11d7449d5a728455b3130 -->
@@ -9,6 +10,9 @@
 <!-- d1-boundary: postgresql-active=false -->
 <!-- d1-nonclaim: import-is-not-activation -->
 <!-- d1-nonclaim: nlnet-not-awarded -->
+
+> **post-#519 reconciliation:** 英語 source `main@b663aa8eeb78569337b2353f0462fe230ea913cf` に対する状態は **IN_PROGRESS / reviewer check pending**。継承した `CURRENT`/source hash marker は historical checkpoint provenance として保持し、native-speaker review は未実施です。
+
 # 🇯🇵 Crystal — 現在の状態
 
 **状態日:** 2026-08-15  
@@ -128,3 +132,17 @@ decision: NOT_SELECTED
 award status: NOT_AWARDED
 decision date: 2026-10-09
 ```
+
+## post-#519 bounded lineage and erasure boundary
+
+英語 source の current framing: SQLite schema **v7**。`fact_lineage(derived_fact_id, source_fact_id, created_at)` と `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)` は content-free です。lineage は authenticated curator の supersede path で、**明示的にちょうど1つの source を確認した場合だけ**作成されます。通常の conflict `SUPERSEDE` は causality の証明ではありません。producer path 全体の完全性は未証明で、multi-source lineage は未対応です。
+
+bounded cascade continuation/recovery は durable L1 lineage と captured legacy L3-only target IDs を使いますが、recovery は new admission ではありません。physical L3 projection は別個の retryable operation であり distributed transaction ではありません。PR #518 は `erasure_cascade_targets(parent_id, derived_id)` という互換しない same-name schema の別 Draft で、reviewed migration/unification なしに統合しません。global-copy deletion、distributed atomicity/exactly-once、automatic re-formation/re-ingest、GDPR/legal compliance、full producer coverage は主張しません。
+
+`retrieval != evidence`、`evidence != truth`、`physical L3 != strict Canon`、`implemented != activated`、`tested != authorized`、`lineage != admission`、`recovery != new admission` を維持します。歴史的 discrepancy `142 passed + 3 scenario failures` は **UNRESOLVED** のままで、新しいテストではありません。exact-main hosted CI `46235582855` の 9/9 SUCCESS は既存 evidence のみで、この reconciliation は runtime tests を実行していません。
+
+## post-V1 / #519 同期注記
+
+V1 は **COMPLETE / 100% / FREEZE-STABILITY**、P0/P1 は `0 / 0`、post-V1 governance #432 は CLOSED / COMPLETED です。post-V1 の Reader Product Bridge v0.1、local UTF-8 text/Markdown source v0.1、local PDF source v0.1（#455、#457、#458）は bounded read-side / pre-admission components です。#464 / Issue #463 の exact `TrustSnapshot`-resolved claim に対する replayable evidence 条件は read-authority hardening であり、新しい admission ではありません。
+
+PR #519 merged、Issue #504 CLOSED、exact-main hosted CI `46235582855` は 9/9 SUCCESS ですが、このローカル文書作業の test run ではありません。文書の編集レビューは **IN_PROGRESS** で、native-speaker review は未実施です。

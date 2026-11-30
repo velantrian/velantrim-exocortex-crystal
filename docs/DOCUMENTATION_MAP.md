@@ -3,10 +3,12 @@
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-08-14  
+**Historical status record date:** 2026-08-14\
 **Purpose:** route humans, AI agents and auditors to the right representation of the same project truth.
 
 GitHub merged `main` + executable tests + exact CI remain implementation truth. This map explains **where to read**, not what to trust over live evidence.
+
+**Current documentation source checkpoint:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged, Issue #504 closed; exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9. This is source evidence, not a run performed by this documentation task. Multilingual editorial review is `IN_PROGRESS`; see [Translation Status](./TRANSLATION_STATUS.md) for review and publication evidence.
 
 ## 🧬 One project truth, four interfaces
 
@@ -142,7 +144,7 @@ Review/safety documents define validation and risk boundaries. They are not subs
 - [SQLite storage lifecycle](./architecture/SQLITE_STORAGE_LIFECYCLE.md)
 - [Inactive PostgreSQL import](./architecture/POSTGRESQL_INACTIVE_IMPORT.md)
 - [PostgreSQL/pgvector profile RFC](./architecture/POSTGRESQL_PGVECTOR_PROFILE_RFC.md)
-- [Issue #504 confirmed-lineage proposal](./design/ISSUE_504_CONFIRMED_LINEAGE.md) — unmerged candidate; not current runtime truth.
+- [Issue #504 confirmed-lineage contract and proposal history](./design/ISSUE_504_CONFIRMED_LINEAGE.md) — current merged contract plus clearly labeled pre-merge design/evidence history.
 
 Ordinary storage truth remains local-first SQLite. PostgreSQL/pgvector is not an active Reader backend and remains `active=false` where documented.
 
@@ -173,7 +175,7 @@ English is the primary source language. Localized documents remain valid only to
 
 The historical Spanish root README is a useful example of human-first visual organization, but it is **not** the source of current RRTIC-era technical truth. Layout ideas may be reused; stale implementation claims may not.
 
-This Human / AI / Machine documentation architecture milestone does not perform a broad translation refresh.
+The 2026-11-29 documentation reconciliation records a source-first refresh of the root README and existing D1–D5 files in all nine supported locales. The pages retain historical checkpoint markers and show a separate `IN_PROGRESS` overlay; no native-speaker certification is claimed.
 
 ---
 

@@ -3,22 +3,49 @@
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-08-21  
+**Historical ledger checkpoint date:** 2026-08-21
 **Primary/source language:** English  
 **Active policy:** [LOCALIZATION_POLICY.md](./LOCALIZATION_POLICY.md)  
-**Current English human-first README source:** `main@3bc9f4c3b7ad30a3d0cc7a59904f26509a5a1883`  
-**Current Russian parity audit source:** `main@9666781d390e3276a111cb5ee1735f6606a76283`  
-**Current German parity audit source:** `main@ad8cec8c868f64b6dfbdc3bf3087230f59c3861c`  
-**Current French parity audit source:** `main@7d03cce2c89f7a4c3fda85742eb358e6b49961f2`  
-**Current Spanish parity audit source:** `main@bbe6b0d3d90d80b3c669ddab5fc56aa1bfe419eb`  
-**Current Italian parity audit source:** `main@e436577dc5ada4692e8fe399da861a44f800e2f1`  
-**Current Simplified Chinese parity audit source:** `main@5e6301f0eaee1a6c85d8543be89dc2e606dc05a8`  
-**Current Japanese parity audit source:** `main@5903e90f3e0f2884f4ba257a71808d19fc439ebc`  
-**Current Arabic parity audit source:** `main@9e048c21fb929f7d299e3af0ef03d76c1df899d6`  
-**Current Hindi parity audit source:** `main@e1df11219ee4fc3b9c175b05c7569e568cf6f512`  
-**Latest locale refresh tracking:** Issue #441 — TruthGate-v1 D1 freshness reassessment
+**Historical English human-first README source:** `main@3bc9f4c3b7ad30a3d0cc7a59904f26509a5a1883`\
+**Historical Russian parity audit source:** `main@9666781d390e3276a111cb5ee1735f6606a76283`\
+**Historical German parity audit source:** `main@ad8cec8c868f64b6dfbdc3bf3087230f59c3861c`\
+**Historical French parity audit source:** `main@7d03cce2c89f7a4c3fda85742eb358e6b49961f2`\
+**Historical Spanish parity audit source:** `main@bbe6b0d3d90d80b3c669ddab5fc56aa1bfe419eb`\
+**Historical Italian parity audit source:** `main@e436577dc5ada4692e8fe399da861a44f800e2f1`\
+**Historical Simplified Chinese parity audit source:** `main@5e6301f0eaee1a6c85d8543be89dc2e606dc05a8`\
+**Historical Japanese parity audit source:** `main@5903e90f3e0f2884f4ba257a71808d19fc439ebc`\
+**Historical Arabic parity audit source:** `main@9e048c21fb929f7d299e3af0ef03d76c1df899d6`\
+**Historical Hindi parity audit source:** `main@e1df11219ee4fc3b9c175b05c7569e568cf6f512`\
+**Historical locale refresh tracking:** Issue #441 — TruthGate-v1 D1 freshness reassessment\
 
 This ledger records translation freshness. Inline `CURRENT` markers are trace metadata; current technical truth still resolves through merged implementation, executable tests, exact CI, current English contracts and the machine-readable implementation manifest.
+
+## Post-#519 reconciliation — 2026-11-29
+
+- **Technical source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed.
+- **Exact-main hosted CI:** [run 46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), **9/9 SUCCESS**. This is the existing exact-main run, not a local test result from this task.
+- **Editorial review:** `IN_PROGRESS` for the English source and all nine locale packs. Publication status, exact head and CI are recorded in [PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520).
+- **Locales:** English source plus `ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`; each locale scope is the root README plus all 11 existing D1–D5 files under `docs/<locale>/`.
+- **Historical metadata:** existing `CURRENT` markers, old source hashes and D1–D5 phase manifests remain unmodified provenance. They are not evidence of freshness after `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; this overlay records the editorial review state.
+- **Editorial limits:** No native-speaker certification was performed. Arabic bidi/RTL rendering was not performed. Independent human editorial review remains pending.
+- **Safety boundaries:** PR #519 covers explicit one-source confirmed lineage and bounded cascade recovery only. Producer-path completeness, multi-source lineage, global copy deletion, distributed exactly-once and GDPR compliance are not proven. Ordinary `SUPERSEDE` is not causal proof; recovery is not a new admission.
+- **Unresolved evidence:** the historical independent-acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved and was not rerun. Draft PR #518's same-name erasure-target table with incompatible `(parent_id, derived_id)` columns remains a separate schema blocker.
+- **Separate documentation candidate:** PR #506 remains OPEN / Draft / unmerged at the live check (head `ce000cd016a220d254459b95aabe9910065baeaa`, base `main@78088e029b86d8f923178d19e9cecabd650a4f61`); it is not part of the merged #519 source truth or this reconciliation.
+
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+| Locale | Review state | Scope | Native-speaker review |
+|---|---|---|---|
+| English | `IN_PROGRESS` | source README + English D1–D5 and affected safety/architecture records | not performed |
+| Arabic | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed; RTL not rendered |
+| German | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed |
+| Spanish | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed |
+| French | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed |
+| Hindi | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed |
+| Italian | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed |
+| Japanese | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed |
+| Russian | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed |
+| Simplified Chinese | `IN_PROGRESS` | root README + 11 existing D1–D5 files | not performed |
 
 ## Grant-only reconciliation — decision of 2026-10-09
 
@@ -37,7 +64,7 @@ records and the original proposal retain the status recorded at their checkpoint
 use [current grant scope](./GRANT_NLNET_SCOPE.md) and the machine manifest for the
 final outcome. Approximate €50,000 remains historical planning context only.
 
-## Current localization truth
+## Historical localization truth — recorded checkpoints before the 2026-11-29 overlay
 
 ### Introductory wording — 2026-10-20
 
@@ -156,7 +183,7 @@ The following literals describe the closed Arabic milestone and remain historica
 - The executable D5 inventory then resolved **8 `REFRESH_NEEDED` localized documents**.
 - Historical post-Arabic inventory: **279 total = 128 CURRENT + 133 ENGLISH_ONLY_BY_DESIGN + 8 REFRESH_NEEDED + 10 RETIRED**.
 
-## Root README status
+## Historical root README status
 
 | Locale | Root README | Public parity state | Current/historical source meaning |
 |---|---|---|---|
@@ -172,7 +199,7 @@ The following literals describe the closed Arabic milestone and remain historica
 
 `CURRENT` means refreshed against an explicit recorded source/parity checkpoint. It never means native-speaker editorial certification or automatic freshness after future English semantic changes.
 
-## D1 — entry / status / implementation
+## Historical D1 — entry / status / implementation
 
 **D1 source checkpoint:** `main@51c205fe048fd69d39fcd47b43e042a50de432bc`
 
@@ -180,7 +207,7 @@ D1 Reader-dependent detail translations are `CURRENT` in all nine supported loca
 
 TruthGate-v1 policy freshness is separately complete for all nine supported locale pairs against `main@b4be6831a8b9f87cea815b6a0ef2c497a2d5059a` under Issue #441; historical D1 source checkpoints remain provenance rather than being rewritten.
 
-## D2 — reviewer / safety / privacy
+## Historical D2 — reviewer / safety / privacy
 
 **D2 source checkpoint:** `main@b7e6574dd7aefa2f32783ab79054fac6b3b4109f`
 
@@ -190,7 +217,7 @@ D2 reviewer/safety translations remain current across all nine supported locales
 
 No native-speaker editorial certification is implied by `CURRENT`; CI validates objective contract markers, not independent human language certification.
 
-## D3 — architecture / storage / authority
+## Historical D3 — architecture / storage / authority
 
 **D3 source checkpoint:** `main@51c205fe048fd69d39fcd47b43e042a50de432bc`
 
@@ -210,7 +237,7 @@ RC-1 → RC-2 → RC-3 → RC-4 → RC-5 → RC-6 → RC-7
                         Guardian → TruthGate → Canon
 ```
 
-## D4 — project / grant / glossary
+## Historical D4 — project / grant / glossary
 
 **D4 source checkpoint:** `main@51c205fe048fd69d39fcd47b43e042a50de432bc`
 
@@ -231,7 +258,7 @@ budget change: none
 
 Approximately €50,000 remains planning/transparency context only.
 
-## D5 — extended reference corpus
+## Historical D5 — extended reference corpus
 
 **D5 source checkpoint:** `main@51c205fe048fd69d39fcd47b43e042a50de432bc`
 
@@ -305,7 +332,7 @@ successful import != backend activation
 
 NLnet remains **submitted / not selected / not awarded**. Translation cannot turn planning context into an award, a failed evaluation into a runtime capability, or a retrieval candidate into Evidence/Canon authority.
 
-## Remaining localization program
+## Historical localization program completion statement
 
 The bounded Human-First documentation parity program is complete for all nine supported locales. The TruthGate-v1 D1 reassessment under Issue #441 is also complete for all 18 affected D1 documents. No Reader-dependent locale remains in the refresh backlog for the recorded semantics.
 

@@ -1,3 +1,9 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+
+## Estado actual post-#519
+
+Este documento está `IN_PROGRESS`; revisión editorial pendiente, sin native-speaker certification y sin render RTL de Arabic. La fuente vigente es `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, con PR #519 merged e Issue #504 cerrado. Véase [Current Status](./STATUS.md) para los límites técnicos y la provenance histórica de los markers anteriores.
 <!-- translation-source: docs/QUICKSTART.md@a497b7d3cfbe59ca75b11d7449d5a728455b3130 -->
 <!-- translation-status: CURRENT -->
 <!-- d1-locale: es -->
@@ -148,3 +154,9 @@ explicit ingest            → admission-capable write path
 - [Estado de implementación](../IMPLEMENTATION_STATUS.md)
 - [Informe de pruebas](../../TEST_REPORT.md)
 - [Política de seguridad](../../SECURITY.md)
+
+## 9. Límites post-#519 para operadores
+
+La base merged es SQLite schema v7. `fact_lineage` y `erasure_cascade_targets` almacenan únicamente IDs y timestamps, sin contenido. La lineage solo se registra mediante el authenticated curator supersede path con confirmación explícita de exactamente un source; un conflicto `SUPERSEDE` ordinario no prueba causalidad. La recuperación de una cascada usa IDs durables y no constituye una nueva admission.
+
+La operación de erasure no promete borrar backups, exports, copias remotas/provider o stores independientes, ni distributed atomicity/exactly-once, GDPR compliance, auto re-formation o automatic re-ingest. PR #518 es un Draft separado con esquema incompatible; no lo mezcles sin revisión de migración. El reporte histórico `142 passed + 3 scenario failures` permanece `UNRESOLVED` y no fue rerun. El hosted main CI 46235582855 (9/9 SUCCESS) es evidencia externa existente, no un comando ejecutado aquí.

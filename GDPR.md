@@ -30,7 +30,7 @@ for compliant deployment.
 | **Information / transparency** | 13–14 | ✅ Provenance & source status recorded per fact. |
 | **Access** | 15 | ✅ `get_all_facts()` / CLI `report` export the full store (plain SQLite/JSON). |
 | **Rectification** | 16 | ✅ `update_fact()` and supersede flow (`core/reconcile.py`). |
-| **Erasure ("right to be forgotten")** | 17 | ✅ **Physical erasure** (`core/erasure.py`): `erase_fact()` removes the fact from L1, the L3 canonical graph (node + all edges + mentions) and the outbox, then writes a content-free tombstone. It clears the process-local L0 cache only in the process that performs the erasure. CLI: `erase`. Other already-running processes: see the note on process-local L0 below the table. |
+| **Erasure ("right to be forgotten")** | 17 | 🟡 **Bounded active-store erasure control** (`core/erasure.py`): erasure and cascade are engineering mechanisms, not proof that every dependency or copy is found/deleted. PR #519 adds content-free one-source lineage and resumable cascade targets for a bounded confirmed-curator path; backups, exports, remote/provider copies and independent stores remain separate. This is not a legal/GDPR certification. CLI: `erase`. |
 | **Restriction of processing** | 18 | ✅ `restrict_processing()` / `unrestrict_processing()` (`core/compliance.py`): a per-fact reversible flag that excludes the fact from recall/answers (`pipeline.retrieve`) without deleting it or changing its truth state. CLI: `restrict` / `unrestrict`. |
 | **Data portability** | 20 | ✅ Export is standard SQLite + JSON, fully portable. |
 | **Object** | 21 | 🟡 Operator-controlled; supported operationally via erasure/restriction. |
@@ -96,38 +96,9 @@ transfer.
 
 These are explicit, fundable deliverables (see [ROADMAP.md](./ROADMAP.md)):
 
-1. ✅ **Physical erasure** with content-free tombstoning (Art. 17) —
-   `core/erasure.py`. On `main@d511793fa6750fb7afcf0703bd279a5c3294017f`,
-   `cascade=True` follows `DERIVED_FROM` graph edges present when erasure
-   begins. Shipped ingestion, Reader and consolidation paths do not register
-   those edges, and a regular erasure removes incident graph edges; therefore a
-   later cascade may not discover a dependent fact. Issue
-   [#504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504)
-   remains open on that base. The unmerged proposal on branch
-   `fix/crystal-issue-504-lineage-cascade` adds content-free SQLite lineage for
-   one explicitly confirmed source through an authenticated curator supersede
-   path, and exercises cascading erasure through that path. It does not register
-   lineage for every producer, infer dependency from ordinary conflict
-   `SUPERSEDE`, or define multi-source lineage. See
-   [`docs/design/ISSUE_504_CONFIRMED_LINEAGE.md`](./docs/design/ISSUE_504_CONFIRMED_LINEAGE.md);
-   proposed behavior is not current `main` behavior until merged. Draft PR #518
-   separately covers interrupted-cascade recovery and overlaps
-   `core/erasure.py`; coordinate the changes before merging either together
-   with the other.
+1. 🟡 **Bounded active-store erasure control** — `core/erasure.py`. PR #519 merged on `main@b663aa8eeb78569337b2353f0462fe230ea913cf` and closed [Issue #504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504). SQLite schema v7 stores content-free single-source lineage and `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)` snapshots. An authenticated curator may record a lineage relation only after explicitly confirming one source on the supported supersede path. Ordinary conflict `SUPERSEDE` does not establish causality; an existing independent fact cannot be retroactively assigned lineage. `cascade=True` follows durable L1 lineage and captured legacy L3-only targets, with recovery intent retained until descendants finish. Physical L3 projection remains separate from the L1 journal.
 
-   The current unmerged candidate also adds SQLite schema v7 storage for legacy
-   L3-only dependent IDs before deleting the source graph node. This lets a later
-   `cascade=True` recover those dependents after an ordinary erase; its durable
-   cascade intent remains pending until descendant deletion completes. Curator
-   supersede decisions are journaled atomically with their audit proof, L1 state,
-   confirmed lineage and an idempotent L3 projection command. Candidate staging
-   compares the revision admitted by Guardian/TruthGate, and projection holds a
-   shared SQLite/process write fence against erasure from participant validation
-   through graph writes. Physical graph writes still occur separately and are
-   retried from that journal; this is not a distributed transaction or
-   exactly-once guarantee. Re-ingest also refuses to add lineage retroactively
-   to an existing independent fact. These are proposed branch behaviors only,
-   not current-main behavior.
+   This is not complete lineage across all producer paths, multi-source lineage, distributed atomicity/exactly-once, or a guarantee of deletion from backups, exports, remote/provider copies or independent databases. Recovery is not a new admission. Automatic re-formation/re-ingest of erased knowledge is not implemented or authorized. Legal GDPR compliance is not claimed. Draft PR #518 still conflicts on the same table name using `(parent_id, derived_id)` rather than `(source_fact_id, dependent_fact_id, captured_at)`; it must not be combined without reviewed schema unification. The historical user-reported acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved; it was not rerun by this documentation task. See the [Issue #504 contract and preserved proposal history](./docs/design/ISSUE_504_CONFIRMED_LINEAGE.md).
 2. ✅ **Per-fact processing-restriction** (Art. 18) — `core/compliance.py`.
 3. ✅ **Exportable record-of-processing** (Art. 30) — `record_of_processing()`.
 4. ✅ **Application-level encryption at rest** (Art. 32) — `core/crypto.py`.

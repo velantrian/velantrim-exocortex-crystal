@@ -3,7 +3,7 @@
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-09-07  
+**Historical status record date:** 2026-09-07\
 **Lifecycle:** **V1 COMPLETE / 100% / FREEZE-STABILITY**  
 **V1 P0:** `0`  
 **V1 P1:** `0`  
@@ -11,6 +11,10 @@
 **Automatic next milestone:** `NONE`  
 **Authoritative closure record:** [`docs/status/CRYSTAL_V1_CLOSURE_2026-08-22.md`](./status/CRYSTAL_V1_CLOSURE_2026-08-22.md)  
 **Repository-head rule:** resolve live GitHub before treating any documentation checkpoint, issue state, PR state, CI state, or governance snapshot as current.
+
+**Current code source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; [PR #519](./design/ISSUE_504_CONFIRMED_LINEAGE.md) merged; [Issue #504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504) closed.
+**Exact-main hosted CI:** [run 46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) — **9/9 SUCCESS**; existing hosted evidence, not a new local test run.
+**Documentation reconciliation:** editorial review is `IN_PROGRESS`. This work covers documentation.
 
 ## Current product position
 
@@ -70,6 +74,14 @@ receipt authenticity != current standing
 
 This hardening does not rewrite historical ESM/receipt state, expand Canon authority, change TruthGate/Guardian/WriteGate ownership, or authorize production.
 
+## Post-V1 memory lifecycle — verified merge scope
+
+At the merged code checkpoint `main@b663aa8eeb78569337b2353f0462fe230ea913cf`, PR #519 closed Issue #504 with a bounded, content-free lineage and cascade-recovery contract. SQLite schema v7 stores `fact_lineage` (`derived_fact_id`, `source_fact_id`, `created_at`) and `erasure_cascade_targets` (`source_fact_id`, `dependent_fact_id`, `captured_at`). The production registration path is an authenticated curator supersede operation requiring explicit confirmation of exactly one source. Ordinary conflict `SUPERSEDE` does not establish causality; a previously independent fact cannot acquire lineage retroactively. A cascade uses durable L1 IDs and captured legacy L3-only targets; pending cascade intent is retained until descendant cleanup completes. Physical L3 projection remains a separate, retryable store operation, not a distributed transaction.
+
+The fix is not complete lineage across every producer path, does not support multi-source lineage, and does not prove distributed atomicity/exactly-once or global deletion of backups, exports, remote/provider copies or independent stores. Recovery is not new admission; no automatic re-formation or re-ingestion of erased knowledge is implemented or authorized. Draft PR #518 remains a separate conflicting candidate with `erasure_cascade_targets(parent_id, derived_id)` rather than the merged `(source_fact_id, dependent_fact_id, captured_at)` schema; coordinate a reviewed schema migration before combining. The user-reported independent acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved because scenario names/logs were not supplied. This reconciliation did not rerun those scenarios or any runtime suite.
+
+Historical exact-main CI [45327666846](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/45327666846) validated the older `78088e0…` checkpoint. The current supplied merge checkpoint is `main@b663aa8eeb78569337b2353f0462fe230ea913cf` with exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), 9/9 successful; neither statement is a local run from this documentation task.
+
 ## Authority boundaries
 
 ```text
@@ -127,7 +139,7 @@ Live ruleset read-back on 2026-09-07 confirms that `crystal-main-governance` / `
 
 ## Localization truth
 
-Localization freshness is owned by [`docs/TRANSLATION_STATUS.md`](./TRANSLATION_STATUS.md). All nine supported locale packs retain their previously verified stable architecture translations. The V1 closure is represented as a lifecycle overlay rather than by rewriting historical architecture provenance.
+Localization freshness is owned by [`docs/TRANSLATION_STATUS.md`](./TRANSLATION_STATUS.md). The new post-#519 overlay records the nine locale packs as `IN_PROGRESS` for editorial review; inherited `CURRENT` markers remain checkpoint-scoped history. No native-speaker certification is implied. The older locale status records remain immutable provenance.
 
 `CURRENT` localization markers never override current English implementation truth or live GitHub.
 

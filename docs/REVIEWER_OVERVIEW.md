@@ -8,8 +8,10 @@
 > [STATUS.md](./STATUS.md), [IMPLEMENTATION_STATUS.md](./IMPLEMENTATION_STATUS.md)
 > and [TEST_REPORT.md](../TEST_REPORT.md).
 
-**Current signed architecture checkpoint:** `main@76a9493b8ba64b832472ef9bfc1f1c23ebe6654e` / PR #392  
-**Post-merge CI:** `31771677028` — **9/9 SUCCESS**  
+**Retained signed architecture checkpoint:** `main@76a9493b8ba64b832472ef9bfc1f1c23ebe6654e` / PR #392
+**Historical architecture CI:** `31771677028` — **9/9 SUCCESS**
+**Current merged code source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf` / PR #519 merged; Issue #504 closed
+**Exact-main hosted CI:** [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) — **9/9 SUCCESS**
 **Grant status:** NLnet **submitted / not selected / not awarded**
 
 ## 1. Executive summary
@@ -101,6 +103,10 @@ The post-NLI reassessment classified the problem as a **relation-contract mismat
 
 RRTIC-v1 does not filter, rerank, execute a model, establish identity, admit evidence, adjudicate contradictions, mutate Canon or replace RC-5.
 
+## 4A. Bounded lineage and cascade recovery — PR #519
+
+The merged schema v7 records content-free lineage only after explicit one-source confirmation on the supported authenticated curator supersede path. Ordinary conflict `SUPERSEDE` does not establish causality. Durable L1 lineage plus captured legacy L3-only target IDs supports bounded cascade continuation; recovery is not admission. Producer-path coverage and multi-source lineage remain unresolved. No global-copy deletion, GDPR compliance, distributed exactly-once or automatic re-formation of erased knowledge is claimed. PR #518 remains a conflicting Draft candidate requiring separate schema review.
+
 ## 5. Authority firewall
 
 ```text
@@ -121,7 +127,7 @@ This boundary is the most important architectural property to review.
 
 ## 6. Current validation
 
-Post-RRTIC workflow `31771677028` completed **9/9 SUCCESS**. The Python 3.11 matrix job collected 2244 tests and completed **2231 passed / 13 skipped / 0 failed** with **100% measured line coverage**.
+Historical Post-RRTIC workflow `31771677028` completed **9/9 SUCCESS** at the PR #392 architecture checkpoint; its archived Python 3.11 result was **2231 passed / 13 skipped / 0 failed** with **100% measured line coverage**. The current supplied source is `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; exact-main hosted run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9. Those counts are historical hosted evidence, not a local test run from this documentation reconciliation.
 
 Reviewer commands:
 

@@ -7,6 +7,11 @@ import re
 from pathlib import Path
 from urllib.parse import unquote
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from post_519_reconciliation import collect_overlay_errors
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "b7e6574dd7aefa2f32783ab79054fac6b3b4109f"
 LOCALES = ("ar", "de", "es", "fr", "hi", "it", "ja", "ru", "zh-CN")
@@ -50,6 +55,7 @@ def check_links(relative: str, text: str, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
+    errors.extend(collect_overlay_errors(ROOT))
     manifest = json.loads((ROOT / "docs/status/d2-translation-manifest.json").read_text(encoding="utf-8"))
     expected_documents = {locale: list(FILES[locale]) for locale in LOCALES}
     checks = (
@@ -108,7 +114,7 @@ def main() -> int:
         for error in errors:
             print(f"  - {error}")
         return 1
-    print(f"D2 translation status is consistent: locales={len(LOCALES)}, source={SOURCE}")
+    print("D2 historical checkpoint assertions and post-#519 overlay validated; editorial review=IN_PROGRESS; native review pending")
     return 0
 
 

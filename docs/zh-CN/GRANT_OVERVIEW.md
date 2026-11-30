@@ -10,6 +10,7 @@
 <!-- d4-nonclaim: nlnet-not-awarded -->
 <!-- d4-nonclaim: security-legal-gdpr-not-certified -->
 <!-- d4-nonclaim: native-speaker-editorial-not-certified -->
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 # 🇨🇳 Crystal — Grant / Governance 概览
 
 ## 💶 当前 funding truth
@@ -89,3 +90,6 @@ decision: NOT_SELECTED
 award status: NOT_AWARDED
 decision date: 2026-10-09
 ```
+
+## 🔄 当前状态（post-519）
+当前源代码为 `main@b663aa8eeb78569337b2353f0462fe230ea913cf`；PR #519 已合并、Issue #504 已关闭。简体中文文档 reconciliation 仍为 **IN_PROGRESS / reviewer check pending**；详见 [STATUS](./STATUS.md)。旧 `CURRENT`/hash markers 仅是 historical provenance，未执行 native-speaker review；Arabic RTL render 未执行。

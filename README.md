@@ -84,7 +84,7 @@ This map answers **what conceptual domains exist**. The important distinction is
                  proposal                    │          authorization
 ```
 
-A retrieval score, model label or typed suspicion may help inspection. None of them owns the right to mutate trusted state.
+A retrieval score, model label or typed suspicion cannot mutate trusted state; physical L3 is not strict Canon, and `TrustSnapshot` / `CanonicalView` reconcile current records rather than allowing discovery, a stored node or a historic verdict to bypass read authority.
 
 ## 🌳 Project tree
 
@@ -151,11 +151,15 @@ The topology is intentionally asymmetric: discovery can generate candidates, but
 | 🧠 Semantic/hybrid Reader runtime | ❌ **Not authorized** | no Reader FTS/ANN/vector backend or NLI/RRTIC runtime stage |
 | 🤖 Dedicated/full autonomous Reader | ❌ **Not implemented** | bounded Reader layers exist; no full autonomous Reader core |
 
-For exact implementation flags and current verification evidence, use [Implementation Status](./docs/IMPLEMENTATION_STATUS.md), [Current Status](./docs/STATUS.md), [TEST_REPORT](./TEST_REPORT.md) and the [machine-readable implementation manifest](./docs/status/implementation-manifest.json).
+### 🧩 Post-V1 implemented boundaries
+Reader Product Bridge v0.1 and local UTF-8 text/Markdown/PDF source bridges (#455/#457/#458) are bounded post-V1 read paths for caller-supplied inspection before admission, not semantic/model, admission, Canon-write or production authority. A public factual `VERIFIED` answer requires qualifying replayable evidence bound to the exact `TrustSnapshot`-resolved claim (#464); a fact ID, historical verdict or sealed receipt alone is insufficient, loss of support does not prove falsity, and this read-authority rule neither admits new evidence nor rewrites past decisions. For lifecycle risks, implementation flags and verification, see [Current Status](./docs/STATUS.md), [Safety, Privacy and Failure Boundaries](./docs/SAFETY_PRIVACY_AND_FAILURES.md), [Implementation Status](./docs/IMPLEMENTATION_STATUS.md), [TEST_REPORT](./TEST_REPORT.md) and the [implementation manifest](./docs/status/implementation-manifest.json).
 
 ### 🧭 RC-6 compatibility note
 
 **RC-6** builds bounded working sets while preserving **direct RC-4 leaf provenance**. Any summary is only a **caller-supplied `SUMMARY`**; working-set coverage is not comprehension proof, and **RC-7** remains the explicit cross-document candidate layer above that boundary.
+
+### 🧬 Confirmed lineage and bounded erasure (PR #519)
+On [main@b663aa8eeb78569337b2353f0462fe230ea913cf](https://github.com/velantrian/velantrim-exocortex-crystal/commit/b663aa8eeb78569337b2353f0462fe230ea913cf), [PR #519](https://github.com/velantrian/velantrim-exocortex-crystal/pull/519) is merged and Issue #504 is closed. SQLite schema v7 records content-free one-source lineage only after authenticated curator confirmation on the supported supersede path, plus durable `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)` IDs; ordinary conflict `SUPERSEDE` is not causal proof. Recovery is limited to recorded targets (including captured legacy L3-only targets) and is not a new admission; producer-path coverage and multi-source lineage remain unproven. This does not establish global deletion of backups/exports/remote copies, distributed atomicity/exactly-once, automatic re-formation/re-ingest, or GDPR/legal compliance. The historical independent-acceptance discrepancy (`142 passed + 3 scenario failures`) remains unresolved and was not rerun. Draft [PR #518](https://github.com/velantrian/velantrim-exocortex-crystal/pull/518) has a conflicting same-name `erasure_cascade_targets(parent_id, derived_id)` schema; do not combine without migration/unification review. Existing exact-main CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9; it is not a local test run.
 
 ## 🛡️ Authority firewall
 
@@ -345,9 +349,7 @@ For live repository HEAD, open PRs/issues and latest CI, resolve GitHub directly
 
 ## 🌍 Localization
 
-English is the primary source language. Localized README/detail surfaces are tied to the source checkpoints recorded in [Translation Status](./docs/TRANSLATION_STATUS.md). A useful older translation must not be mistaken for newer English implementation truth.
-
-The historical English presentation update did not establish newer localization parity. The current grant-only reconciliation updates affected grant assertions in all nine locales without advancing their full technical source checkpoints.
+English is the primary source; older translations and inline markers are not current technical truth. [PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520) records a source-first refresh of the root README and all 11 existing D1–D5 documents in each of the nine locale packs (`ar`, `de`, `es`, `fr`, `hi`, `it`, `ja`, `ru`, `zh-CN`) against `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; all ten language scopes remain `IN_PROGRESS` for editorial review, with old `CURRENT` markers and hashes retained as provenance only. No native-speaker certification or Arabic RTL rendering was performed. See [Translation Status](./docs/TRANSLATION_STATUS.md). <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 
 ## 🤝 Contributing and license
 

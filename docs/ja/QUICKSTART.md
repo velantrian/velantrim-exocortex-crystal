@@ -1,3 +1,4 @@
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 <!-- translation-source: docs/QUICKSTART.md@a497b7d3cfbe59ca75b11d7449d5a728455b3130 -->
 <!-- translation-status: CURRENT -->
 <!-- d1-locale: ja -->
@@ -5,6 +6,9 @@
 <!-- d1-boundary: postgresql-active=false -->
 <!-- d1-nonclaim: import-is-not-activation -->
 <!-- d1-nonclaim: nlnet-not-awarded -->
+
+> **post-#519 reconciliation:** 英語 source `main@b663aa8eeb78569337b2353f0462fe230ea913cf` に対する状態は **IN_PROGRESS / reviewer check pending**。継承した `CURRENT`/source hash marker は historical checkpoint provenance として保持し、native-speaker review は未実施です。
+
 # 🚀 Crystal クイックスタート
 
 このガイドでは、必須外部依存のないローカル基盤を起動し、明示的な claim を
@@ -146,3 +150,13 @@ explicit ingest            → admission-capable write path
 - [Implementation status](../IMPLEMENTATION_STATUS.md)
 - [Test report](../../TEST_REPORT.md)
 - [Security policy](../../SECURITY.md)
+
+> 詳細な post-#519 current boundary（schema v7、content-free lineage、bounded recovery）は [STATUS](./STATUS.md) と [STORAGE_AND_AUTHORITY_BOUNDARIES](./STORAGE_AND_AUTHORITY_BOUNDARIES.md) を参照してください。
+
+## post-V1 / #519 の境界
+
+V1 は **COMPLETE / 100% / FREEZE-STABILITY**、post-V1 governance #432 は CLOSED / COMPLETED です。Reader Product Bridge v0.1 と local UTF-8 text/Markdown・PDF source v0.1（#455、#457、#458）は bounded pre-admission inspection に限られ、semantic/model 実行、admission、Canon write、production use を認可しません。PR #519 の schema v7 / content-free lineage / bounded recovery は admission の代替ではありません。
+
+この日本語 Quick Start の #519 更新の編集レビューは **IN_PROGRESS** です。native-speaker review は未実施です。
+
+> 同期の基準は `main@b663aa8eeb78569337b2353f0462fe230ea913cf` で、PR #519 は merged、Issue #504 は CLOSED です。hosted main CI run `46235582855` は 9/9 SUCCESS の既存 evidence であり、この Draft のローカル実行ではありません。この文書更新の編集レビューは **IN_PROGRESS** です。

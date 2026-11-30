@@ -7,11 +7,14 @@
 
 > 🌐 🇬🇧 **English** · 🇩🇪 [Deutsch](./de/REVIEWER_GUIDE.md) · 🇫🇷 [Français](./fr/REVIEWER_GUIDE.md) · 🇪🇸 [Español](./es/REVIEWER_GUIDE.md) · 🇮🇹 [Italiano](./it/REVIEWER_GUIDE.md) · 🇷🇺 [Русский](./ru/REVIEWER_GUIDE.md) · 🇨🇳 [简体中文](./zh-CN/REVIEWER_GUIDE.md) · 🇸🇦 [العربية](./ar/REVIEWER_GUIDE.md) · 🇯🇵 [日本語](./ja/REVIEWER_GUIDE.md) · 🇮🇳 [हिन्दी](./hi/REVIEWER_GUIDE.md)
 
-**Status date:** 2026-08-08  
+**Historical status record date:** 2026-08-08\
 **Purpose:** a fast, evidence-linked review path.  
 **Authority:** this guide summarizes; merged code, executable tests, exact CI,
 [`TEST_REPORT.md`](../TEST_REPORT.md) and the
 [implementation manifest](./status/implementation-manifest.json) are the evidence sources.
+
+**Current merged source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed.
+**Exact-main hosted CI:** [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) — 9/9 SUCCESS. This is hosted main evidence only; no runtime tests were run during this documentation reconciliation.
 
 ## 1. What Crystal is
 
@@ -88,6 +91,14 @@ velantrim audit-verify
 The behaviour pins live in executable tests such as `tests/test_truth_gate.py` and
 `tests/test_read_only_query_surfaces.py`.
 
+For public factual answer grounding, a `VERIFIED` fact must retain qualifying replayable evidence bound to the exact `TrustSnapshot`-resolved claim (#464). A matching fact ID, historical verdict or sealed receipt is not enough; loss of current support does not prove falsity. This is a read-authority condition, not a new admission or a rewrite of historical decisions.
+
+Reader Product Bridge v0.1 and the local UTF-8 text/Markdown and PDF source bridges v0.1 are implemented bounded post-V1 read-side components (#455, #457, #458). They prepare or execute caller-supplied bounded Reader inspection before admission; they do not authorize semantic/model execution, evidence admission, Canon writes, or production use.
+
+### Current reviewer note — Issue #504 / PR #519
+
+The merged implementation provides content-free one-source lineage only after explicit confirmation through the authenticated curator supersede path. Ordinary conflict `SUPERSEDE` is not causal proof. Schema v7 snapshots legacy L3-only cascade targets; unfinished cascade work can recover, but producer-path completeness and multi-source lineage are unresolved. Recovery is not a new admission, and physical L3 projection is separate. Do not infer global copy deletion, GDPR compliance, distributed exactly-once, or automatic re-formation of erased knowledge. The open Draft PR #518 uses an incompatible schema for the same target table and requires separate schema coordination.
+
 ## 5. Verify storage and migration boundaries
 
 The ordinary documented profile is SQLite. A first durable `auto` selection may choose the
@@ -156,6 +167,10 @@ Review:
 
 Read [`PRIVACY.md`](../PRIVACY.md), [`GDPR.md`](../GDPR.md) and the
 [D2 safety/privacy/failure summary](./SAFETY_PRIVACY_AND_FAILURES.md).
+
+At historical checkpoint `78088e029b86d8f923178d19e9cecabd650a4f61`, #507 (#505) revalidated the process-local L0 cache against shared SQLite L1 on every `get_fact()`; #512 isolated returned records by deep copy and closed connections on schema failure; #513 refused ordinary repeat ingest of a previously restricted record before writing; #511 checked the tombstone before resolving a canonical search hit. PR #519 later closed Issue #504 with the bounded confirmed-lineage/cascade-recovery contract summarized above; interruption recovery is therefore not still an open #504 implementation proposal. Residual boundaries remain: in-flight read snapshots, other restriction/read/write paths, lineage coverage across all producers, multi-source lineage and independent copies are not erased or globally coordinated. Neither V1 scope closure nor passing CI certifies absence of post-V1 defects, legal compliance or production authorization.
+
+Consult [Safety, Privacy and Failure Boundaries](./SAFETY_PRIVACY_AND_FAILURES.md).
 
 ## 8. Review failure behaviour
 

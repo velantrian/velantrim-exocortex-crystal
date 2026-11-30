@@ -1,3 +1,4 @@
+**Reconciliation-Status:** `IN_PROGRESS` — Reviewer-Check ausstehend; alte Status-/Source-Marker sind historische Provenienz.
 <!-- localization-index-source: main@51c205fe048fd69d39fcd47b43e042a50de432bc -->
 <!-- d1-source: main@51c205fe048fd69d39fcd47b43e042a50de432bc -->
 <!-- d1-status: CURRENT -->
@@ -68,17 +69,17 @@ rrtic_runtime_authorization = false
 
 | Gruppe | Dokument | Status |
 |---|---|---|
-| Root | [README.de.md](../../README.de.md) | current human-first presentation |
-| D1 | [Quick Start](./QUICKSTART.md) | CURRENT; source semantics unchanged |
-| D1 | [Status](./STATUS.md) | current post-RRTIC parity |
-| D1 | [Implementation Status](./IMPLEMENTATION_STATUS.md) | current post-RRTIC parity |
-| D2 | [Reviewer Guide](./REVIEWER_GUIDE.md) | CURRENT; unchanged D2 source |
-| D2 | [Safety/Privacy/Failures](./SAFETY_PRIVACY_AND_FAILURES.md) | CURRENT; unchanged D2 source |
-| D3 | [Architecture Overview](./ARCHITECTURE_OVERVIEW.md) | current post-RRTIC parity |
-| D3 | [Storage/Authority](./STORAGE_AND_AUTHORITY_BOUNDARIES.md) | current authority/storage parity |
-| D4 | [Grant Overview](./GRANT_OVERVIEW.md) | current grant-safe parity |
-| D4 | [Glossary](./GLOSSARY.md) | current Reader/RRTIC terminology |
-| D5 | [Extended Reference Guide](./EXTENDED_REFERENCE_GUIDE.md) | current reviewer/reference parity |
+| Root | [README.de.md](../../README.de.md) | IN_PROGRESS; reviewer check pending |
+| D1 | [Quick Start](./QUICKSTART.md) | IN_PROGRESS; reviewer check pending |
+| D1 | [Status](./STATUS.md) | IN_PROGRESS; reviewer check pending |
+| D1 | [Implementation Status](./IMPLEMENTATION_STATUS.md) | IN_PROGRESS; reviewer check pending |
+| D2 | [Reviewer Guide](./REVIEWER_GUIDE.md) | IN_PROGRESS; reviewer check pending |
+| D2 | [Safety/Privacy/Failures](./SAFETY_PRIVACY_AND_FAILURES.md) | IN_PROGRESS; reviewer check pending |
+| D3 | [Architecture Overview](./ARCHITECTURE_OVERVIEW.md) | IN_PROGRESS; reviewer check pending |
+| D3 | [Storage/Authority](./STORAGE_AND_AUTHORITY_BOUNDARIES.md) | IN_PROGRESS; reviewer check pending |
+| D4 | [Grant Overview](./GRANT_OVERVIEW.md) | IN_PROGRESS; reviewer check pending |
+| D4 | [Glossary](./GLOSSARY.md) | IN_PROGRESS; reviewer check pending |
+| D5 | [Extended Reference Guide](./EXTENDED_REFERENCE_GUIDE.md) | IN_PROGRESS; reviewer check pending |
 
 ## 🛡 Authority Firewall
 
@@ -111,7 +112,7 @@ Der historische deutsche Root-Checkpoint `main@6b45bdd196eb42dea7bc30f58d69799b4
 
 German parity refresh audit source: `main@ad8cec8c868f64b6dfbdc3bf3087230f59c3861c`. Human-first English README source: `main@3bc9f4c3b7ad30a3d0cc7a59904f26509a5a1883`.
 
-Sieben andere Reader-dependent locale packs bleiben nach diesem German milestone `REFRESH_NEEDED`; Russian bleibt bereits current.
+Historischer post-German-Milestone-Stand: sieben andere Reader-dependent locale packs waren damals `REFRESH_NEEDED`; das ist kein aktueller Zähler. Nachfolgende Parity-Meilensteine führten zum historischen D5-Inventar `0 REFRESH_NEEDED`; dieser neue deutsche Overlay bleibt gegen den angegebenen main-Stand `IN_PROGRESS`.
 
 ## 🌍 Localization navigation
 
@@ -134,3 +135,17 @@ decision: NOT_SELECTED
 award status: NOT_AWARDED
 decision date: 2026-10-09
 ```
+
+<!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+## Post-519-Status — IN_PROGRESS / Reviewer-Check ausstehend
+
+Die deutsche Dokumentations-Reconciliation gegen `main@b663aa8eeb78569337b2353f0462fe230ea913cf` ist **IN_PROGRESS**; der Reviewer-Check steht aus. PR #519 ist in diesem Source-Stand gemergt und Issue #504 geschlossen. Die älteren `CURRENT`-/Hash-/Source-Marker bleiben unveränderte historische Checkpoint-Provenienz und sind keine Behauptung einer abgeschlossenen deutschen Prüfung.
+
+Post-V1-Grenzen bleiben ausdrücklich erhalten: Reader Product Bridge v0.1 sowie lokale UTF-8-Text/Markdown- und PDF-Source-Bridges v0.1 (#455, #457, #458) sind bounded, read-side/pre-admission Komponenten und keine Produktions-, Modell-, Evidence-Admission- oder Canon-Write-Autorisierung. PR #464 / Issue #463 verlangt für public factual grounding replayable Evidence am exakt aufgelösten Claim; gleiche `fact_id`, historisches Verdict oder Receipt beweisen weder aktuelles Standing noch Truth.
+
+Der aktuelle technische Vertrag ist begrenzt: SQLite-Schema v7 verwendet content-freie `fact_lineage(derived_fact_id, source_fact_id, created_at)` sowie `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`. Lineage entsteht nur auf dem authentifizierten Curator-Supersede-Pfad nach ausdrücklicher Bestätigung genau einer Source; ein gewöhnliches Conflict-`SUPERSEDE` beweist keine Kausalität. Vollständige Abdeckung aller Producer-Pfade ist nicht bewiesen, Multi-Source-Lineage wird nicht unterstützt. Bounded Cascade-Fortsetzung/-Recovery nutzt dauerhaftes L1-Lineage plus erfasste legacy-L3-only-Target-IDs; Recovery ist keine neue Admission. Die physische L3-Projektion ist getrennt und keine Distributed Transaction.
+
+Nicht behauptet werden globale Löschung von Backups/Exports/Remote-/Provider-Kopien/unabhängigen Stores, distributed atomicity/exactly-once, automatische Re-Formation/Re-Ingest, GDPR-/Rechtskonformität oder vollständige Producer-Abdeckung. PR #518 bleibt ein separater conflicting Draft mit `erasure_cascade_targets(parent_id, derived_id)` und darf ohne reviewed Migration/Unification nicht zusammengeführt werden. Die historische Diskrepanz `142 passed + 3 scenario failures` bleibt **UNRESOLVED** und ist kein neuer Testlauf; Exact-main-Run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) ist ausschließlich vorhandene hosted Evidence (9/9 SUCCESS).
+
+Die Unterscheidungen bleiben verbindlich: retrieval != evidence; evidence != truth; receipt != truth; physical L3 != strict Canon; implemented != activated; tested != authorized; lineage != admission; recovery != new admission. Native-speaker certification wurde nicht durchgeführt; Arabic RTL rendering wurde nicht durchgeführt.

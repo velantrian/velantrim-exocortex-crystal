@@ -1,12 +1,14 @@
 # ⚠️ Crystal Known Risks and Open Boundaries
 
-## 2026-11-29 — Derived-fact cascade lacks a registered production lineage path (#504) · PROPOSED FIX IN UNMERGED BRANCH
+## 2026-11-29 — Current merged #519 boundaries and unresolved risks (`main@b663aa8eeb78569337b2353f0462fe230ea913cf`)
 
-**Status:** Issue #504 remains open on `main@d511793fa6750fb7afcf0703bd279a5c3294017f`.
-The candidate on `fix/crystal-issue-504-lineage-cascade` passes the local Python 3.12
-full 100% coverage gate (`2759 passed, 13 skipped, 42 warnings`; 13,778 statements,
-0 missed). It is not merged or production truth. Hosted CI on the published PR head
-must be checked separately.
+PR #519 is merged and Issue #504 is closed. Exact-main hosted CI run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9; this is existing GitHub evidence, not a test run in this documentation task. Main now uses SQLite schema v7 with content-free `fact_lineage` and `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`. Lineage is created only through the supported authenticated curator supersede path after explicit confirmation of one source; ordinary conflict `SUPERSEDE` is not causal proof. Durable lineage and captured legacy L3-only target IDs support bounded cascade recovery.
+
+**Still unresolved:** lineage completeness across all producer paths; multi-source lineage; distributed atomicity/exactly-once; erasure from backups, exports, remote/provider copies or independent stores; legal/GDPR compliance; automatic re-formation/re-ingest. Recovery is not new admission. Draft PR #518 still declares the same table name with `(parent_id, derived_id)`, incompatible with merged columns; do not combine it without a reviewed migration/unification. The user-reported independent acceptance discrepancy `142 passed + 3 scenario failures` remains unresolved because logs/scenario names are unavailable; it was not rerun here. Documentation translation statuses are `IN_PROGRESS` for editorial review; native-speaker certification and Arabic RTL rendering are pending.
+
+## 2026-11-29 — Historical Issue #504 lineage candidate (main@d511793fa6750fb7afcf0703bd279a5c3294017f; pre-#519 merge)
+
+**Historical status at the recorded base:** Issue #504 was open on `main@d511793fa6750fb7afcf0703bd279a5c3294017f`; the candidate was unmerged. The local test and candidate details below describe that pre-#519 snapshot only and are not current-main proof. PR #519 later merged the bounded implementation; current state is recorded in the newer checkpoint above this history.
 
 On the base, cascade erasure can traverse only `DERIVED_FROM` graph edges present when
 erasure begins, but ordinary ingestion, Reader and consolidation paths do not register
@@ -53,10 +55,9 @@ a schema migration/unification leaves incompatible columns and is a pre-merge bl
 The candidate remains unmerged. The user-reported independent result of 142 passed and 3
 additional failures remains unreconciled because the scenario names/logs were not supplied.
 
-## 2026-11-24 — Repeat ingest processed restricted facts (GDPR Art. 18) · FIX IN DRAFT PR (NOT MERGED)
+## 2026-11-24 — Repeat ingest processed restricted facts (GDPR Art. 18) · #513 MERGED; RESIDUAL RACE OPEN
 
-**Status:** fixed only on the draft branch of this change; `main` still has the defect until
-it is merged. Resolve from Git history, not from this register.
+**Status:** the bounded pre-write guard is merged in PR #513 (`de0a425fd7e6eb2c65d8a98ff41c94125faffc42`). The residual race below is not fixed by that merge.
 
 `core/ingest.py` never checked `restricted`. A repeat ingest of a restricted Validated fact
 recorded an occurrence and returned the full stored record (HTTP `/ingest` passed it to the
@@ -68,10 +69,9 @@ Residual, not closed: the check reads the prior record before the write; a restr
 between that read and the write is not re-checked inside the write transaction. Other write
 paths (`reconcile.*`, `update_fact`) are not covered by this change.
 
-## 2026-11-23 — In-process L0 aliasing and connection leak on schema failure · FIX IN DRAFT PR (NOT MERGED)
+## 2026-11-23 — In-process L0 aliasing and connection leak on schema failure · #512 MERGED
 
-**Status:** fixed only on the draft branch of this change; `main` still has both defects
-until it is merged. Resolve from Git history, not from this register.
+**Status:** bounded fixes merged in PR #512 (`3b9ada90490c715c120e58164f1091dd6df9e780`). The scope limitations below remain.
 
 - L0 aliasing: `memory.get_fact()` returned the very dict held in the process-local L0
   cache (and `store_fact()` cached the caller's own metadata dict; `return_persisted`
@@ -118,6 +118,10 @@ Remaining limitations and trade-offs:
 - availability behaviour change: `get_fact()` now raises when L1/SQLite is unavailable
   (for example `sqlite3.OperationalError`) even if the fact is already in L0.
 
+## Historical 2026-11-27 — Canonical search tombstone / pre-#519 lineage scope
+
+#511 was merged at `78088e029b86d8f923178d19e9cecabd650a4f61`; at that checkpoint `_resolve_canonical_fact()` checked the current erasure marker before fetching the L3 node, and Issue #504 was still open. PR #519 later closed #504 with a bounded explicit-lineage/cascade change, documented in the current overlay above. This does not cover every conflict, evidence, episode or recovery path. Do not treat unmerged #514–#517 as runtime fixes. Further audit hypotheses require reproduction.
+
 ## 2026-10-28 — Focused receipt replay hardening
 
 This change compares the source-span fields sealed by a receipt with the current
@@ -134,7 +138,7 @@ Historical checkpoints below are not advanced by this focused fix.
 **NLnet decision (2026-10-09):** `NOT_SELECTED / NOT_AWARDED`; review completed. Submission remains recorded; no award, approved budget or payment commitment.
 
 
-**Status date:** 2026-08-16  
+**Historical status record date:** 2026-08-16\
 **Verified retained runtime checkpoint:** `bbd816c09dd39a02e6de6c1014438490572f40f6`  
 **Repository HEAD / exact CI / active milestone:** `RESOLVE_LIVE_GITHUB`  
 **Current bounded milestone selected by this register:** none

@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
   "project": "Velantrim Exo-Cortex Crystal",
-  "status_date": "2026-09-07",
+  "status_date": "2026-11-29",
   "role": "volatile_lifecycle_overlay",
   "repository_head_rule": "RESOLVE_LIVE_GITHUB",
-  "audited_main_checkpoint": "7509be14c274cdc83e8e00287f46a78f8ee33696",
+  "audited_main_checkpoint": "b663aa8eeb78569337b2353f0462fe230ea913cf",
   "post_merge_ci": {
-    "run": 33305338492,
+    "run": 46235582855,
     "job_count": 9,
-    "all_successful": true
+    "all_successful": true,
+    "url": "https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855"
   },
   "v1_lifecycle": {
     "status": "COMPLETE_FREEZE_STABILITY",
@@ -71,5 +72,66 @@
     "postgresql_pgvector_active": false,
     "runtime_or_production_authorized": false
   },
-  "interpretation": "This overlay records a dated current-lifecycle reconciliation. Historical architecture and verification checkpoints remain in implementation-manifest.json. Live GitHub overrides this overlay when repository or governance state advances."
+  "interpretation": "This dated overlay records current-main PR #519/Issue #504 evidence and a separate in-progress documentation refresh. Historical architecture, test, and localization checkpoint records remain preserved. Live GitHub overrides volatile repository and PR state.",
+  "superseded_lifecycle_overlays": [
+    {
+      "status_date": "2026-09-07",
+      "audited_main_checkpoint": "7509be14c274cdc83e8e00287f46a78f8ee33696",
+      "post_merge_ci": {
+        "run": 33305338492,
+        "job_count": 9,
+        "all_successful": true
+      },
+      "historical_note": "Superseded by the 2026-11-29 current-main overlay; retained as provenance."
+    }
+  ],
+  "issue_504_lineage": {
+    "pull_request": 519,
+    "merged": true,
+    "issue": 504,
+    "issue_state": "CLOSED",
+    "sqlite_schema_version": 7,
+    "lineage_scope": "explicitly confirmed single-source authenticated curator path only",
+    "ordinary_supersede_proves_causality": false,
+    "producer_path_completeness_proven": false,
+    "multi_source_lineage_supported": false,
+    "recovery_is_new_admission": false,
+    "global_copy_deletion_proven": false,
+    "distributed_exactly_once_proven": false,
+    "automatic_reformation_or_reingest_authorized": false,
+    "draft_pr_518_schema_conflict": true
+  },
+  "documentation_reconciliation": {
+    "review_status": "IN_PROGRESS",
+    "supported_locales": [
+      "ar",
+      "de",
+      "es",
+      "fr",
+      "hi",
+      "it",
+      "ja",
+      "ru",
+      "zh-CN"
+    ],
+    "native_speaker_certification": false,
+    "arabic_rtl_rendered": false,
+    "runtime_tests_run": false,
+    "historical_independent_acceptance_discrepancy_unresolved": true,
+    "publication": {
+      "source": "GITHUB_PULL_REQUEST",
+      "pull_request": 520,
+      "url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/520"
+    },
+    "separate_documentation_pr_506": {
+      "state": "OPEN",
+      "draft": true,
+      "merged": false,
+      "head_sha": "ce000cd016a220d254459b95aabe9910065baeaa",
+      "base_ref": "main",
+      "base_sha": "78088e029b86d8f923178d19e9cecabd650a4f61",
+      "url": "https://github.com/velantrian/velantrim-exocortex-crystal/pull/506",
+      "note": "Separate documentation proposal; not merged or incorporated into this reconciliation."
+    }
+  }
 }
