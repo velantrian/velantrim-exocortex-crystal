@@ -12,9 +12,16 @@
 
 This file describes implementation truth. Historical Reader/evaluation checkpoints remain retained evidence, but they no longer represent an unfinished V1 milestone. Resolve live GitHub before treating issue, PR, CI, governance or repository-head state as current.
 
-**Current code source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; [PR #519](./design/ISSUE_504_CONFIRMED_LINEAGE.md) merged; [Issue #504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504) closed.
-**Exact-main hosted CI:** [run 46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) — **9/9 SUCCESS**; existing hosted evidence, not a new local test run.
+**Historical technical checkpoint (post-#519):** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; [PR #519](./design/ISSUE_504_CONFIRMED_LINEAGE.md) merged; [Issue #504](https://github.com/velantrian/velantrim-exocortex-crystal/issues/504) closed at that checkpoint.
+**Historical exact-main hosted CI:** [run 46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) — **9/9 SUCCESS**; this is retained hosted evidence, not the current main run or a new local test.
 **Documentation reconciliation:** editorial review is `IN_PROGRESS`. This work covers documentation.
+
+## Current publication checkpoint — 2026-11-30
+
+**Current repository head:** `main@383926ec7981462e60bad62c8334f1d5a5ede4e0`; PR #520 is `MERGED`, with final PR head `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741`.
+**Post-merge hosted CI:** [run 46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) — **9/9 SUCCESS**. This is hosted evidence, not a local run.
+
+Publication is separate from editorial review: all ten language scopes remain `IN_PROGRESS`; native-speaker certification has not been performed; Arabic RTL/bidi visual review is `NOT TESTED`. The historical discrepancy `142 passed + 3 scenario failures` remains `UNRESOLVED` (scenario names/logs unavailable). No local runtime suite was run for this documentation-only task. See [Translation Status](./TRANSLATION_STATUS.md).
 
 ## Implemented V1 capability truth
 

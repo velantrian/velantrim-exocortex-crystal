@@ -1,6 +1,6 @@
-## Post-#519 reconciliation — IN_PROGRESS / reviewer check pending
+## Historical post-#519 reconciliation — 2026-11-29 checkpoint; IN_PROGRESS / reviewer check pending
 
-यह हिन्दी पृष्ठ merged `main@b663aa8eeb78569337b2353f0462fe230ea913cf` के अर्थ के साथ documentation reconciliation overlay है; native-speaker review अभी नहीं हुआ है। PR #519 merged है और Issue #504 closed है—पुराने खुले/open या proposal संदर्भ केवल historical checkpoint provenance हैं।
+यह शुरुआती हिन्दी overlay merged `main@b663aa8eeb78569337b2353f0462fe230ea913cf` के अर्थ के साथ 2026-11-29 की ऐतिहासिक documentation reconciliation दर्ज करता है। PR #519 merged है और Issue #504 closed है—पुराने खुले/open या proposal संदर्भ केवल historical checkpoint provenance हैं।
 
 SQLite schema v7 में content-free `fact_lineage(derived_fact_id, source_fact_id, created_at)` और `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)` हैं। Lineage केवल authenticated curator के explicit exactly-one-source supersede path पर बनती है; ordinary conflict `SUPERSEDE` causality का प्रमाण नहीं है। Producer-path coverage पूर्ण सिद्ध नहीं है और multi-source lineage समर्थित नहीं है। Durable L1 lineage तथा captured legacy L3-only target IDs से bounded cascade continuation/recovery हो सकती है; recovery नई admission नहीं है। Physical L3 projection अलग operation है, distributed transaction नहीं।
 
@@ -48,7 +48,6 @@ reader_core_rc4_proposition_extraction = true
 reader_core_rc5_relation_candidates = true
 reader_core_rc6_long_context_strategy = true
 reader_core_rc7_cross_document_links = true
-dedicated_reader_core=false
 dedicated_reader_core = false
 semantic_hybrid_reader_runtime=false
 rrtic_runtime_authorization=false
@@ -100,9 +99,11 @@ decision date: 2026-10-09
 
 ---
 
-## Post-#519 semantic parity — draft reconciliation
+## Historical post-#519 semantic parity — 2026-11-29 checkpoint
 
-यह नया भाग `main@b663aa8eeb78569337b2353f0462fe230ea913cf` से किया गया source-first documentation draft synchronization है। PR #519 merged है और Issue #504 CLOSED है; यह Hindi दस्तावेज़ी काम स्वयं अभी merged नहीं है। Human/native-speaker review प्रमाणित नहीं है और Arabic RTL rendering की जाँच नहीं की गई है।
+यह अनुच्छेद `main@b663aa8eeb78569337b2353f0462fe230ea913cf` पर 2026-11-29 की ऐतिहासिक source-first draft स्थिति दर्ज करता है। उस समय हिन्दी दस्तावेज़ unmerged थे; यह वाक्य अब वर्तमान publication स्थिति नहीं है।
+
+**वर्तमान प्रकाशन स्थिति:** PR #520 `main@383926ec7981462e60bad62c8334f1d5a5ede4e0` में `MERGED` है; अंतिम PR HEAD `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741` है। Post-merge hosted CI [46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) में 9/9 `SUCCESS` है। प्रकाशन संपादकीय स्वीकृति नहीं है: हिन्दी संपादकीय समीक्षा अभी `IN_PROGRESS` है और native-speaker certification नहीं हुई है। Arabic RTL/bidi दृश्य समीक्षा `NOT TESTED` है।
 
 ### Confirmed lineage और bounded erasure
 

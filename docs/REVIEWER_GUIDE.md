@@ -13,8 +13,14 @@
 [`TEST_REPORT.md`](../TEST_REPORT.md) and the
 [implementation manifest](./status/implementation-manifest.json) are the evidence sources.
 
-**Current merged source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed.
-**Exact-main hosted CI:** [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) — 9/9 SUCCESS. This is hosted main evidence only; no runtime tests were run during this documentation reconciliation.
+**Historical post-#519 technical checkpoint:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed at that checkpoint.
+**Historical exact-main hosted CI:** [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) — 9/9 SUCCESS. Retained hosted evidence, not the current main run.
+
+## Current publication checkpoint — 2026-11-30
+
+Current GitHub `main` is `383926ec7981462e60bad62c8334f1d5a5ede4e0`; PR #520 is `MERGED` (final PR head `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741`). Exact-main post-merge hosted CI [46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) completed 9/9 `SUCCESS`; this is hosted evidence, not a local run.
+
+All ten language scopes remain `IN_PROGRESS`; native-speaker certification was not performed, Arabic RTL/bidi visual review is `NOT TESTED`, and `142 passed + 3 scenario failures` remains `UNRESOLVED`. No local runtime suite was run for this documentation-only task. See [Translation Status](./TRANSLATION_STATUS.md).
 
 ## 1. What Crystal is
 

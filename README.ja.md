@@ -1,6 +1,7 @@
 <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 
 > **翻訳 reconciliation status:** `IN_PROGRESS / reviewer check pending`。英語 source は `main@b663aa8eeb78569337b2353f0462fe230ea913cf`。継承した `CURRENT`/hash marker は historical checkpoint provenance のみで、native-speaker review は未実施です。
+> **現在のソース・チェックポイント（2026-11-30）：** PR #520 は `main@383926ec7981462e60bad62c8334f1d5a5ede4e0` にマージ済みです。最終 PR HEAD は `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741` です。マージ後のホスト CI [46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) は 9/9 `SUCCESS` でした。これは公開と CI の記録であり、編集レビューの完了を示すものではありません。10言語の編集レビューは `IN_PROGRESS` のままで、母語話者による校閲は未実施です。アラビア語の RTL/Bidi 表示確認は `NOT TESTED` です。
 <!-- localization-source: main@6b45bdd196eb42dea7bc30f58d69799b4b1712f2 -->
 <!-- localization-status: CURRENT -->
 <!-- current-localization-source: main@5903e90f3e0f2884f4ba257a71808d19fc439ebc -->
@@ -202,6 +203,10 @@ Comparator v1 classification: `SEMANTIC_RECALL_RECOVERED_DISCRIMINATION_GATE_FAI
 NLI neutral-filter v1 classification: `NLI_NEUTRAL_FILTER_GATE_FAILED`。discrimination は改善しましたが、frozen recall-safety gate を満たしませんでした。NLI runtime filter は authorized されていません。
 
 RRTIC-v1 は Reader Retrieval Typed Inspection Contract v1 です。model、reranker、truth score、identity engine、Evidence Admission authority、contradiction adjudicator、Canon writer ではありません。
+
+### RC-9 凍結対照の過去の指標
+
+英語版 README に記録された RC-9 凍結対照の結果は、Recall@5 `0.937500`、Precision@5 `0.187500`、MRR `0.895833` です。分類は `LEXICAL_BASELINE_EXPOSES_MEASURED_GAP` です。範囲を限定した合成検索ベンチマークの過去の結果であり、今回の文書レビューで新たに実行・計測したものではありません。また、意味的正確性、認識論的妥当性、実運用規模での品質を示す測定値ではありません。
 
 ## 🧬 RRTIC-v1
 
@@ -437,6 +442,20 @@ Crystal は次を主張しません。
 - [AGPL-3.0 License](./LICENSE)
 
 > 英語版が primary/source language です。Japanese `CURRENT` は recorded technical parity を意味し、native-speaker editorial certification を意味しません。
+
+### 🇯🇵 日本語 D1–D5 文書
+- [日本語文書の入口（README）](./docs/ja/README.md)
+- [クイックスタート（Quickstart）](./docs/ja/QUICKSTART.md)
+- [状態（Status）](./docs/ja/STATUS.md)
+- [実装状況（Implementation Status）](./docs/ja/IMPLEMENTATION_STATUS.md)
+- [アーキテクチャ概要（Architecture Overview）](./docs/ja/ARCHITECTURE_OVERVIEW.md)
+- [安全性・プライバシー・障害（Safety, Privacy and Failures）](./docs/ja/SAFETY_PRIVACY_AND_FAILURES.md)
+- [ストレージと権限の境界（Storage and Authority Boundaries）](./docs/ja/STORAGE_AND_AUTHORITY_BOUNDARIES.md)
+- [レビュアーガイド（Reviewer Guide）](./docs/ja/REVIEWER_GUIDE.md)
+- [助成金の概要（Grant Overview）](./docs/ja/GRANT_OVERVIEW.md)
+- [用語集（Glossary）](./docs/ja/GLOSSARY.md)
+- [拡張リファレンス（Extended Reference Guide）](./docs/ja/EXTENDED_REFERENCE_GUIDE.md)
+
 ### NLnet grant-only update
 
 > Grant-only update; the full translation checkpoint remains historical and is not being declared newly current.
@@ -454,11 +473,11 @@ decision date: 2026-10-09
 ```
 
 
-## post-#519 reconciliation status
+## Historical post-#519 reconciliation status
 
 PR #519 は merged、Issue #504 は closed という英語 source の current fact を反映済みです。文書全体の日本語 parity は現在 **IN_PROGRESS / reviewer check pending** で、継承 `CURRENT`/hash marker は historical provenance です。英語 source の bounded current boundary は SQLite schema v7、content-free `fact_lineage(derived_fact_id, source_fact_id, created_at)` と `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`、authenticated curator による exactly-one-source supersede path に限定されます。multi-source/全 producer coverage、global-copy deletion、distributed atomicity/exactly-once、automatic re-formation/re-ingest、GDPR/legal compliance は主張しません。Arabic RTL render は実行していません。
 
-## post-V1 / #519 同期注記
+## Historical post-V1 / #519 同期注記
 
 V1 は **COMPLETE / 100% / FREEZE-STABILITY** で、post-V1 governance #432 は CLOSED / COMPLETED です。post-V1 の Reader Product Bridge v0.1、local UTF-8 text/Markdown source v0.1、local PDF source v0.1（#455、#457、#458）は bounded read-side / pre-admission components であり、semantic/model execution、Evidence Admission、Canon write、production authorization ではありません。PR #464 / Issue #463 の public-read evidence-standing hardening も read-authority 条件であり、新しい admission ではありません。
 

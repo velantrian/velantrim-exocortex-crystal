@@ -1,9 +1,15 @@
 <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
 
 
-## Overlay de estado post-#519 — IN_PROGRESS
+## Estado de publicación actual — 2026-11-30
 
-**Fuente técnica actual:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 está merged y Issue #504 está cerrado en esa fuente. Esta reconciliación documental permanece `IN_PROGRESS`; la revisión editorial está pendiente, no se realizó native-speaker review y no se ejecutó render RTL de Arabic. Los marcadores `CURRENT` y hashes anteriores se conservan únicamente como provenance histórica de sus checkpoints.
+`main@383926ec7981462e60bad62c8334f1d5a5ede4e0` incluye PR #520 (`MERGED`; HEAD final `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741`). El CI hosted post-merge [46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) completó 9/9 `SUCCESS`.
+
+La publicación no equivale a certificación editorial: los diez ámbitos de idioma siguen `IN_PROGRESS`; no se realizó native-speaker certification; la revisión visual RTL/bidi de Arabic es `NOT TESTED`. La discrepancia histórica `142 passed + 3 scenario failures` sigue `UNRESOLVED`. Esta tarea documental no ejecutó el runtime suite local.
+
+## Registro histórico post-#519 — checkpoint 2026-11-29
+
+**Fuente técnica del checkpoint histórico:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 está merged y Issue #504 está cerrado en esa fuente. El checkpoint conserva la reconciliación documental `IN_PROGRESS`; la revisión editorial sigue pendiente y no equivale a native-speaker review ni a render RTL de Arabic. Los marcadores `CURRENT` y hashes anteriores se conservan únicamente como provenance histórica de sus checkpoints.
 
 El contrato vigente es SQLite schema v7 con `fact_lineage(derived_fact_id, source_fact_id, created_at)` y `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`, ambos content-free. La lineage solo se crea en la ruta autenticada de curator supersede cuando se confirma explícitamente exactamente un source; el conflicto ordinario `SUPERSEDE` no demuestra causalidad. La cobertura de producer paths no está demostrada y multi-source no está soportado. La continuación/recuperación bounded usa lineage durable L1 y los IDs capturados de targets legacy L3-only; recovery no es new admission. La proyección física L3 es separada y no es una distributed transaction.
 
@@ -416,7 +422,7 @@ La proyección física L3 sigue siendo una operación separada y retryable, no u
 
 Reader Product Bridge v0.1 y los puentes locales UTF-8 text/Markdown y PDF v0.1 están implementados como componentes bounded de lectura previa a admission (#455, #457, #458); no autorizan model execution, Evidence Admission, Canon writes ni uso productivo. Para una respuesta factual pública, un fact `VERIFIED` debe conservar evidence replayable cualificada ligada al claim exacto resuelto por `TrustSnapshot` (#464).
 
-La ejecución hosted exacta de main [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) es evidencia existente 9/9 SUCCESS, no una ejecución local de este Draft. Esta sincronización documental sigue `IN_PROGRESS`, aún no está merged y no constituye publicación ni certificación lingüística.
+La ejecución hosted exacta de main [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) es evidencia histórica 9/9 `SUCCESS`, no una ejecución local de este Draft. Esta sincronización documental fue publicada en `main` mediante PR #520; la revisión editorial sigue `IN_PROGRESS` y no constituye certificación lingüística.
 
 ### NLnet grant-only update
 

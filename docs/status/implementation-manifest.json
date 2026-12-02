@@ -849,6 +849,39 @@
         ]
       },
       "current_markers_are_policy_parity_proof": true
+    },
+    "post_520_documentation_finalization": {
+      "status_date": "2026-11-30",
+      "source_main_sha": "383926ec7981462e60bad62c8334f1d5a5ede4e0",
+      "merged_pull_request": 520,
+      "final_pr_head_sha": "8a8f8500ef3fd8c645d3c3d6f4df7a6017473741",
+      "merge_commit_sha": "383926ec7981462e60bad62c8334f1d5a5ede4e0",
+      "post_merge_ci_run": 46332663042,
+      "post_merge_ci_url": "https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042",
+      "post_merge_ci_checks": 9,
+      "post_merge_ci_status": "SUCCESS",
+      "hosted_ci_includes_test_jobs": true,
+      "local_runtime_suite_run_for_documentation_finalization": false,
+      "publication_status": "PR_520_MERGED",
+      "editorial_review_status": "IN_PROGRESS",
+      "language_scopes": [
+        "en",
+        "ar",
+        "de",
+        "es",
+        "fr",
+        "hi",
+        "it",
+        "ja",
+        "ru",
+        "zh-CN"
+      ],
+      "native_speaker_certification": false,
+      "arabic_rtl_visual_review": "NOT_TESTED",
+      "historical_independent_acceptance_discrepancy": "UNRESOLVED: 142 passed + 3 scenario failures; names/logs unavailable",
+      "runtime_schema_authority_or_security_gate_changed": false,
+      "historical_post_519_layer_preserved": true,
+      "locale_current_promotion": []
     }
   },
   "grant": {

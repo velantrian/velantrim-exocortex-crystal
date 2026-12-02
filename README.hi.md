@@ -1,4 +1,4 @@
-## Post-#519 reconciliation — IN_PROGRESS / reviewer check pending
+## Historical post-#519 reconciliation — 2026-11-29 checkpoint; IN_PROGRESS / reviewer check pending
 
 यह हिन्दी पृष्ठ merged `main@b663aa8eeb78569337b2353f0462fe230ea913cf` के अर्थ के साथ documentation reconciliation overlay है; native-speaker review अभी नहीं हुआ है। PR #519 merged है और Issue #504 closed है—पुराने खुले/open या proposal संदर्भ केवल historical checkpoint provenance हैं।
 
@@ -386,9 +386,11 @@ decision date: 2026-10-09
 
 ---
 
-## Post-#519 semantic parity — draft reconciliation
+## Historical post-#519 semantic parity — 2026-11-29 checkpoint
 
-यह नया भाग `main@b663aa8eeb78569337b2353f0462fe230ea913cf` से किया गया source-first documentation draft synchronization है। PR #519 merged है और Issue #504 CLOSED है; यह Hindi दस्तावेज़ी काम स्वयं अभी merged नहीं है। Human/native-speaker review प्रमाणित नहीं है और Arabic RTL rendering की जाँच नहीं की गई है।
+यह अनुच्छेद `main@b663aa8eeb78569337b2353f0462fe230ea913cf` पर 2026-11-29 की ऐतिहासिक source-first draft स्थिति दर्ज करता है। उस समय हिन्दी दस्तावेज़ unmerged थे; यह वाक्य अब वर्तमान publication स्थिति नहीं है।
+
+**वर्तमान प्रकाशन स्थिति:** PR #520 `main@383926ec7981462e60bad62c8334f1d5a5ede4e0` में `MERGED` है; अंतिम PR HEAD `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741` है। Post-merge hosted CI [46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) में 9/9 `SUCCESS` है। प्रकाशन संपादकीय स्वीकृति नहीं है: हिन्दी संपादकीय समीक्षा अभी `IN_PROGRESS` है और native-speaker certification नहीं हुई है। Arabic RTL/bidi दृश्य समीक्षा `NOT TESTED` है।
 
 ### Confirmed lineage और bounded erasure
 
@@ -412,3 +414,16 @@ Merged V1 baseline `COMPLETE / 100% / FREEZE-STABILITY` है; V1 P0/P1 `0 / 0`
 
 
 <!-- post-519-reconciliation: source=main@b663aa8eeb78569337b2353f0462fe230ea913cf; state=IN_PROGRESS; native_review=NOT_PERFORMED -->
+
+## हिन्दी D1–D5 दस्तावेज़
+- [हिन्दी दस्तावेज़ का प्रवेश पृष्ठ — README](./docs/hi/README.md)
+- [त्वरित शुरुआत — QUICKSTART](./docs/hi/QUICKSTART.md)
+- [स्थिति — STATUS](./docs/hi/STATUS.md)
+- [कार्यान्वयन स्थिति — IMPLEMENTATION_STATUS](./docs/hi/IMPLEMENTATION_STATUS.md)
+- [वास्तुकला का अवलोकन — ARCHITECTURE_OVERVIEW](./docs/hi/ARCHITECTURE_OVERVIEW.md)
+- [सुरक्षा, गोपनीयता और विफलताएँ — SAFETY_PRIVACY_AND_FAILURES](./docs/hi/SAFETY_PRIVACY_AND_FAILURES.md)
+- [भंडारण और प्राधिकरण की सीमाएँ — STORAGE_AND_AUTHORITY_BOUNDARIES](./docs/hi/STORAGE_AND_AUTHORITY_BOUNDARIES.md)
+- [समीक्षक मार्गदर्शिका — REVIEWER_GUIDE](./docs/hi/REVIEWER_GUIDE.md)
+- [अनुदान का अवलोकन — GRANT_OVERVIEW](./docs/hi/GRANT_OVERVIEW.md)
+- [शब्दावली — GLOSSARY](./docs/hi/GLOSSARY.md)
+- [विस्तृत संदर्भ मार्गदर्शिका — EXTENDED_REFERENCE_GUIDE](./docs/hi/EXTENDED_REFERENCE_GUIDE.md)

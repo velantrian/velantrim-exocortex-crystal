@@ -20,7 +20,18 @@
 
 This ledger records translation freshness. Inline `CURRENT` markers are trace metadata; current technical truth still resolves through merged implementation, executable tests, exact CI, current English contracts and the machine-readable implementation manifest.
 
+## Current post-#520 publication checkpoint — 2026-11-30
+
+- **Current source:** [`main@383926ec7981462e60bad62c8334f1d5a5ede4e0`](https://github.com/velantrian/velantrim-exocortex-crystal/commit/383926ec7981462e60bad62c8334f1d5a5ede4e0).
+- **Publication:** [PR #520](https://github.com/velantrian/velantrim-exocortex-crystal/pull/520) is `MERGED`; exact final PR HEAD `8a8f8500ef3fd8c645d3c3d6f4df7a6017473741`.
+- **Hosted evidence:** [post-merge CI run 46332663042](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46332663042) is exact-main `SUCCESS`, 9/9. Hosted CI includes test jobs; a local runtime suite was **not** run as part of this documentation task.
+- **Publication vs. review:** the PR is merged and published. Editorial review for the English source and all nine locale packs remains `IN_PROGRESS`; native-speaker certification was not performed. Arabic RTL/bidi visual review is `NOT TESTED`.
+- **Historical evidence:** `142 passed + 3 scenario failures` remains `UNRESOLVED`; names/logs remain unavailable and the discrepancy was not rerun.
+- **Technical boundary:** no runtime, SQLite schema, ESM, Guardian, TruthGate, Canon, or security/CI gate change is included. PR #519 continues to mean explicit one-source lineage and bounded recovery only; global-copy erasure, distributed atomicity/exactly-once, and GDPR/legal compliance are not claimed.
+
 ## Post-#519 reconciliation — 2026-11-29
+
+This dated post-#519 entry is preserved historical evidence; the current post-#520 publication checkpoint above supersedes it.
 
 - **Technical source:** `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed.
 - **Exact-main hosted CI:** [run 46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855), **9/9 SUCCESS**. This is the existing exact-main run, not a local test result from this task.
