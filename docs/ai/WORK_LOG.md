@@ -2,6 +2,14 @@
 
 This compact log records material decisions, exact evidence, limitations and hand-offs. It does not replace Git history, issues, pull requests, `CHANGELOG.md` or Notion.
 
+## 2026-12-25 — `reconcile.supersede()` writes the replacement's read verdict · candidate
+
+- Base: `main@2dd202ee7ae4088734b02db8fcb833905cda2e7b`. Unmerged; exact head and hosted checks are in the live PR.
+- Defect (reproduced, mock and SQLite L3): the replacement reached physical L3 without `truth_status`, so strict reads refused it while the old fact was already Deprecated. `review.supersede()` was not affected.
+- Change: when the call runs Guardian and TruthGate itself, the verdict comes from `_truth_status_for()` on the promoted record. The gates and the promotion CAS now use one snapshot. `enforce_gate=False` writes no verdict.
+- Local Python 3.13 without the optional HTTP dependencies: 2657 passed, 21 skipped, 9 failed; the same 9 fail on the base (`fastapi` not installed). Coverage gate not run locally.
+- Documentation impact: `GITHUB_ONLY`. Admission owner and authority rules unchanged.
+
 ## 2026-11-29 — Post-#519 documentation reconciliation (historical checkpoint)
 
 - Source: `main@b663aa8eeb78569337b2353f0462fe230ea913cf`; PR #519 merged; Issue #504 closed. Exact-main hosted CI [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) is 9/9 SUCCESS; it is existing GitHub evidence, not a run in this reconciliation.

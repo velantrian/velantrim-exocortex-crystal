@@ -68,6 +68,7 @@ def _sync_l3(
     fact_id: str,
     *,
     allow_missing_validated_admission: bool = False,
+    truth_status: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
     """Re-merge the fact from SQLite into L3 so the graph reflects the latest state.
 
@@ -79,6 +80,10 @@ def _sync_l3(
     Guardrail: pre-canonical facts must never enter L3 through this metadata/
     confidence sync path — only TruthGate admission may promote them.
     Contradicted/Deprecated sync only when the node is already in L3.
+
+    ``truth_status`` is the read verdict of a fresh admission. L1 has no such
+    column, so without it an existing node keeps its own verdict and a new node
+    gets none (CanonicalView then refuses it).
     """
     fact = get_fact(fact_id)
     if fact is not None and not l3_secondary_sync_admissible(
@@ -90,7 +95,7 @@ def _sync_l3(
         try:
             project_fact_to_l3(
                 fact_id, get_l3_graph(),
-                truth_status=fact.get("truth_status"),
+                truth_status=truth_status or fact.get("truth_status"),
             )
         except ErasedFactError:
             # Erasure won the L1 projection reservation; do not enqueue stale work.
@@ -319,6 +324,7 @@ def supersede(
     attest that the new content depends on the old fact; independently obtained
     replacements remain unlinked and survive cascade erasure of the old fact.
     `enforce_gate=False` is reserved for callers that have already gated the fact.
+    Such a call writes no truth_status, so strict reads keep refusing the new fact.
     """
     new_id = new_fact.get("fact_id")
     if not new_id:
@@ -331,10 +337,11 @@ def supersede(
     store_fact({**new_fact, "epistemic_state": "Observed"},
                derived_from_fact_id=(old_id if source_dependency_confirmed else None))
 
+    # The one snapshot that the gates judge and that the promotion below accepts.
+    staged = get_fact(new_id)
     if enforce_gate:
         # Lazy import: pipeline does not import reconcile, but keep it local to be safe.
         from core.pipeline import guardian, truth_gate
-        staged = get_fact(new_id)
         facts_pack = {"facts": [staged], "query": staged.get("claim", ""), "total": 1}
         trace = [{
             "fact_id": new_id, "source": staged.get("source"),
@@ -347,13 +354,18 @@ def supersede(
         if not ok:
             raise ValueError(f"supersede: new fact rejected by TruthGate: {reason}")
 
-    staged = get_fact(new_id)
     promoted = transition_esm_if_unchanged(
         staged, "Validated", enqueue_l3=True
     ) if staged is not None else None
     if promoted is None:
         raise ValueError("supersede: new fact changed before validated promotion")
-    _sync_l3(new_id, allow_missing_validated_admission=True)
+    truth_status = None
+    if enforce_gate:
+        from core.pipeline import _truth_status_for
+        truth_status = _truth_status_for(
+            promoted["claim_type"], promoted["source_status"])
+    _sync_l3(new_id, allow_missing_validated_admission=True,
+             truth_status=truth_status)
 
     old = get_fact(old_id)
     if old is not None and old.get("epistemic_state") == "Validated":
