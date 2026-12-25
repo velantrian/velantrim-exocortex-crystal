@@ -1,8 +1,9 @@
 """Tests for core/reconcile.py — truth maintenance (reinforce / supersede / contradict)."""
 import pytest
 
-from core.memory import store_fact, transition_esm, get_fact
+from core.memory import LineageProjectionPending, store_fact, transition_esm, get_fact
 from core.l3_graph import get_l3_graph
+from core.pipeline import run
 from core.compliance import restrict_processing
 from core.reconcile import (
     reinforce,
@@ -178,6 +179,90 @@ def test_supersede_enforce_gate_false_skips_gate():
                        enforce_gate=False)
     assert new_id == "trusted"
     assert get_fact("trusted")["epistemic_state"] == "Validated"
+
+
+def _replacement(source_status, claim_type="WORLD_FACT"):
+    return {"fact_id": "n8_new", "claim": "pump N-8 weighs 130 kg", "source": "passport",
+            "confidence": 0.9, "claim_type": claim_type, "source_status": source_status}
+
+
+def _old_verified():
+    _validated("n8_old", claim="pump N-8 weighs 120 kg")
+    get_l3_graph().merge_fact({**get_fact("n8_old"), "truth_status": "VERIFIED"})
+
+
+@pytest.mark.parametrize("source_status", ["EXTERNAL", "DERIVED", "OBSERVED"])
+def test_supersede_replacement_from_verified_source_answers(source_status):
+    _old_verified()
+    supersede("n8_old", _replacement(source_status))
+    assert get_l3_graph().get_fact("n8_new")["truth_status"] == "VERIFIED"
+    result = run("pump N-8 weighs 130 kg")
+    assert result["answer"] == "pump N-8 weighs 130 kg"
+    assert [f["fact_id"] for f in result["facts"]] == ["n8_new"]
+
+
+def test_supersede_old_fact_no_longer_answers():
+    _old_verified()
+    supersede("n8_old", _replacement("EXTERNAL"))
+    result = run("pump N-8 weighs 120 kg")
+    assert "n8_old" not in [f["fact_id"] for f in result.get("facts", [])]
+    assert get_l3_graph().get_fact("n8_old")["truth_status"] == "VERIFIED"
+
+
+@pytest.mark.parametrize("source_status,claim_type,expected", [
+    ("USER_REPORTED", "WORLD_FACT", "USER_CLAIMED"),
+    ("UNKNOWN", "WORLD_FACT", "UNVERIFIED"),
+    ("SYSTEM_AUTHORED", "WORLD_FACT", "UNVERIFIED"),
+    ("LLM_OUTPUT", "INTERPRETATION", "HYPOTHESIS"),
+])
+def test_supersede_unverified_replacement_is_not_answered(source_status, claim_type, expected):
+    _old_verified()
+    supersede("n8_old", _replacement(source_status, claim_type))
+    assert get_l3_graph().get_fact("n8_new")["truth_status"] == expected
+    result = run("pump N-8 weighs 130 kg")
+    assert "n8_new" not in [f["fact_id"] for f in result.get("facts", [])]
+
+
+def test_supersede_without_gate_writes_no_verdict():
+    _old_verified()
+    supersede("n8_old", _replacement("EXTERNAL"), enforce_gate=False)
+    assert get_l3_graph().get_fact("n8_new").get("truth_status") is None
+
+
+def test_supersede_refuses_replacement_changed_during_gates(monkeypatch):
+    from core import pipeline
+    _old_verified()
+    real_gate = pipeline.truth_gate
+
+    def gate_then_relabel(facts_pack):
+        verdict = real_gate(facts_pack)
+        store_fact({**_replacement("EXTERNAL"), "epistemic_state": "Observed"})
+        return verdict
+
+    monkeypatch.setattr(pipeline, "truth_gate", gate_then_relabel)
+    with pytest.raises(ValueError, match="changed before validated promotion"):
+        supersede("n8_old", _replacement("USER_REPORTED"))
+    assert get_l3_graph().get_fact("n8_new") is None
+    assert get_fact("n8_old")["epistemic_state"] == "Validated"
+
+
+def test_supersede_outbox_retry_keeps_verdict(monkeypatch):
+    from core import reconcile, pipeline
+    _old_verified()
+    real_projection = reconcile.project_fact_to_l3
+
+    def backend_down(*args, **kwargs):
+        raise RuntimeError("l3 down")
+
+    monkeypatch.setattr(reconcile, "project_fact_to_l3", backend_down)
+    # With L3 down the call still raises at the SUPERSEDED_BY edge (unchanged behaviour),
+    # after SQLite has admitted the replacement and queued it.
+    with pytest.raises(LineageProjectionPending):
+        supersede("n8_old", _replacement("EXTERNAL"))
+    assert get_l3_graph().get_fact("n8_new") is None
+    monkeypatch.setattr(reconcile, "project_fact_to_l3", real_projection)
+    pipeline.drain_l3_outbox()
+    assert get_l3_graph().get_fact("n8_new")["truth_status"] == "VERIFIED"
 
 
 # ─── contradict ─────────────────────────────────────────────────────────────

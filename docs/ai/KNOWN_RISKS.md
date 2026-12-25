@@ -1,5 +1,13 @@
 # ⚠️ Crystal Known Risks and Open Boundaries
 
+## 2026-12-25 — Direct `reconcile.supersede()` residuals
+
+The candidate fix for the missing replacement verdict does not cover:
+
+- records already written without `truth_status`: they stay unreadable by strict views, and repeating the call raises (`Validated → Validated`). A repair path is still needed.
+- L3 unavailable during the call: it raises at the `SUPERSEDED_BY` edge after SQLite has changed; the outbox retry restores the node but not the edge.
+- a replacement whose source is not verified (for example user-reported): the old fact is Deprecated and the new one is not strict-grounding, so neither answers.
+
 ## 2026-11-29 — Current merged #519 boundaries and unresolved risks (`main@b663aa8eeb78569337b2353f0462fe230ea913cf`)
 
 PR #519 is merged and Issue #504 is closed. Exact-main hosted CI run [46235582855](https://github.com/velantrian/velantrim-exocortex-crystal/actions/runs/46235582855) passed 9/9; this is existing GitHub evidence, not a test run in this documentation task. Main now uses SQLite schema v7 with content-free `fact_lineage` and `erasure_cascade_targets(source_fact_id, dependent_fact_id, captured_at)`. Lineage is created only through the supported authenticated curator supersede path after explicit confirmation of one source; ordinary conflict `SUPERSEDE` is not causal proof. Durable lineage and captured legacy L3-only target IDs support bounded cascade recovery.
