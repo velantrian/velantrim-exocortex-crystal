@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or the dashboard. 20 new tests.
 
 ### Fixed
+- **Direct `reconcile.supersede()` replacements are readable again** (#522): the
+  replacement reached L3 without `truth_status`, so strict reads refused it while
+  the old fact was already Deprecated. A gated call now writes the verdict;
+  `enforce_gate=False` writes none. Records written earlier are not repaired.
 - **Small correctness hardening after the audit follow-up** (#222): five
   small, independent correctness/UX bugs, plus two Codex-review follow-ups.
   (1) `truth_gate()` treats a missing `confidence` as a controlled rejection

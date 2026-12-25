@@ -2,7 +2,7 @@
 
 ## 2026-12-25 — Direct `reconcile.supersede()` residuals
 
-The candidate fix for the missing replacement verdict does not cover:
+The fix for the missing replacement verdict (merged in #522) does not cover:
 
 - records already written without `truth_status`: they stay unreadable by strict views, and repeating the call raises (`Validated → Validated`). A repair path is still needed.
 - L3 unavailable during the call: it raises at the `SUPERSEDED_BY` edge after SQLite has changed; the outbox retry restores the node but not the edge.
