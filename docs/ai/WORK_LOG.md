@@ -2,12 +2,12 @@
 
 This compact log records material decisions, exact evidence, limitations and hand-offs. It does not replace Git history, issues, pull requests, `CHANGELOG.md` or Notion.
 
-## 2026-12-25 — `reconcile.supersede()` writes the replacement's read verdict · candidate
+## 2026-12-25 — `reconcile.supersede()` writes the replacement's read verdict · merged (#522)
 
-- Base: `main@2dd202ee7ae4088734b02db8fcb833905cda2e7b`. Unmerged; exact head and hosted checks are in the live PR.
+- Base: `main@2dd202ee7ae4088734b02db8fcb833905cda2e7b`. PR #522 merged as `d083954bc592a561213364e1bb67ea664e80433c` (head `e11a5e5a33294f93d4f32f2a77599f5b69bb6a21`); the PR's hosted checks, including Python 3.11 and 3.12 with the coverage gate, passed. The hosted checks on the merge commit passed 9/9.
 - Defect (reproduced, mock and SQLite L3): the replacement reached physical L3 without `truth_status`, so strict reads refused it while the old fact was already Deprecated. `review.supersede()` was not affected.
 - Change: when the call runs Guardian and TruthGate itself, the verdict comes from `_truth_status_for()` on the promoted record. The gates and the promotion CAS now use one snapshot. `enforce_gate=False` writes no verdict.
-- Local Python 3.13 without the optional HTTP dependencies: 2657 passed, 21 skipped, 9 failed; the same 9 fail on the base (`fastapi` not installed). Coverage gate not run locally.
+- Local Python 3.13 without the optional HTTP dependencies: 2657 passed, 21 skipped, 9 failed; the same 9 fail on the base (`fastapi` not installed). Coverage gate not run locally; hosted CI ran it.
 - Documentation impact: `GITHUB_ONLY`. Admission owner and authority rules unchanged.
 
 ## 2026-11-29 — Post-#519 documentation reconciliation (historical checkpoint)
